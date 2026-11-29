@@ -1563,14 +1563,18 @@
               </div>
 
               <!-- Summary Totals -->
-              <div class="items-summary-box">
+              <div class="items-summary-box" style="flex-wrap:wrap; gap:0.85rem;">
                 <div>
                   <span style="font-size:0.8rem; color:var(--gray-500); display:block;">Subtotal</span>
                   <span style="font-weight:700; font-size:1rem;" id="subtotalDisplay">BDT 0.00</span>
                 </div>
-                <div style="display:flex; align-items:center; gap:0.5rem;">
-                  <span style="font-size:0.85rem; font-weight:600; color:var(--gray-700);">+ Delivery Charge:</span>
-                  <input type="number" step="0.01" min="0" id="deliveryChargeInput" class="form-control" style="width:105px; padding:0.35rem 0.5rem; text-align:right;" value="70.00" oninput="recalcInvoiceTotals()">
+                <div style="display:flex; align-items:center; gap:0.45rem;">
+                  <span style="font-size:0.82rem; font-weight:600; color:var(--gray-700);">+ Delivery:</span>
+                  <input type="number" step="0.01" min="0" id="deliveryChargeInput" class="form-control" style="width:90px; padding:0.35rem 0.5rem; text-align:right;" value="70.00" oninput="recalcInvoiceTotals()">
+                </div>
+                <div style="display:flex; align-items:center; gap:0.45rem;">
+                  <span style="font-size:0.82rem; font-weight:600; color:var(--gray-700);">- Discount <span style="font-weight:400; color:var(--gray-400);">(Optional)</span>:</span>
+                  <input type="number" step="0.01" min="0" id="discountInput" class="form-control" style="width:90px; padding:0.35rem 0.5rem; text-align:right;" value="" placeholder="0.00" oninput="recalcInvoiceTotals()">
                 </div>
                 <div style="background:#ffffff; border:1px solid #cbd5e1; padding:0.4rem 0.85rem; border-radius:6px;">
                   <span style="font-size:0.75rem; color:var(--gray-500); display:block; text-transform:uppercase;">Balance Due (Total Bill)</span>
@@ -2404,7 +2408,8 @@
       });
 
       const deliveryCharge = parseFloat(document.getElementById("deliveryChargeInput").value) || 0;
-      const totalBill = subtotal + deliveryCharge;
+      const discount = parseFloat(document.getElementById("discountInput").value) || 0;
+      const totalBill = Math.max(0, subtotal + deliveryCharge - discount);
 
       document.getElementById("subtotalValue").value = subtotal.toFixed(2);
       document.getElementById("subtotalDisplay").textContent = "BDT " + subtotal.toFixed(2);
@@ -2734,6 +2739,7 @@
       document.getElementById("orderStatus").value = "pending";
       document.getElementById("paymentTerms").value = "COD";
       document.getElementById("deliveryChargeInput").value = "70.00";
+      document.getElementById("discountInput").value = "";
 
       // Reset items table — start with one blank row for team to fill
       document.getElementById("itemsTableBody").innerHTML = "";
@@ -2758,6 +2764,7 @@
       document.getElementById("paymentTerms").value = record.paymentTerms || "COD";
       document.getElementById("courierName").value = record.courierName || "";
       document.getElementById("deliveryChargeInput").value = (record.deliveryCharge !== undefined) ? record.deliveryCharge : 70;
+      document.getElementById("discountInput").value = (record.discount && parseFloat(record.discount) > 0) ? record.discount : "";
 
       // Populate items
       const tbody = document.getElementById("itemsTableBody");
@@ -2811,6 +2818,7 @@
       const totalBill = parseFloat(document.getElementById("totalBill").value) || 0;
       const subtotal = parseFloat(document.getElementById("subtotalValue").value) || 0;
       const deliveryCharge = parseFloat(document.getElementById("deliveryChargeInput").value) || 0;
+      const discount = parseFloat(document.getElementById("discountInput").value) || 0;
 
       let productCost = 0;
       let deliveryCost = 0;
@@ -2836,6 +2844,7 @@
         items: items,
         subtotal: subtotal,
         deliveryCharge: deliveryCharge,
+        discount: discount,
         totalBill: totalBill,
         productCost: productCost,
         deliveryCost: deliveryCost,
@@ -2911,6 +2920,7 @@
 
       const subtotal = record.subtotal !== undefined ? record.subtotal : (record.totalBill - (record.deliveryCharge || 0));
       const deliveryCharge = record.deliveryCharge !== undefined ? record.deliveryCharge : 70;
+      const discount = parseFloat(record.discount) || 0;
       const isDelivered = record.status === "delivered";
 
       const html = `
@@ -2988,6 +2998,12 @@
             <span>Delivery Charge:</span>
             <span>BDT ${(parseFloat(deliveryCharge) || 0).toFixed(2)}</span>
           </div>
+          ${discount > 0 ? `
+            <div class="inv-totals-row" style="color:#dc2626;">
+              <span>Discount:</span>
+              <span>- BDT ${discount.toFixed(2)}</span>
+            </div>
+          ` : ""}
           <div class="inv-totals-row grand">
             <span>Total:</span>
             <span>BDT ${(parseFloat(record.totalBill) || 0).toFixed(2)}</span>
@@ -3038,32 +3054,50 @@
         btn.textContent = "Generating PDF...";
       }
 
-      const adminBox = document.getElementById("adminBreakdownContainer");
-      if (adminBox) adminBox.style.display = "none";
-
       // Sanitize only illegal filename characters; preserve e.g. EEM#25256
       const rawInv = (currentViewingRecord.invoiceNo || "Invoice").trim();
       const safeInv = rawInv.replace(/[\\/:*?"<>|]/g, "-");
       const filename = safeInv + ".pdf";
+
+      // Clone into an unrestricted body-level container so fixed modal scroll/height never clips the PDF
+      const wrapper = document.createElement("div");
+      wrapper.style.position = "fixed";
+      wrapper.style.top = "0";
+      wrapper.style.left = "0";
+      wrapper.style.width = "740px";
+      wrapper.style.background = "#ffffff";
+      wrapper.style.zIndex = "-9999";
+      wrapper.style.overflow = "visible";
+
+      const clone = element.cloneNode(true);
+      clone.style.maxWidth = "740px";
+      clone.style.width = "740px";
+      clone.style.margin = "0";
+      clone.style.padding = "22px 28px";
+      const cloneAdmin = clone.querySelector("#adminBreakdownContainer");
+      if (cloneAdmin) cloneAdmin.remove();
+
+      wrapper.appendChild(clone);
+      document.body.appendChild(wrapper);
 
       try {
         if (typeof html2pdf === "undefined") {
           throw new Error("PDF library failed to load. Please use Print > Save as PDF.");
         }
         const opt = {
-          margin:       [8, 8, 8, 8],
+          margin:       [6, 6, 6, 6],
           filename:     filename,
           image:        { type: "jpeg", quality: 0.98 },
-          html2canvas:  { scale: 2, useCORS: true, allowTaint: true, logging: false },
+          html2canvas:  { scale: 2, useCORS: true, allowTaint: true, scrollX: 0, scrollY: 0, windowWidth: 740, logging: false },
           jsPDF:        { unit: "mm", format: "a4", orientation: "portrait" },
-          pagebreak:    { mode: ["avoid-all", "css", "legacy"] }
+          pagebreak:    { mode: ["css"] }
         };
-        await html2pdf().set(opt).from(element).save();
+        await html2pdf().set(opt).from(clone).save();
         showToast("Downloaded " + filename);
       } catch (err) {
         alert("PDF Download Error: " + err.message);
       } finally {
-        if (adminBox) adminBox.style.display = "block";
+        wrapper.remove();
         if (btn) {
           btn.disabled = false;
           btn.innerHTML = origText;

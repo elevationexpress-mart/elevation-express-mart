@@ -361,28 +361,58 @@
 
     .products-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 1.35rem;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    @media (max-width: 1240px) {
+      .products-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.75rem;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .products-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.75rem;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .products-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.65rem;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .products-grid {
+        grid-template-columns: 1fr;
+        gap: 0.65rem;
+      }
     }
 
     .product-card {
       background: #fff;
       border: 1px solid var(--gray-200);
-      border-radius: var(--radius);
+      border-radius: 10px;
       overflow: hidden;
-      box-shadow: var(--shadow);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
       display: flex;
       flex-direction: column;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      cursor: pointer;
     }
 
     .product-card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-lg);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+      border-color: var(--primary);
     }
 
     .prod-img-box {
-      height: 185px;
+      height: 135px;
       background: linear-gradient(135deg, #f0fdf4 0%, #f8fafc 100%);
       display: flex;
       align-items: center;
@@ -396,45 +426,56 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transition: transform 0.25s ease;
+    }
+
+    .product-card:hover .prod-img-box img {
+      transform: scale(1.05);
     }
 
     .prod-cat-tag {
       position: absolute;
-      top: 0.65rem;
-      left: 0.65rem;
-      background: rgba(255,255,255,0.92);
+      top: 0.5rem;
+      left: 0.5rem;
+      background: rgba(255, 255, 255, 0.94);
       color: var(--gray-700);
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
-      padding: 0.2rem 0.55rem;
-      border-radius: 6px;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
       border: 1px solid var(--gray-200);
+      backdrop-filter: blur(4px);
     }
 
     .prod-stock-tag {
       position: absolute;
-      top: 0.65rem;
-      right: 0.65rem;
-      font-size: 0.7rem;
+      top: 0.5rem;
+      right: 0.5rem;
+      font-size: 0.68rem;
       font-weight: 700;
-      padding: 0.2rem 0.55rem;
-      border-radius: 6px;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
     }
 
     .prod-body {
-      padding: 1rem;
+      padding: 0.65rem 0.75rem;
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 0.75rem;
+      gap: 0.5rem;
     }
 
     .prod-title {
-      font-size: 0.98rem;
+      font-size: 0.84rem;
       font-weight: 700;
       color: var(--gray-900);
-      line-height: 1.35;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      height: 2.2rem;
     }
 
     .prod-desc {
@@ -442,21 +483,117 @@
       color: var(--gray-500);
       margin-top: 0.25rem;
       line-height: 1.4;
+      display: none;
     }
 
     .prod-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
-      padding-top: 0.65rem;
+      gap: 0.35rem;
+      padding-top: 0.45rem;
       border-top: 1px solid var(--gray-100);
     }
 
     .prod-price {
-      font-size: 1.08rem;
+      font-size: 0.88rem;
       font-weight: 800;
       color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .prod-quick-btn {
+      padding: 0.35rem 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 6px;
+    }
+
+    /* Product Detail Prompt Modal */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 640px) {
+      .detail-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+    }
+    .detail-img-box {
+      width: 100%;
+      height: 260px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #f8fafc;
+      border: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .detail-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #fff;
+    }
+    .detail-stock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-top: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .detail-stock-badge.in-stock {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+    .detail-stock-badge.out-stock {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+    .detail-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--gray-300);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .detail-stepper button {
+      width: 36px;
+      height: 36px;
+      background: var(--gray-50);
+      border: none;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+    .detail-stepper button:hover {
+      background: var(--gray-200);
+    }
+    .detail-stepper input {
+      width: 50px;
+      height: 36px;
+      border: none;
+      border-left: 1px solid var(--gray-200);
+      border-right: 1px solid var(--gray-200);
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      outline: none;
     }
 
     /* Slide-out Cart Drawer */
@@ -766,6 +903,64 @@
     </div>
   </footer>
 
+  <!-- Product Detail Prompt / Modal -->
+  <div class="modal-overlay" id="productDetailModal" onclick="if(event.target===this) closeProductDetailModal()">
+    <div class="modal-card" style="max-width: 660px;">
+      <div class="modal-header">
+        <h3 id="modalProdTitleHeader" style="font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 480px;">Product Details</h3>
+        <button class="close-btn" onclick="closeProductDetailModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-grid">
+          <div>
+            <div class="detail-img-box" id="modalProdImgBox">
+              <!-- Dynamically populated product photo -->
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+            <div>
+              <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.4rem;">
+                <span class="prod-cat-tag" id="modalProdCategory" style="position:static;">Category</span>
+                <span id="modalProdSku" style="font-size:0.75rem; color:var(--gray-500); font-family:monospace;"></span>
+              </div>
+              <h2 id="modalProdName" style="font-size:1.2rem; font-weight:800; color:var(--gray-900); line-height:1.3; margin-bottom:0.4rem;">Product Name</h2>
+              <div style="font-size:1.35rem; font-weight:900; color:var(--primary); margin-bottom:0.5rem;" id="modalProdPrice">BDT 0.00</div>
+              
+              <!-- Stock Limit Alert (Shows exact stock limit when viewed / selected) -->
+              <div id="modalStockStatusBox" class="detail-stock-badge in-stock">
+                <span id="modalStockLimitText">📦 Available Stock: 10 units</span>
+              </div>
+
+              <div style="font-size:0.85rem; color:var(--gray-600); line-height:1.55; margin-bottom:1rem; max-height:120px; overflow-y:auto;" id="modalProdDesc">
+                No description available.
+              </div>
+            </div>
+
+            <div style="border-top:1px solid var(--gray-200); padding-top:0.85rem;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.85rem;">
+                <span style="font-weight:700; font-size:0.85rem; color:var(--gray-700);">Quantity:</span>
+                <div class="detail-stepper">
+                  <button type="button" onclick="changeDetailQty(-1)">&minus;</button>
+                  <input type="number" id="detailQtyInput" value="1" min="1" readonly>
+                  <button type="button" onclick="changeDetailQty(1)">&plus;</button>
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem;">
+                <button type="button" class="btn btn-outline" id="modalAddToCartBtn" style="justify-content:center; padding:0.65rem;" onclick="addToCartFromModal()">
+                  🛒 Add to Cart
+                </button>
+                <button type="button" class="btn btn-primary" id="modalBuyNowBtn" style="justify-content:center; padding:0.65rem;" onclick="buyNowFromModal()">
+                  ⚡ Buy Now
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Customer Invoice Modal (View & Download PDF) -->
   <div class="modal-overlay" id="custInvoiceModal">
     <div class="modal-card" style="max-width: 780px;">
@@ -1054,6 +1249,8 @@
       renderProducts();
     }
 
+    let currentDetailProduct = null;
+
     function renderProducts() {
       const grid = document.getElementById("productsGrid");
       const q = (document.getElementById("storeSearchInput").value || "").toLowerCase().trim();
@@ -1079,16 +1276,17 @@
         const stock = parseInt(p.stock) || 0;
         const price = parseFloat(p.sellPrice) || 0;
         const outOfStock = stock <= 0;
+        // Do NOT show stock limit on photo: only show Sold Out if out of stock
         const stockBadge = outOfStock
-          ? `<span class="prod-stock-tag" style="background:#fee2e2; color:#b91c1c;">Out of Stock</span>`
-          : `<span class="prod-stock-tag" style="background:#dcfce7; color:#15803d;">In Stock (${stock})</span>`;
+          ? `<span class="prod-stock-tag" style="background:#fee2e2; color:#b91c1c;">Sold Out</span>`
+          : ``;
 
         const imgHtml = p.imageUrl
           ? `<img src="${escapeHTML(p.imageUrl)}" alt="${escapeHTML(p.name)}" onerror="this.style.display='none'">`
-          : `<svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="1.4" opacity="0.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`;
+          : `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="1.3" opacity="0.45"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`;
 
         return `
-          <div class="product-card">
+          <div class="product-card" onclick="openProductDetailModal('${p.id}')">
             <div class="prod-img-box">
               ${imgHtml}
               ${p.category ? `<span class="prod-cat-tag">${escapeHTML(p.category)}</span>` : ""}
@@ -1096,13 +1294,12 @@
             </div>
             <div class="prod-body">
               <div>
-                <div class="prod-title">${escapeHTML(p.name)}</div>
-                ${p.description ? `<div class="prod-desc">${escapeHTML(p.description)}</div>` : ""}
+                <div class="prod-title" title="${escapeHTML(p.name)}">${escapeHTML(p.name)}</div>
               </div>
               <div class="prod-footer">
                 <div class="prod-price">BDT ${price.toFixed(2)}</div>
-                <button class="btn btn-primary btn-sm" ${outOfStock ? "disabled style='opacity:0.5; cursor:not-allowed;'" : ""} onclick="addToCart('${p.id}')">
-                  ${outOfStock ? "Sold Out" : "+ Add to Cart"}
+                <button class="btn btn-primary prod-quick-btn" ${outOfStock ? "disabled style='opacity:0.5; cursor:not-allowed;'" : ""} onclick="event.stopPropagation(); addToCart('${p.id}', 1)" title="${outOfStock ? 'Sold Out' : 'Add to Cart'}">
+                  ${outOfStock ? "Sold Out" : "+ Cart"}
                 </button>
               </div>
             </div>
@@ -1111,39 +1308,140 @@
       }).join("");
     }
 
+    // Product Detail Prompt Functions
+    function openProductDetailModal(prodId) {
+      const prod = products.find(p => p.id === prodId);
+      if (!prod) return;
+      currentDetailProduct = prod;
+
+      const stock = parseInt(prod.stock) || 0;
+      const price = parseFloat(prod.sellPrice) || 0;
+      const outOfStock = stock <= 0;
+
+      document.getElementById("modalProdTitleHeader").textContent = prod.name;
+      document.getElementById("modalProdName").textContent = prod.name;
+      document.getElementById("modalProdCategory").textContent = prod.category || "General";
+      document.getElementById("modalProdSku").textContent = prod.sku ? `SKU: ${prod.sku}` : "";
+      document.getElementById("modalProdPrice").textContent = `BDT ${price.toFixed(2)}`;
+      document.getElementById("modalProdDesc").textContent = prod.description || "Fresh, authentic quality guaranteed from Elevation Express Mart.";
+
+      const imgBox = document.getElementById("modalProdImgBox");
+      if (prod.imageUrl) {
+        imgBox.innerHTML = `<img src="${escapeHTML(prod.imageUrl)}" alt="${escapeHTML(prod.name)}">`;
+      } else {
+        imgBox.innerHTML = `<svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="1.3" opacity="0.4"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`;
+      }
+
+      // Stock limit display
+      const stockBox = document.getElementById("modalStockStatusBox");
+      const stockText = document.getElementById("modalStockLimitText");
+      const addBtn = document.getElementById("modalAddToCartBtn");
+      const buyBtn = document.getElementById("modalBuyNowBtn");
+      const qtyInput = document.getElementById("detailQtyInput");
+      qtyInput.value = 1;
+
+      if (outOfStock) {
+        stockBox.className = "detail-stock-badge out-stock";
+        stockText.innerHTML = `🚫 <strong>Out of Stock</strong> (0 available)`;
+        addBtn.disabled = true;
+        buyBtn.disabled = true;
+        addBtn.style.opacity = "0.5";
+        buyBtn.style.opacity = "0.5";
+      } else {
+        stockBox.className = "detail-stock-badge in-stock";
+        stockText.innerHTML = `📦 <strong>Stock Limit: ${stock} units available</strong>`;
+        addBtn.disabled = false;
+        buyBtn.disabled = false;
+        addBtn.style.opacity = "1";
+        buyBtn.style.opacity = "1";
+      }
+
+      document.getElementById("productDetailModal").classList.add("active");
+    }
+
+    function closeProductDetailModal() {
+      document.getElementById("productDetailModal").classList.remove("active");
+      currentDetailProduct = null;
+    }
+
+    function changeDetailQty(delta) {
+      if (!currentDetailProduct) return;
+      const stock = parseInt(currentDetailProduct.stock) || 0;
+      const input = document.getElementById("detailQtyInput");
+      let val = parseInt(input.value) || 1;
+      val += delta;
+      if (val < 1) val = 1;
+      if (stock > 0 && val > stock) {
+        val = stock;
+        showToast(`Available stock limit is ${stock} units.`);
+      }
+      input.value = val;
+    }
+
+    function addToCartFromModal() {
+      if (!currentDetailProduct) return;
+      const qty = parseInt(document.getElementById("detailQtyInput").value) || 1;
+      const success = addToCart(currentDetailProduct.id, qty);
+      if (success) {
+        closeProductDetailModal();
+      }
+    }
+
+    function buyNowFromModal() {
+      if (!currentDetailProduct) return;
+      const qty = parseInt(document.getElementById("detailQtyInput").value) || 1;
+      const success = addToCart(currentDetailProduct.id, qty);
+      if (success) {
+        closeProductDetailModal();
+        proceedToCheckout();
+      }
+    }
+
     // 2. Cart Management
     function saveCart() {
       localStorage.setItem("eem_store_cart", JSON.stringify(cart));
     }
 
-    function addToCart(prodId) {
+    function addToCart(prodId, qty = 1) {
       const prod = products.find(p => p.id === prodId);
-      if (!prod) return;
+      if (!prod) return false;
       const stock = parseInt(prod.stock) || 0;
       if (stock <= 0) {
-        showToast("Sorry, this product is out of stock.");
-        return;
+        showToast(`Sorry, "${prod.name}" is currently sold out.`);
+        return false;
       }
 
       const existing = cart.find(c => c.id === prodId);
-      if (existing) {
-        if (existing.quantity >= stock) {
-          showToast(`Only ${stock} available in stock.`);
-          return;
+      const currentQty = existing ? existing.quantity : 0;
+      const targetQty = currentQty + qty;
+
+      if (targetQty > stock) {
+        const canAdd = stock - currentQty;
+        if (canAdd <= 0) {
+          showToast(`Stock limit reached! Only ${stock} items available.`);
+          return false;
+        } else {
+          showToast(`Stock limit reached! Added ${canAdd} more (Total: ${stock}).`);
+          if (existing) existing.quantity = stock;
         }
-        existing.quantity += 1;
       } else {
-        cart.push({
-          id: prod.id,
-          name: prod.name,
-          price: parseFloat(prod.sellPrice) || 0,
-          cost: parseFloat(prod.costPrice) || 0,
-          quantity: 1
-        });
+        if (existing) {
+          existing.quantity = targetQty;
+        } else {
+          cart.push({
+            id: prod.id,
+            name: prod.name,
+            price: parseFloat(prod.sellPrice) || 0,
+            cost: parseFloat(prod.costPrice) || 0,
+            quantity: qty
+          });
+        }
       }
       saveCart();
       renderCart();
-      showToast(`Added "${prod.name}" to cart`);
+      const userTotalInCart = existing ? existing.quantity : qty;
+      showToast(`Added to cart! (${userTotalInCart} in cart / ${stock} available in stock)`);
+      return true;
     }
 
     function updateCartQty(prodId, delta) {

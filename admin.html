@@ -1450,32 +1450,105 @@
       </div>
       </div><!-- END TAB 1: invoicesTabView -->
 
-      <!-- TAB 2: Inventory / Products Catalog -->
+      <!-- TAB 2: Inventory & Stock Management with Reports & Sales Tracking -->
       <div id="inventoryTabView" style="display:none;">
-        <section class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+        <section class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
           <div class="stat-card revenue">
-            <span class="stat-label">Total Products</span>
+            <span class="stat-label">Total Catalog Products</span>
             <span class="stat-value" id="invStatTotalProducts">0</span>
-            <div class="stat-sub">Saved items in catalog</div>
+            <div class="stat-sub">Active items &amp; SKUs</div>
           </div>
           <div class="stat-card prod-cost">
-            <span class="stat-label">Total Stock Units</span>
+            <span class="stat-label">Total Stock Quantity</span>
             <span class="stat-value" id="invStatTotalUnits">0</span>
-            <div class="stat-sub">Available quantity across items</div>
+            <div class="stat-sub">Total physical units on hand</div>
           </div>
           <div class="stat-card profit">
-            <span class="stat-label">Inventory Value (Cost)</span>
+            <span class="stat-label">Stock Valuation (Cost)</span>
             <span class="stat-value" id="invStatStockValue">BDT 0.00</span>
-            <div class="stat-sub">Total purchase cost in stock</div>
+            <div class="stat-sub">Total purchase investment</div>
+          </div>
+          <div class="stat-card revenue">
+            <span class="stat-label">Potential Retail Value</span>
+            <span class="stat-value" id="invStatRetailValue">BDT 0.00</span>
+            <div class="stat-sub">Gross value at selling prices</div>
+          </div>
+          <div class="stat-card profit">
+            <span class="stat-label">Projected Stock Margin</span>
+            <span class="stat-value" id="invStatProjectedMargin">BDT 0.00</span>
+            <div class="stat-sub">Estimated profit when sold</div>
+          </div>
+          <div class="stat-card delivery-cost">
+            <span class="stat-label">Stock Health &amp; Alerts</span>
+            <span class="stat-value" id="invStatStockAlerts">0 Alerts</span>
+            <div class="stat-sub">Low (&le;5) or Out of Stock</div>
           </div>
         </section>
 
+        <!-- 🔥 High Velocity Sales Tracking (Best Sellers) -->
+        <div class="table-container" style="margin-bottom: 1.5rem; border: 1px solid #bbf7d0;">
+          <div class="table-header-info" style="background: linear-gradient(90deg, #f0fdf4 0%, #ffffff 100%); flex-wrap:wrap; gap:0.75rem;">
+            <div>
+              <h2 style="color:#166534;">
+                <span>🔥 Sales Tracking: Top Selling Products</span>
+                <span style="font-size:0.75rem; font-weight:700; padding:0.18rem 0.55rem; border-radius:9999px; background:#fef08a; color:#854d0e;">High Demand</span>
+              </h2>
+              <div style="font-size:0.78rem; color:var(--gray-500); margin-top:2px;">
+                Real-time sales velocity computed across all customer orders and store invoices
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+              <select id="salesTrackTimeFilter" class="select-control" style="padding:0.35rem 1.8rem 0.35rem 0.65rem; font-size:0.8rem;" onchange="renderSalesTrackingTable()">
+                <option value="all">All Time</option>
+                <option value="this_month" selected>This Month</option>
+                <option value="last_month">Last Month</option>
+              </select>
+              <button class="btn btn-outline btn-sm" onclick="exportSalesTrackingReport()">
+                📊 Export Best Sellers CSV
+              </button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:70px; text-align:center;">Rank</th>
+                  <th>Product Name</th>
+                  <th>Category</th>
+                  <th style="text-align:center;">Units Sold</th>
+                  <th style="text-align:right;">Total Revenue</th>
+                  <th style="text-align:right;">Gross Profit</th>
+                  <th style="text-align:center;">Orders</th>
+                  <th style="text-align:center;">Current Stock</th>
+                  <th style="text-align:center;">Inventory Health</th>
+                </tr>
+              </thead>
+              <tbody id="salesTrackingTableBody">
+                <tr><td colspan="9" style="text-align:center; padding:1.5rem; color:var(--gray-500);">Analyzing order sales...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Inventory Stock Management Toolbar -->
         <div class="toolbar-card">
           <div class="search-box">
             <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" id="inventorySearchInput" class="search-input" placeholder="Search product name or SKU..." oninput="renderInventoryTable()">
+            <input type="text" id="inventorySearchInput" class="search-input" placeholder="Search product name, SKU, or category..." oninput="renderInventoryTable()">
           </div>
           <div class="filters-group">
+            <select id="inventoryStockFilter" class="select-control" onchange="renderInventoryTable()">
+              <option value="all">All Stock Statuses</option>
+              <option value="low">⚠️ Low Stock (&le; 5 units)</option>
+              <option value="out">🚫 Out of Stock (0 units)</option>
+              <option value="in_stock">✅ Healthy Stock (&gt; 5 units)</option>
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="exportInventoryReport()">
+              📊 Export Stock Report (CSV)
+            </button>
+            <button class="btn btn-outline btn-sm" onclick="printInventorySummary()">
+              🖨️ Print Report
+            </button>
             <button class="btn btn-primary" onclick="openProductModal()">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               + Add Product
@@ -1502,6 +1575,7 @@
                   <th style="text-align:right;">Purchase Cost</th>
                   <th style="text-align:right;">Est. Margin</th>
                   <th style="text-align:center;">Stock Qty</th>
+                  <th style="text-align:center;">Quick Restock</th>
                   <th style="text-align:center;">Actions</th>
                 </tr>
               </thead>
@@ -1891,6 +1965,51 @@
     </div>
   </div>
 
+  <!-- Quick Restock Modal -->
+  <div class="modal-overlay" id="quickRestockModal" onclick="if(event.target===this) closeQuickRestockModal()">
+    <div class="modal-content" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3>📦 Quick Restock Product</h3>
+        <button class="close-btn" onclick="closeQuickRestockModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="quickRestockForm" onsubmit="submitQuickRestock(event)">
+          <div style="background:var(--gray-50); border:1px solid var(--gray-200); border-radius:8px; padding:0.85rem; margin-bottom:1rem;">
+            <div style="font-weight:700; color:var(--gray-900); font-size:1rem;" id="restockProdName">Product Name</div>
+            <div style="font-size:0.78rem; color:var(--gray-500); font-family:monospace;" id="restockProdSku">SKU: -</div>
+            <div style="margin-top:0.5rem; display:flex; justify-content:space-between; align-items:center; font-size:0.85rem;">
+              <span>Current Stock:</span>
+              <strong style="color:var(--gray-900); font-size:1rem;" id="restockCurrentStock">0 units</strong>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Units to Add to Stock *</label>
+            <input type="number" id="restockAddQty" class="form-control" min="1" step="1" value="10" required oninput="updateRestockPreview()">
+          </div>
+
+          <div style="display:flex; gap:0.4rem; margin-bottom:1rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="setRestockPreset(5)">+5</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="setRestockPreset(10)">+10</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="setRestockPreset(20)">+20</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="setRestockPreset(50)">+50</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="setRestockPreset(100)">+100</button>
+          </div>
+
+          <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:0.75rem; margin-bottom:1.1rem; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.85rem; color:#065f46; font-weight:600;">New Resulting Stock:</span>
+            <strong style="font-size:1.1rem; color:#15803d;" id="restockNewTotal">0 units</strong>
+          </div>
+
+          <div class="modal-footer" style="padding-left:0; padding-right:0; margin-top:0; background:transparent;">
+            <button type="button" class="btn btn-outline" onclick="closeQuickRestockModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="btnConfirmRestock">Confirm Restock</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Steadfast Courier API Settings Modal -->
   <div class="modal-overlay" id="courierSettingsModal">
     <div class="modal-content" style="max-width: 540px;">
@@ -2265,6 +2384,7 @@
         prodTabBtn.classList.add("active");
         prodView.style.display = "block";
         renderInventoryTable();
+        renderSalesTrackingTable();
       } else if (tab === "customers") {
         custTabBtn.classList.add("active");
         custView.style.display = "block";
@@ -2291,6 +2411,7 @@
         const badge = document.getElementById("inventoryCountBadge");
         if (badge) badge.textContent = allProducts.length;
         renderInventoryTable();
+        renderSalesTrackingTable();
       }, (error) => {
         console.error("Inventory sync error:", error);
       });
@@ -2301,36 +2422,66 @@
       if (!tbody) return;
 
       const query = (document.getElementById("inventorySearchInput")?.value || "").toLowerCase().trim();
+      const stockFilter = document.getElementById("inventoryStockFilter")?.value || "all";
+
       const filtered = allProducts.filter(p => {
+        const stock = parseInt(p.stock) || 0;
+        if (stockFilter === "low" && (stock > 5 || stock <= 0)) return false;
+        if (stockFilter === "out" && stock > 0) return false;
+        if (stockFilter === "in_stock" && stock <= 5) return false;
+
         if (!query) return true;
         return (p.name || "").toLowerCase().includes(query) || (p.sku || "").toLowerCase().includes(query) || (p.category || "").toLowerCase().includes(query);
       });
 
-      // Stats
+      // Stats calculation
       let totalUnits = 0;
-      let totalStockValue = 0;
+      let totalStockCost = 0;
+      let totalRetailVal = 0;
+      let lowStockCount = 0;
+      let outStockCount = 0;
+
       allProducts.forEach(p => {
         const qty = parseInt(p.stock) || 0;
         const cost = parseFloat(p.costPrice) || 0;
+        const sell = parseFloat(p.sellPrice) || 0;
         totalUnits += qty;
-        totalStockValue += qty * cost;
+        totalStockCost += qty * cost;
+        totalRetailVal += qty * sell;
+        if (qty <= 0) outStockCount++;
+        else if (qty <= 5) lowStockCount++;
       });
+
+      const projectedMargin = totalRetailVal - totalStockCost;
       const elProd = document.getElementById("invStatTotalProducts");
       const elUnits = document.getElementById("invStatTotalUnits");
       const elVal = document.getElementById("invStatStockValue");
+      const elRetail = document.getElementById("invStatRetailValue");
+      const elMargin = document.getElementById("invStatProjectedMargin");
+      const elAlerts = document.getElementById("invStatStockAlerts");
       const elSummary = document.getElementById("inventorySummaryCount");
+
       if (elProd) elProd.textContent = allProducts.length;
       if (elUnits) elUnits.textContent = totalUnits;
-      if (elVal) elVal.textContent = formatBDT(totalStockValue);
+      if (elVal) elVal.textContent = formatBDT(totalStockCost);
+      if (elRetail) elRetail.textContent = formatBDT(totalRetailVal);
+      if (elMargin) elMargin.textContent = formatBDT(projectedMargin);
+      if (elAlerts) {
+        if (lowStockCount === 0 && outStockCount === 0) {
+          elAlerts.innerHTML = `<span style="color:var(--success); font-weight:700;">✅ All Healthy</span>`;
+        } else {
+          elAlerts.innerHTML = `<span style="color:#b91c1c; font-weight:700;">${outStockCount} Out, ${lowStockCount} Low</span>`;
+        }
+      }
       if (elSummary) elSummary.textContent = `Showing ${filtered.length} of ${allProducts.length} products`;
 
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="8">
+            <td colspan="9">
               <div class="empty-state">
-                <h3 style="font-size:1.05rem; color:var(--gray-700); margin-bottom:0.25rem;">No Products in Inventory</h3>
-                <p style="font-size:0.875rem;">Click <strong>+ Add Product</strong> to store your products for quick invoice selection.</p>
+                <h3 style="font-size:1.05rem; color:var(--gray-700); margin-bottom:0.25rem;">No Products Found</h3>
+                <p style="font-size:0.875rem;">Try adjusting your search query or stock filter.</p>
               </div>
             </td>
           </tr>
@@ -2342,8 +2493,18 @@
         const sell = parseFloat(p.sellPrice) || 0;
         const cost = parseFloat(p.costPrice) || 0;
         const margin = sell - cost;
+        const marginPct = sell > 0 ? ((margin / sell) * 100).toFixed(1) : 0;
         const stock = parseInt(p.stock) || 0;
-        const stockStyle = stock <= 5 ? "background:#fee2e2; color:#b91c1c;" : "background:#dcfce7; color:#15803d;";
+
+        let stockBadgeHtml = '';
+        if (stock <= 0) {
+          stockBadgeHtml = `<span class="badge-pill" style="background:#fee2e2; color:#b91c1c; font-weight:700;">🚫 Out of Stock (0)</span>`;
+        } else if (stock <= 5) {
+          stockBadgeHtml = `<span class="badge-pill" style="background:#fef3c7; color:#b45309; font-weight:700;">⚠️ Low (${stock})</span>`;
+        } else {
+          stockBadgeHtml = `<span class="badge-pill" style="background:#dcfce7; color:#15803d; font-weight:700;">✅ ${stock} units</span>`;
+        }
+
         return `
           <tr>
             <td style="font-family:monospace; font-size:0.8rem; color:var(--gray-600);">${escapeHTML(p.sku || "-")}</td>
@@ -2360,9 +2521,16 @@
             </td>
             <td class="amount-cell" style="text-align:right; font-weight:700;">${formatBDT(sell)}</td>
             <td class="amount-cell" style="text-align:right; color:var(--gray-600);">${formatBDT(cost)}</td>
-            <td class="amount-cell" style="text-align:right; color:${margin >= 0 ? 'var(--success)' : 'var(--danger)'}; font-weight:600;">${formatBDT(margin)}</td>
+            <td class="amount-cell" style="text-align:right; color:${margin >= 0 ? 'var(--success)' : 'var(--danger)'}; font-weight:600;">
+              ${formatBDT(margin)} <span style="font-size:0.72rem; color:var(--gray-500); font-weight:normal;">(${marginPct}%)</span>
+            </td>
             <td style="text-align:center;">
-              <span class="badge-pill" style="${stockStyle}">${stock}</span>
+              ${stockBadgeHtml}
+            </td>
+            <td style="text-align:center;">
+              <button class="btn btn-outline btn-sm" style="padding:0.2rem 0.55rem; font-size:0.75rem; font-weight:700;" onclick="openQuickRestockModal('${p.id}')">
+                + Restock
+              </button>
             </td>
             <td style="text-align:center;">
               <div class="action-btns" style="justify-content:center;">
@@ -2377,6 +2545,381 @@
           </tr>
         `;
       }).join("");
+    }
+
+    // =========================================================================
+    // SALES TRACKING (TOP SELLING PRODUCTS / HIGH VELOCITY ANALYSIS)
+    // =========================================================================
+    function renderSalesTrackingTable() {
+      const tbody = document.getElementById("salesTrackingTableBody");
+      if (!tbody) return;
+
+      const timeRange = document.getElementById("salesTrackTimeFilter")?.value || "this_month";
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const currentMonth = now.getMonth();
+
+      const recordsToAnalyze = allRecords.filter(r => {
+        if (r.status === "cancelled") return false;
+        if (timeRange === "all") return true;
+        const dateStr = r.orderDate || r.date;
+        if (!dateStr) return false;
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return false;
+        if (timeRange === "this_month") {
+          return d.getFullYear() === currentYear && d.getMonth() === currentMonth;
+        } else if (timeRange === "last_month") {
+          const lastMonth = currentMonth === 0 ? 11 : currentMonth - 1;
+          const lastMonthYear = currentMonth === 0 ? currentYear - 1 : currentYear;
+          return d.getFullYear() === lastMonthYear && d.getMonth() === lastMonth;
+        }
+        return true;
+      });
+
+      const salesMap = {};
+
+      recordsToAnalyze.forEach(r => {
+        if (Array.isArray(r.items) && r.items.length > 0) {
+          r.items.forEach(it => {
+            const name = (it.name || "Unknown Product").trim();
+            const key = name.toLowerCase();
+            const qty = parseInt(it.quantity) || 1;
+            const price = parseFloat(it.price) || 0;
+            const cost = parseFloat(it.cost) || 0;
+            const revenue = it.total ? parseFloat(it.total) : (qty * price);
+            const profit = revenue - (qty * cost);
+
+            if (!salesMap[key]) {
+              salesMap[key] = {
+                name: name,
+                unitsSold: 0,
+                revenue: 0,
+                profit: 0,
+                orderCount: 0
+              };
+            }
+            salesMap[key].unitsSold += qty;
+            salesMap[key].revenue += revenue;
+            salesMap[key].profit += profit;
+            salesMap[key].orderCount += 1;
+          });
+        } else if (r.productDetails) {
+          const name = r.productDetails.trim();
+          const key = name.toLowerCase();
+          const revenue = parseFloat(r.billAmount) || 0;
+          const profit = parseFloat(r.profit) || 0;
+          if (!salesMap[key]) {
+            salesMap[key] = {
+              name: name,
+              unitsSold: 1,
+              revenue: revenue,
+              profit: profit,
+              orderCount: 1
+            };
+          } else {
+            salesMap[key].unitsSold += 1;
+            salesMap[key].revenue += revenue;
+            salesMap[key].profit += profit;
+            salesMap[key].orderCount += 1;
+          }
+        }
+      });
+
+      const ranked = Object.values(salesMap).sort((a, b) => b.unitsSold - a.unitsSold || b.revenue - a.revenue);
+
+      if (ranked.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" style="text-align:center; padding:2rem 1rem; color:var(--gray-500);">
+              No sales recorded for the selected time range.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const maxUnits = ranked[0]?.unitsSold || 1;
+
+      tbody.innerHTML = ranked.map((item, idx) => {
+        const matchedProd = allProducts.find(p => (p.name || "").trim().toLowerCase() === item.name.toLowerCase());
+        const currentStock = matchedProd ? (parseInt(matchedProd.stock) || 0) : null;
+        const category = matchedProd ? (matchedProd.category || "General") : "Store Item";
+        const imgUrl = matchedProd?.imageUrl || "";
+
+        let rankBadge = `#${idx + 1}`;
+        if (idx === 0) rankBadge = "🥇 #1";
+        else if (idx === 1) rankBadge = "🥈 #2";
+        else if (idx === 2) rankBadge = "🥉 #3";
+
+        let stockStatusHtml = "";
+        if (currentStock === null) {
+          stockStatusHtml = `<span style="color:var(--gray-400); font-size:0.75rem;">Not in catalog</span>`;
+        } else if (currentStock <= 0) {
+          stockStatusHtml = `<span class="badge-pill" style="background:#fee2e2; color:#b91c1c; font-weight:700;">⚠️ Sold Out (Restock!)</span>`;
+        } else if (currentStock <= 5) {
+          stockStatusHtml = `<span class="badge-pill" style="background:#fef3c7; color:#b45309; font-weight:700;">⚠️ Low Stock (${currentStock})</span>`;
+        } else {
+          stockStatusHtml = `<span class="badge-pill" style="background:#dcfce7; color:#15803d; font-weight:700;">✅ In Stock (${currentStock})</span>`;
+        }
+
+        const pct = Math.min(100, Math.round((item.unitsSold / maxUnits) * 100));
+
+        return `
+          <tr>
+            <td style="text-align:center; font-weight:800; font-size:0.85rem; color:var(--gray-700);">${rankBadge}</td>
+            <td style="font-weight:700; color:var(--gray-900);">
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                ${imgUrl ? `<img src="${escapeHTML(imgUrl)}" alt="" style="width:28px; height:28px; border-radius:6px; object-fit:cover; border:1px solid var(--gray-200);">` : ''}
+                <div>
+                  <div>${escapeHTML(item.name)}</div>
+                  <div style="width:110px; background:var(--gray-200); height:4px; border-radius:2px; margin-top:3px; overflow:hidden;">
+                    <div style="width:${pct}%; background:var(--primary); height:100%;"></div>
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="badge-pill" style="background:var(--gray-100); color:var(--gray-700); font-size:0.75rem;">
+                ${escapeHTML(category)}
+              </span>
+            </td>
+            <td style="text-align:center; font-weight:800; font-size:0.95rem; color:var(--primary);">
+              ${item.unitsSold}
+            </td>
+            <td class="amount-cell" style="text-align:right; font-weight:700;">${formatBDT(item.revenue)}</td>
+            <td class="amount-cell" style="text-align:right; color:${item.profit >= 0 ? 'var(--success)' : 'var(--danger)'}; font-weight:700;">
+              ${formatBDT(item.profit)}
+            </td>
+            <td style="text-align:center; font-size:0.82rem; color:var(--gray-600);">${item.orderCount}</td>
+            <td style="text-align:center; font-weight:700;">${currentStock !== null ? currentStock : '-'}</td>
+            <td style="text-align:center;">${stockStatusHtml}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // INVENTORY REPORTS (CSV EXPORT & PRINT)
+    // =========================================================================
+    function exportInventoryReport() {
+      if (!allProducts || allProducts.length === 0) {
+        showToast("No inventory items found to export.");
+        return;
+      }
+
+      const headers = [
+        "SKU / Code",
+        "Product Name",
+        "Category",
+        "Stock Quantity",
+        "Unit Purchase Cost (BDT)",
+        "Unit Selling Price (BDT)",
+        "Unit Margin (BDT)",
+        "Margin (%)",
+        "Total Stock Cost Valuation (BDT)",
+        "Projected Retail Potential (BDT)",
+        "Projected Profit (BDT)",
+        "Stock Status"
+      ];
+
+      const rows = allProducts.map(p => {
+        const stock = parseInt(p.stock) || 0;
+        const cost = parseFloat(p.costPrice) || 0;
+        const sell = parseFloat(p.sellPrice) || 0;
+        const margin = sell - cost;
+        const marginPct = sell > 0 ? ((margin / sell) * 100).toFixed(1) : 0;
+        const totalCost = stock * cost;
+        const totalRetail = stock * sell;
+        const totalProfit = totalRetail - totalCost;
+        let status = "In Stock";
+        if (stock <= 0) status = "Out of Stock";
+        else if (stock <= 5) status = "Low Stock";
+
+        return [
+          `"${(p.sku || '').replace(/"/g, '""')}"`,
+          `"${(p.name || '').replace(/"/g, '""')}"`,
+          `"${(p.category || 'General').replace(/"/g, '""')}"`,
+          stock,
+          cost.toFixed(2),
+          sell.toFixed(2),
+          margin.toFixed(2),
+          `${marginPct}%`,
+          totalCost.toFixed(2),
+          totalRetail.toFixed(2),
+          totalProfit.toFixed(2),
+          `"${status}"`
+        ].join(",");
+      });
+
+      const csvContent = "data:text/csv;charset=utf-8,\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      const today = new Date().toISOString().split("T")[0];
+      link.setAttribute("download", `Elevation_Express_Mart_Stock_Report_${today}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("Inventory stock report exported successfully.");
+    }
+
+    function printInventorySummary() {
+      window.print();
+    }
+
+    function exportSalesTrackingReport() {
+      const timeRange = document.getElementById("salesTrackTimeFilter")?.value || "this_month";
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const currentMonth = now.getMonth();
+
+      const recordsToAnalyze = allRecords.filter(r => {
+        if (r.status === "cancelled") return false;
+        if (timeRange === "all") return true;
+        const dateStr = r.orderDate || r.date;
+        if (!dateStr) return false;
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return false;
+        if (timeRange === "this_month") {
+          return d.getFullYear() === currentYear && d.getMonth() === currentMonth;
+        } else if (timeRange === "last_month") {
+          const lastMonth = currentMonth === 0 ? 11 : currentMonth - 1;
+          const lastMonthYear = currentMonth === 0 ? currentYear - 1 : currentYear;
+          return d.getFullYear() === lastMonthYear && d.getMonth() === lastMonth;
+        }
+        return true;
+      });
+
+      const salesMap = {};
+      recordsToAnalyze.forEach(r => {
+        if (Array.isArray(r.items) && r.items.length > 0) {
+          r.items.forEach(it => {
+            const name = (it.name || "Unknown Product").trim();
+            const key = name.toLowerCase();
+            const qty = parseInt(it.quantity) || 1;
+            const price = parseFloat(it.price) || 0;
+            const cost = parseFloat(it.cost) || 0;
+            const revenue = it.total ? parseFloat(it.total) : (qty * price);
+            const profit = revenue - (qty * cost);
+
+            if (!salesMap[key]) {
+              salesMap[key] = { name, unitsSold: 0, revenue: 0, profit: 0, orderCount: 0 };
+            }
+            salesMap[key].unitsSold += qty;
+            salesMap[key].revenue += revenue;
+            salesMap[key].profit += profit;
+            salesMap[key].orderCount += 1;
+          });
+        }
+      });
+
+      const ranked = Object.values(salesMap).sort((a, b) => b.unitsSold - a.unitsSold || b.revenue - a.revenue);
+      if (ranked.length === 0) {
+        showToast("No sales data available to export.");
+        return;
+      }
+
+      const headers = ["Rank", "Product Name", "Units Sold", "Total Revenue (BDT)", "Total Profit (BDT)", "Order Frequency", "Remaining Stock"];
+      const rows = ranked.map((item, idx) => {
+        const matchedProd = allProducts.find(p => (p.name || "").trim().toLowerCase() === item.name.toLowerCase());
+        const currentStock = matchedProd ? (parseInt(matchedProd.stock) || 0) : "N/A";
+        return [
+          idx + 1,
+          `"${item.name.replace(/"/g, '""')}"`,
+          item.unitsSold,
+          item.revenue.toFixed(2),
+          item.profit.toFixed(2),
+          item.orderCount,
+          currentStock
+        ].join(",");
+      });
+
+      const csvContent = "data:text/csv;charset=utf-8,\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      const today = new Date().toISOString().split("T")[0];
+      link.setAttribute("download", `Top_Selling_Products_${today}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("Top selling products report exported.");
+    }
+
+    // =========================================================================
+    // QUICK RESTOCK MODAL FUNCTIONS
+    // =========================================================================
+    let currentRestockProductId = null;
+
+    function openQuickRestockModal(prodId) {
+      const prod = allProducts.find(p => p.id === prodId);
+      if (!prod) return;
+      currentRestockProductId = prodId;
+      document.getElementById("restockProdName").textContent = prod.name;
+      document.getElementById("restockProdSku").textContent = prod.sku ? `SKU: ${prod.sku}` : "SKU: -";
+      document.getElementById("restockCurrentStock").textContent = `${prod.stock || 0} units`;
+      document.getElementById("restockAddQty").value = 10;
+      updateRestockPreview();
+      document.getElementById("quickRestockModal").classList.add("active");
+    }
+
+    function closeQuickRestockModal() {
+      document.getElementById("quickRestockModal").classList.remove("active");
+      currentRestockProductId = null;
+    }
+
+    function setRestockPreset(qty) {
+      document.getElementById("restockAddQty").value = qty;
+      updateRestockPreview();
+    }
+
+    function updateRestockPreview() {
+      const prod = allProducts.find(p => p.id === currentRestockProductId);
+      if (!prod) return;
+      const cur = parseInt(prod.stock) || 0;
+      const add = parseInt(document.getElementById("restockAddQty").value) || 0;
+      const newTotal = cur + add;
+      document.getElementById("restockNewTotal").textContent = `${newTotal} units`;
+    }
+
+    async function submitQuickRestock(e) {
+      if (e) e.preventDefault();
+      if (!currentRestockProductId || !cloudDB) return;
+
+      const prod = allProducts.find(p => p.id === currentRestockProductId);
+      if (!prod) return;
+
+      const add = parseInt(document.getElementById("restockAddQty").value) || 0;
+      if (add <= 0) {
+        alert("Please enter a valid quantity to add.");
+        return;
+      }
+
+      const cur = parseInt(prod.stock) || 0;
+      const newStock = cur + add;
+
+      try {
+        const btn = document.getElementById("btnConfirmRestock");
+        btn.disabled = true;
+        btn.textContent = "Saving...";
+
+        await cloudDB.collection(INVENTORY_COLLECTION).doc(currentRestockProductId).update({
+          stock: newStock,
+          updatedAt: new Date().toISOString()
+        });
+
+        closeQuickRestockModal();
+        showToast(`Stock updated! Added +${add} units to "${prod.name}" (Total: ${newStock})`);
+      } catch (err) {
+        console.error("Restock error:", err);
+        alert("Failed to update stock: " + err.message);
+      } finally {
+        const btn = document.getElementById("btnConfirmRestock");
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Confirm Restock";
+        }
+      }
     }
 
     // =========================================================================
@@ -3004,6 +3547,7 @@
       const filtered = getFilteredRecords();
       renderStats(filtered);
       renderTable(filtered);
+      renderSalesTrackingTable();
     }
 
     function renderStats(records) {

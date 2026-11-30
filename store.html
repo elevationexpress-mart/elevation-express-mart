@@ -664,12 +664,8 @@
       </div>
       <div class="drawer-body" id="cartItemsContainer"></div>
       <div class="drawer-footer">
-        <div style="display:flex; justify-content:space-between; font-size:0.88rem; margin-bottom:0.35rem; color:var(--gray-600);">
-          <span>Subtotal:</span>
-          <strong id="cartSubtotalText">BDT 0.00</strong>
-        </div>
         <div style="display:flex; justify-content:space-between; font-size:1.05rem; margin-bottom:0.9rem; color:var(--gray-900); font-weight:800;">
-          <span>Estimated Total:</span>
+          <span>Total Product Price:</span>
           <span style="color:var(--primary);" id="cartTotalText">BDT 0.00</span>
         </div>
         <button class="btn btn-primary" style="width:100%; justify-content:center; padding:0.75rem;" onclick="proceedToCheckout()">
@@ -780,7 +776,7 @@
               <label class="form-label">Delivery Zone</label>
               <select id="chkZone" class="form-control" onchange="updateCheckoutSummary()">
                 <option value="70">Inside Dhaka (BDT 70)</option>
-                <option value="120">Outside Dhaka (BDT 120)</option>
+                <option value="130">Outside Dhaka (BDT 130)</option>
               </select>
             </div>
             <div class="form-group">
@@ -1018,7 +1014,6 @@
       const container = document.getElementById("cartItemsContainer");
       if (cart.length === 0) {
         container.innerHTML = `<div style="text-align:center; padding:3rem 1rem; color:var(--gray-500);">Your cart is empty. Add products to get started!</div>`;
-        document.getElementById("cartSubtotalText").textContent = "BDT 0.00";
         document.getElementById("cartTotalText").textContent = "BDT 0.00";
         return;
       }
@@ -1045,8 +1040,7 @@
         `;
       }).join("");
 
-      document.getElementById("cartSubtotalText").textContent = "BDT " + subtotal.toFixed(2);
-      document.getElementById("cartTotalText").textContent = "BDT " + (subtotal + 70).toFixed(2) + " (incl. delivery)";
+      document.getElementById("cartTotalText").textContent = "BDT " + subtotal.toFixed(2);
     }
 
     function toggleCartDrawer(open) {

@@ -1,0 +1,3604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elevation Express Mart Account Management</title>
+  <link rel="icon" type="image/jpeg" href="logo.jpg">
+
+  <!-- Google Firebase SDKs (Compat mode) -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <!-- html2pdf: client-side PDF download (no server needed) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #15803d; /* Forest green matching Elevation logo */
+      --primary-hover: #166534;
+      --primary-light: #f0fdf4;
+      --success: #16a34a;
+      --success-light: #f0fdf4;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --warning: #d97706;
+      --warning-light: #fffbeb;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-300: #cbd5e1;
+      --gray-400: #94a3b8;
+      --gray-500: #64748b;
+      --gray-600: #475569;
+      --gray-700: #334155;
+      --gray-800: #1e293b;
+      --gray-900: #0f172a;
+      --dark-header: #2b2f33;
+      --radius: 10px;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    }
+
+    body {
+      background-color: var(--gray-50);
+      color: var(--gray-800);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Auth Fullscreen Screen */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #f0fdf4 0%, #f8fafc 50%, #e2e8f0 100%);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .auth-card {
+      background: #ffffff;
+      border: 1px solid var(--gray-200);
+      border-radius: 16px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      max-width: 440px;
+      width: 100%;
+      overflow: hidden;
+      animation: authCardIn 0.3s ease-out;
+    }
+
+    @keyframes authCardIn {
+      from { transform: translateY(15px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .auth-header {
+      padding: 2rem 2rem 1.25rem 2rem;
+      text-align: center;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .auth-logo-img {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid var(--gray-200);
+      box-shadow: 0 4px 6px rgba(0,0,0,0.06);
+      margin-bottom: 0.85rem;
+    }
+
+    .auth-header h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--gray-900);
+    }
+
+    .auth-header p {
+      font-size: 0.825rem;
+      color: var(--gray-500);
+      margin-top: 0.35rem;
+    }
+
+    .auth-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--gray-200);
+      background: var(--gray-50);
+    }
+
+    .auth-tab-btn {
+      flex: 1;
+      padding: 0.85rem;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--gray-500);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .auth-tab-btn.active {
+      color: var(--primary);
+      background: #ffffff;
+      border-bottom-color: var(--primary);
+    }
+
+    .auth-body {
+      padding: 1.75rem 2rem 2rem 2rem;
+    }
+
+    .auth-error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.825rem;
+      margin-bottom: 1rem;
+      display: none;
+      line-height: 1.4;
+    }
+
+    .auth-btn-submit {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 0.75rem;
+    }
+    .auth-btn-submit:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Header */
+    header {
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0.85rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.05);
+    }
+
+    .header-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-logo-img {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--gray-200);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    .logo-text h1 {
+      font-size: 1.25rem;
+      color: var(--gray-900);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .logo-text p {
+      font-size: 0.8rem;
+      color: var(--gray-500);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 1.1rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background-color: #ffffff;
+      border-color: var(--gray-300);
+      color: var(--gray-700);
+    }
+    .btn-outline:hover {
+      background-color: var(--gray-100);
+      border-color: var(--gray-400);
+    }
+
+    .btn-success-sm {
+      background-color: #dcfce7;
+      border-color: #86efac;
+      color: #15803d;
+      font-size: 0.775rem;
+      font-weight: 700;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-success-sm:hover {
+      background-color: #bbf7d0;
+    }
+
+    .btn-danger-outline {
+      background-color: #ffffff;
+      border-color: #fca5a5;
+      color: var(--danger);
+    }
+    .btn-danger-outline:hover {
+      background-color: var(--danger-light);
+      border-color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.7rem;
+      font-size: 0.8rem;
+      border-radius: 6px;
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--gray-100);
+      border: 1px solid var(--gray-300);
+      padding: 0.45rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.825rem;
+      font-weight: 600;
+      color: var(--gray-700);
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 2rem 3rem 2rem;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--gray-300);
+    }
+
+    .stat-card.revenue::before { background: #0284c7; }
+    .stat-card.prod-cost::before { background: #ea580c; }
+    .stat-card.delivery-cost::before { background: #9333ea; }
+    .stat-card.profit::before { background: #16a34a; }
+    .stat-card.orders::before { background: #475569; }
+
+    .stat-label {
+      font-size: 0.825rem;
+      font-weight: 600;
+      color: var(--gray-500);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.4rem;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      line-height: 1.2;
+    }
+
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--gray-500);
+      margin-top: 0.5rem;
+    }
+
+    .stat-sub .badge-pill {
+      font-weight: 600;
+      padding: 0.15rem 0.45rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+    }
+
+    /* Filter & Controls Toolbar */
+    .toolbar-card {
+      background: #ffffff;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.55rem 1rem 0.55rem 2.4rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--gray-300);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.8rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray-400);
+      pointer-events: none;
+    }
+
+    .filters-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .select-control {
+      padding: 0.55rem 2rem 0.55rem 0.85rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--gray-300);
+      font-size: 0.875rem;
+      background-color: #fff;
+      color: var(--gray-700);
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Table Container */
+    .table-container {
+      background: #ffffff;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .table-header-info {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--gray-50);
+    }
+
+    .table-header-info h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gray-800);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .records-count {
+      font-size: 0.825rem;
+      color: var(--gray-500);
+      font-weight: 500;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    thead th {
+      background-color: #ffffff;
+      color: var(--gray-500);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      padding: 0.85rem 1rem;
+      border-bottom: 2px solid var(--gray-200);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--gray-200);
+      transition: background-color 0.15s ease;
+    }
+
+    tbody tr:hover {
+      background-color: var(--primary-light);
+    }
+
+    tbody td {
+      padding: 0.9rem 1rem;
+      vertical-align: middle;
+      color: var(--gray-700);
+    }
+
+    .invoice-badge {
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .customer-info .cust-name {
+      font-weight: 600;
+      color: var(--gray-900);
+    }
+    .customer-info .cust-sub {
+      font-size: 0.775rem;
+      color: var(--gray-500);
+      margin-top: 2px;
+    }
+
+    .amount-cell {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .profit-positive {
+      color: var(--success);
+      font-weight: 700;
+    }
+    .profit-negative {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+    .status-delivered { background-color: #dcfce7; color: #15803d; }
+    .status-pending { background-color: #fef3c7; color: #b45309; }
+    .status-in_transit { background-color: #e0f2fe; color: #0369a1; }
+    .status-returned { background-color: #fee2e2; color: #b91c1c; }
+    .status-cancelled { background-color: #f3f4f6; color: #4b5563; }
+
+    .action-btns {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .icon-btn {
+      background: none;
+      border: 1px solid var(--gray-300);
+      border-radius: 6px;
+      padding: 0.35rem 0.5rem;
+      cursor: pointer;
+      color: var(--gray-600);
+      transition: all 0.15s;
+    }
+    .icon-btn:hover {
+      background-color: var(--gray-100);
+      color: var(--gray-900);
+    }
+    .icon-btn.delete:hover {
+      background-color: var(--danger-light);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .empty-state {
+      padding: 3.5rem 1rem;
+      text-align: center;
+      color: var(--gray-500);
+    }
+    .empty-state svg {
+      margin-bottom: 1rem;
+      opacity: 0.4;
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: #ffffff;
+      border-radius: 14px;
+      max-width: 860px;
+      width: 100%;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 90vh;
+      animation: modalFadeIn 0.2s ease-out;
+    }
+
+    @keyframes modalFadeIn {
+      from { transform: scale(0.97); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #ffffff;
+    }
+
+    .modal-header h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      line-height: 1;
+      color: var(--gray-400);
+      cursor: pointer;
+      padding: 0.25rem;
+      border-radius: 4px;
+    }
+    .close-btn:hover {
+      color: var(--gray-800);
+    }
+
+    .modal-body {
+      padding: 1.5rem;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--gray-200);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      background-color: var(--gray-50);
+    }
+
+    /* Form Layout */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 768px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .form-group.col-span-2 {
+      grid-column: span 2;
+    }
+
+    @media (max-width: 768px) {
+      .form-group.col-span-2 {
+        grid-column: span 1;
+      }
+    }
+
+    .form-label {
+      font-size: 0.825rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .form-control {
+      padding: 0.6rem 0.85rem;
+      border: 1px solid var(--gray-300);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: all 0.15s ease;
+      background-color: #fff;
+    }
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+    }
+
+    /* Items Table in Form */
+    .items-builder {
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      padding: 1.25rem;
+      grid-column: span 2;
+      margin-top: 0.5rem;
+    }
+
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.5rem;
+    }
+
+    .items-table th {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--gray-600);
+      padding: 0.5rem;
+      text-align: left;
+    }
+
+    .items-table td {
+      padding: 0.4rem;
+    }
+
+    .items-summary-box {
+      display: flex;
+      justify-content: flex-end;
+      gap: 1.5rem;
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed var(--gray-300);
+      align-items: center;
+    }
+
+    /* Accounting Breakdown Section (Unlocked only when Delivered) */
+    .financial-section {
+      background-color: #f0fdf4;
+      border: 2px solid #86efac;
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-top: 0.75rem;
+      grid-column: span 2;
+      animation: fadeInSection 0.3s ease-out;
+    }
+
+    @keyframes fadeInSection {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .delivered-notice-locked {
+      background: #eff6ff;
+      border: 1px dashed #93c5fd;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      grid-column: span 2;
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: #1e40af;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .financial-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #166534;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .fin-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+    }
+
+    @media (max-width: 768px) {
+      .fin-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .profit-preview-card {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 2px solid #86efac;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .profit-preview-details {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    .profit-preview-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--success);
+    }
+
+    /* ── Invoice Printable: Compact, Clean, Single-Page ── */
+    /* Logo accent green: #2d6a2d / #3a7c3a — from Elevation Express Mart logo */
+    :root {
+      --inv-green: #2d6a2d;
+      --inv-green-light: #e8f5e9;
+      --inv-green-mid: #4a8c4a;
+    }
+
+    .invoice-printable {
+      padding: 1.1rem 1.6rem 1rem 1.6rem;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 0.72rem;
+      font-family: "Segoe UI", Arial, sans-serif;
+      max-width: 760px;
+      margin: 0 auto;
+      /* force single-page rendering */
+      box-sizing: border-box;
+    }
+
+    /* ── SECTION 1: Header (Logo + INVOICE title) ── */
+    .inv-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--inv-green);
+    }
+
+    .inv-logo-box {
+      width: 68px;
+      height: 68px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid #d1d5db;
+      margin-bottom: 0.3rem;
+    }
+
+    .inv-brand-name {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--inv-green);
+      margin-bottom: 0;
+    }
+
+    .inv-meta-right {
+      text-align: right;
+    }
+
+    .inv-main-title {
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: #1e293b;
+      line-height: 1;
+      border-left: 3px solid var(--inv-green);
+      padding-left: 8px;
+      display: inline-block;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .inv-number {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #64748b;
+      margin-top: 0.2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .inv-dates-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+      font-size: 0.72rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .inv-date-item {
+      display: flex;
+      justify-content: flex-end;
+      gap: 1.2rem;
+    }
+    .inv-date-item span:first-child { color: #64748b; }
+    .inv-date-item span:last-child  { font-weight: 700; }
+
+    /* ── SECTION 2: Addresses + Balance Due ── */
+    .inv-middle-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 1rem;
+      align-items: start;
+      margin-top: 0.9rem;
+      margin-bottom: 1.6rem;      /* gap before items table */
+      padding-bottom: 0;
+    }
+
+    .balance-due-box {
+      border: 2px solid var(--inv-green);
+      border-radius: 6px;
+      overflow: hidden;
+      min-width: 115px;
+      align-self: flex-start;
+    }
+    .balance-due-box .bd-label {
+      background: var(--inv-green);
+      color: #ffffff;
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.22rem 0.5rem;
+    }
+    .balance-due-box .bd-amount {
+      padding: 0.3rem 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--inv-green);
+      white-space: nowrap;
+      background: var(--inv-green-light);
+    }
+
+    .addr-heading {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--inv-green);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.3rem;
+      border-bottom: 1.5px solid var(--inv-green);
+      padding-bottom: 0.18rem;
+    }
+
+    .addr-name {
+      font-weight: 700;
+      font-size: 0.75rem;
+      color: #0f172a;
+      margin-top: 0.22rem;
+    }
+
+    .addr-line {
+      font-size: 0.69rem;
+      color: #475569;
+      line-height: 1.5;
+      margin-top: 1px;
+    }
+
+    /* ── SECTION 3: Items Table ── */
+    .inv-table-custom {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 0;          /* totals follow directly */
+    }
+
+    .inv-table-custom thead th {
+      background-color: var(--inv-green-light);
+      color: var(--inv-green);
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.42rem 0.6rem;
+      border-top: 1.5px solid var(--inv-green);
+      border-bottom: 1.5px solid var(--inv-green);
+    }
+
+    .inv-table-custom tbody tr:nth-child(even) td {
+      background-color: #f8fafc;
+    }
+
+    .inv-table-custom tbody td {
+      padding: 0.38rem 0.6rem;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 0.72rem;
+      color: #1e293b;
+      vertical-align: middle;
+    }
+
+    .inv-table-custom tbody tr:last-child td {
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    /* ── SECTION 4: Totals ── */
+    .inv-totals-box {
+      width: 220px;
+      margin-left: auto;
+      margin-top: 0.4rem;
+      margin-bottom: 1.8rem;      /* larger gap before terms */
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-size: 0.72rem;
+    }
+
+    .inv-totals-row {
+      display: flex;
+      justify-content: space-between;
+      color: #475569;
+      padding: 0.08rem 0;
+    }
+
+    .inv-totals-row.grand {
+      font-weight: 800;
+      font-size: 0.84rem;
+      color: var(--inv-green);
+      border-top: 2px solid var(--inv-green);
+      margin-top: 0.2rem;
+      padding-top: 0.3rem;
+    }
+
+    /* ── SECTION 5: Terms (above admin box, not at footer edge) ── */
+    .inv-terms-box {
+      font-size: 0.65rem;
+      color: #64748b;
+      line-height: 1.7;
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 0.75rem;
+      margin-top: 0;
+      margin-bottom: 0.5rem;
+    }
+
+    .inv-terms-box strong {
+      display: block;
+      margin-bottom: 0.18rem;
+      color: #1e293b;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    /* Loading Screen */
+    .auth-loading {
+      position: fixed;
+      inset: 0;
+      background: white;
+      z-index: 1001;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      color: var(--gray-600);
+      gap: 1rem;
+      transition: opacity 0.3s ease;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--gray-200);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #invoiceModal, #invoiceModal * { visibility: visible; }
+      #invoiceModal {
+        position: absolute;
+        left: 0; top: 0;
+        width: 100%; height: auto;
+        background: white;
+        padding: 0;
+        display: block !important;
+      }
+      .modal-header, .modal-footer, #adminBreakdownContainer {
+        display: none !important;
+      }
+      .modal-content {
+        box-shadow: none;
+        max-width: 100%;
+        max-height: none;
+        border: none;
+        overflow: visible !important;
+      }
+      /* ── Print-safe gaps that actually show up in PDF/print ── */
+      .invoice-printable {
+        padding: 0.5cm 1.1cm 0.5cm 1.1cm;
+        font-size: 0.64rem;
+      }
+      .inv-top-row {
+        margin-bottom: 0.4cm !important;
+        padding-bottom: 0.25cm !important;
+      }
+      .inv-middle-row {
+        margin-top: 0.3cm !important;
+        margin-bottom: 0.5cm !important;  /* gap between addresses and items */
+        padding-bottom: 0 !important;
+      }
+      .inv-table-custom {
+        margin-bottom: 0 !important;
+      }
+      .inv-totals-box {
+        margin-top: 0.2cm !important;
+        margin-bottom: 0.5cm !important;  /* gap between totals and terms */
+      }
+      .inv-terms-box {
+        margin-top: 0.3cm !important;
+        padding-top: 0.25cm !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 0.8cm 0.6cm;
+      }
+    }
+
+    /* Navigation Tabs */
+    .main-nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 2px solid var(--gray-200);
+      padding-bottom: 0;
+    }
+    .nav-tab-btn {
+      padding: 0.7rem 1.25rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--gray-500);
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s;
+    }
+    .nav-tab-btn:hover {
+      color: var(--gray-800);
+    }
+    .nav-tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Steadfast Courier Badge & Button */
+    .btn-steadfast-sm {
+      background-color: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #047857;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      white-space: nowrap;
+    }
+    .btn-steadfast-sm:hover {
+      background-color: #d1fae5;
+    }
+    .steadfast-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      border-radius: 5px;
+      margin-top: 0.25rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Startup Loader -->
+  <div id="authLoadingScreen" class="auth-loading">
+    <img src="logo.jpg" alt="Elevation Express Mart" style="width:60px; height:60px; border-radius:12px; object-fit:cover;">
+    <div class="spinner"></div>
+    <div>Opening Elevation Express Mart...</div>
+  </div>
+
+  <!-- Authentication Gate Screen -->
+  <div id="authContainer" class="auth-overlay" style="display:none;">
+    <div class="auth-card">
+      <div class="auth-header">
+        <img src="logo.jpg" alt="Elevation Express Mart" class="auth-logo-img">
+        <h2>Elevation Express Mart</h2>
+        <p>Private Account Management & Database System</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab-btn active" id="tabSignIn" onclick="switchAuthTab('signin')">Sign In</button>
+        <button type="button" class="auth-tab-btn" id="tabSignUp" onclick="switchAuthTab('signup')">Create Account</button>
+      </div>
+
+      <div class="auth-body">
+        <div id="authErrorAlert" class="auth-error"></div>
+
+        <form id="emailAuthForm" onsubmit="handleAuthSubmit(event)">
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" id="authEmail" class="form-control" required placeholder="admin@elevationexpress.com" autocomplete="email">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              <span>Password</span>
+              <a href="javascript:void(0)" onclick="handleForgotPassword()" id="forgotPasswordLink" style="font-size:0.75rem; color:var(--primary); text-decoration:none;">Forgot?</a>
+            </label>
+            <input type="password" id="authPassword" class="form-control" required placeholder="••••••••" autocomplete="current-password">
+          </div>
+
+          <div class="form-group" id="confirmPasswordGroup" style="display:none;">
+            <label class="form-label">Confirm Password</label>
+            <input type="password" id="authConfirmPassword" class="form-control" placeholder="••••••••" autocomplete="new-password">
+          </div>
+
+          <button type="submit" class="auth-btn-submit" id="authSubmitBtn">Sign In</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Protected Main App (Hidden until authenticated) -->
+  <div id="appContainer" style="display:none; flex-direction:column; min-height:100vh;">
+    <!-- Top Navigation Bar -->
+    <header>
+      <div class="header-container">
+        <div class="logo-area">
+          <img src="logo.jpg" alt="Elevation Express Mart" class="brand-logo-img">
+          <div class="logo-text">
+            <h1 id="shopTitle" title="Double click to edit title">Elevation Express Mart Account Management</h1>
+            <p>Private Multi-PC Cloud Database</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="user-pill" id="userEmailBadge" title="Signed-in Account">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span id="userEmailText">Admin</span>
+          </div>
+          <a href="index.html" target="_blank" class="btn btn-outline" title="Open E-Commerce Storefront">
+            🌐 Open Store
+          </a>
+          <button class="btn btn-outline" onclick="openCourierSettingsModal()" title="Steadfast Courier API Settings">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            Steadfast API
+          </button>
+          <button class="btn btn-outline" onclick="exportToCSV()" title="Download CSV for Excel">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export CSV
+          </button>
+          <button class="btn btn-outline" onclick="openBackupModal()" title="Backup or Restore Data">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            Backup
+          </button>
+          <button class="btn btn-primary" onclick="openAddModal()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            + New Invoice
+          </button>
+          <button class="btn btn-danger-outline btn-sm" onclick="handleSignOut()" title="Sign Out of System">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main>
+      <!-- Top Section Switcher Tabs -->
+      <div class="main-nav-tabs">
+        <button class="nav-tab-btn active" id="navTabInvoices" onclick="switchMainTab('invoices')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Invoices &amp; Accounts
+        </button>
+        <button class="nav-tab-btn" id="navTabInventory" onclick="switchMainTab('inventory')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          Inventory (Products)
+          <span class="badge-pill" id="inventoryCountBadge" style="background:var(--gray-200); color:var(--gray-700); padding:0.1rem 0.5rem; font-size:0.72rem;">0</span>
+        </button>
+        <button class="nav-tab-btn" id="navTabCustomers" onclick="switchMainTab('customers')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Website Customers
+          <span class="badge-pill" id="customersCountBadge" style="background:var(--gray-200); color:var(--gray-700); padding:0.1rem 0.5rem; font-size:0.72rem;">0</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: Invoices & Accounts -->
+      <div id="invoicesTabView">
+      <!-- Live Financial Summary Cards -->
+      <section class="stats-grid">
+        <div class="stat-card revenue">
+          <span class="stat-label">Total Revenue (Bill Amount)</span>
+          <span class="stat-value" id="statRevenue">BDT 0.00</span>
+          <div class="stat-sub">Gross billed to customers</div>
+        </div>
+
+        <div class="stat-card prod-cost">
+          <span class="stat-label">Product Cost (Delivered)</span>
+          <span class="stat-value" id="statProdCost">BDT 0.00</span>
+          <div class="stat-sub">Inventory expense on delivered orders</div>
+        </div>
+
+        <div class="stat-card delivery-cost">
+          <span class="stat-label">Delivery + COD Expense</span>
+          <span class="stat-value" id="statDeliveryCost">BDT 0.00</span>
+          <div class="stat-sub">Courier & Cash handling fees</div>
+        </div>
+
+        <div class="stat-card profit">
+          <span class="stat-label">Total Net Profit</span>
+          <span class="stat-value" id="statProfit">BDT 0.00</span>
+          <div class="stat-sub">
+            <span class="badge-pill" id="statMarginBadge" style="background:#dcfce7; color:#15803d;">Margin: 0%</span>
+          </div>
+        </div>
+
+        <div class="stat-card orders">
+          <span class="stat-label">Total Invoices</span>
+          <span class="stat-value" id="statOrdersCount">0</span>
+          <div class="stat-sub" id="statFilterNote">All lifetime records</div>
+        </div>
+      </section>
+
+      <!-- Toolbar: Search, Filters -->
+      <div class="toolbar-card">
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search by Invoice #, Customer Name, Phone, or Item..." oninput="handleFilterChange()">
+        </div>
+
+        <div class="filters-group">
+          <select id="timeFilter" class="select-control" onchange="handleFilterChange()">
+            <option value="all">All Time</option>
+            <option value="today">Today</option>
+            <option value="yesterday">Yesterday</option>
+            <option value="this_week">This Week</option>
+            <option value="this_month" selected>This Month</option>
+            <option value="last_month">Last Month</option>
+          </select>
+
+          <select id="statusFilter" class="select-control" onchange="handleFilterChange()">
+            <option value="all">All Statuses</option>
+            <option value="delivered">Delivered (Profit Recorded)</option>
+            <option value="pending">Pending</option>
+            <option value="in_transit">In Transit</option>
+            <option value="returned">Returned</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+
+          <select id="sourceFilter" class="select-control" onchange="handleFilterChange()">
+            <option value="all">All Order Channels</option>
+            <option value="website">🌐 Website Orders Only</option>
+            <option value="manual">📝 Manual Invoices Only</option>
+          </select>
+
+          <button class="btn btn-outline btn-sm" onclick="resetFilters()">Reset Filters</button>
+        </div>
+      </div>
+
+      <!-- Data Table Container -->
+      <div class="table-container">
+        <div class="table-header-info">
+          <h2>
+            <span>Elevation Express Mart Database Records</span>
+            <span style="font-size:0.75rem; font-weight:600; padding:0.15rem 0.5rem; border-radius:9999px; background:#dcfce7; color:#15803d;">🔒 Private Cloud Active</span>
+          </h2>
+          <span class="records-count" id="recordSummary">Showing 0 records</span>
+        </div>
+
+        <div class="table-responsive">
+          <table id="recordsTable">
+            <thead>
+              <tr>
+                <th>Invoice #</th>
+                <th>Date</th>
+                <th>Customer Information</th>
+                <th>Items Ordered</th>
+                <th style="text-align: right;">Total Bill</th>
+                <th>Status</th>
+                <th style="text-align: right;">Prod Cost</th>
+                <th style="text-align: right;">Delivery Exp</th>
+                <th style="text-align: right;">Net Profit</th>
+                <th style="text-align: center;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+      </div><!-- END TAB 1: invoicesTabView -->
+
+      <!-- TAB 2: Inventory / Products Catalog -->
+      <div id="inventoryTabView" style="display:none;">
+        <section class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+          <div class="stat-card revenue">
+            <span class="stat-label">Total Products</span>
+            <span class="stat-value" id="invStatTotalProducts">0</span>
+            <div class="stat-sub">Saved items in catalog</div>
+          </div>
+          <div class="stat-card prod-cost">
+            <span class="stat-label">Total Stock Units</span>
+            <span class="stat-value" id="invStatTotalUnits">0</span>
+            <div class="stat-sub">Available quantity across items</div>
+          </div>
+          <div class="stat-card profit">
+            <span class="stat-label">Inventory Value (Cost)</span>
+            <span class="stat-value" id="invStatStockValue">BDT 0.00</span>
+            <div class="stat-sub">Total purchase cost in stock</div>
+          </div>
+        </section>
+
+        <div class="toolbar-card">
+          <div class="search-box">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="inventorySearchInput" class="search-input" placeholder="Search product name or SKU..." oninput="renderInventoryTable()">
+          </div>
+          <div class="filters-group">
+            <button class="btn btn-primary" onclick="openProductModal()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              + Add Product
+            </button>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <div class="table-header-info">
+            <h2>
+              <span>Product Inventory List</span>
+              <span style="font-size:0.75rem; font-weight:600; padding:0.15rem 0.5rem; border-radius:9999px; background:#dcfce7; color:#15803d;">☁️ Cloud Synced</span>
+            </h2>
+            <span class="records-count" id="inventorySummaryCount">0 products</span>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>SKU / Code</th>
+                  <th>Product Name</th>
+                  <th>Category</th>
+                  <th style="text-align:right;">Selling Price</th>
+                  <th style="text-align:right;">Purchase Cost</th>
+                  <th style="text-align:right;">Est. Margin</th>
+                  <th style="text-align:center;">Stock Qty</th>
+                  <th style="text-align:center;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- END TAB 2: inventoryTabView -->
+
+      <!-- TAB 3: Website Customers (Individual Customer Accounts) -->
+      <div id="customersTabView" style="display:none;">
+        <section class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+          <div class="stat-card revenue">
+            <span class="stat-label">Total Registered Customers</span>
+            <span class="stat-value" id="custStatTotal">0</span>
+            <div class="stat-sub">Website customer accounts</div>
+          </div>
+          <div class="stat-card prod-cost">
+            <span class="stat-label">Online Orders Received</span>
+            <span class="stat-value" id="custStatTotalOrders">0</span>
+            <div class="stat-sub">Placed through storefront</div>
+          </div>
+          <div class="stat-card profit">
+            <span class="stat-label">Online Gross Sales</span>
+            <span class="stat-value" id="custStatTotalRevenue">BDT 0.00</span>
+            <div class="stat-sub">Total billed to web customers</div>
+          </div>
+        </section>
+
+        <div class="toolbar-card">
+          <div class="search-box">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="customerSearchInput" class="search-input" placeholder="Search customer by name, email, phone, or address..." oninput="renderCustomersTable()">
+          </div>
+          <div class="filters-group">
+            <a href="index.html" target="_blank" class="btn btn-primary btn-sm">
+              🌐 Open Storefront
+            </a>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <div class="table-header-info">
+            <h2>
+              <span>Website Customer Accounts</span>
+              <span style="font-size:0.75rem; font-weight:600; padding:0.15rem 0.5rem; border-radius:9999px; background:#eff6ff; color:#1d4ed8;">👤 Individual Accounts</span>
+            </h2>
+            <span class="records-count" id="customersSummaryCount">0 customers</span>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Delivery Address</th>
+                  <th style="text-align:center;">Orders Placed</th>
+                  <th style="text-align:right;">Total Spent</th>
+                  <th>Registered</th>
+                  <th style="text-align:center;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="customersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- END TAB 3: customersTabView -->
+    </main>
+  </div>
+
+  <!-- Add / Edit Order Modal -->
+  <div class="modal-overlay" id="orderModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Create New Invoice</h3>
+        <button class="close-btn" onclick="closeOrderModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="orderForm" onsubmit="handleFormSubmit(event)">
+          <input type="hidden" id="editRecordId">
+
+          <!-- 1. Customer & Invoice Info -->
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">
+                <span>Invoice No *</span>
+                <a href="javascript:void(0)" onclick="generateNewInvoiceNo()" style="font-size:0.75rem; color:var(--primary); text-decoration:none;">Generate Next</a>
+              </label>
+              <input type="text" id="invoiceNo" class="form-control" required placeholder="e.g. 25255">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Invoice Date *</label>
+              <input type="date" id="orderDate" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Customer Name (Bill To / Ship To) *</label>
+              <input type="text" id="customerName" class="form-control" required placeholder="e.g. Nusrat">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Customer Phone No *</label>
+              <input type="text" id="customerPhone" class="form-control" required placeholder="e.g. 01577068886">
+            </div>
+
+            <div class="form-group col-span-2">
+              <label class="form-label">Customer Address (Delivery / Shipping Location) *</label>
+              <input type="text" id="customerAddress" class="form-control" required placeholder="e.g. Company Ghat, Kamrangirchar, Rohmot Ali Addorsho Biddaloy">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Payment Terms</label>
+              <select id="paymentTerms" class="form-control">
+                <option value="COD" selected>COD (Cash on Delivery)</option>
+                <option value="bKash">bKash</option>
+                <option value="Nagad">Nagad</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Prepaid">Prepaid</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Courier Service</label>
+              <input type="text" id="courierName" class="form-control" placeholder="e.g. Steadfast, Pathao, RedX">
+            </div>
+
+            <!-- 2. Dynamic Items Builder (Matching Sample Invoice) -->
+            <div class="items-builder">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                <label style="font-size:0.9rem; font-weight:700; color:var(--gray-800);">Invoice Items / Products</label>
+                <button type="button" class="btn btn-outline btn-sm" onclick="addItemRow()">+ Add Item</button>
+              </div>
+
+              <div style="overflow-x:auto;">
+                <table class="items-table" id="itemsTable">
+                  <thead>
+                    <tr>
+                      <th style="width:50%;">Item Description</th>
+                      <th style="width:15%; text-align:center;">Quantity</th>
+                      <th style="width:20%; text-align:right;">Price (BDT)</th>
+                      <th style="width:20%; text-align:right;">Amount (BDT)</th>
+                      <th style="width:5%;"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="itemsTableBody">
+                    <!-- Dynamic Rows -->
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Summary Totals -->
+              <div class="items-summary-box" style="flex-wrap:wrap; gap:0.85rem;">
+                <div>
+                  <span style="font-size:0.8rem; color:var(--gray-500); display:block;">Subtotal</span>
+                  <span style="font-weight:700; font-size:1rem;" id="subtotalDisplay">BDT 0.00</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:0.45rem;">
+                  <span style="font-size:0.82rem; font-weight:600; color:var(--gray-700);">+ Delivery:</span>
+                  <input type="number" step="0.01" min="0" id="deliveryChargeInput" class="form-control" style="width:90px; padding:0.35rem 0.5rem; text-align:right;" value="70.00" oninput="recalcInvoiceTotals()">
+                </div>
+                <div style="display:flex; align-items:center; gap:0.45rem;">
+                  <span style="font-size:0.82rem; font-weight:600; color:var(--gray-700);">- Discount <span style="font-weight:400; color:var(--gray-400);">(Optional)</span>:</span>
+                  <input type="number" step="0.01" min="0" id="discountInput" class="form-control" style="width:90px; padding:0.35rem 0.5rem; text-align:right;" value="" placeholder="0.00" oninput="recalcInvoiceTotals()">
+                </div>
+                <div style="background:#ffffff; border:1px solid #cbd5e1; padding:0.4rem 0.85rem; border-radius:6px;">
+                  <span style="font-size:0.75rem; color:var(--gray-500); display:block; text-transform:uppercase;">Balance Due (Total Bill)</span>
+                  <span style="font-weight:800; font-size:1.15rem; color:var(--primary);" id="totalBillDisplay">BDT 70.00</span>
+                </div>
+              </div>
+
+              <input type="hidden" id="totalBill" value="70">
+              <input type="hidden" id="subtotalValue" value="0">
+            </div>
+
+            <!-- 3. Order Status Selector -->
+            <div class="form-group col-span-2" style="background:#ffffff; border:1px solid var(--gray-300); padding:1rem; border-radius:8px;">
+              <label class="form-label" style="font-size:0.95rem; font-weight:700;">
+                <span>Order Delivery Status *</span>
+                <span style="font-size:0.8rem; font-weight:normal; color:var(--gray-500);">Select <strong>Delivered</strong> to enter cost & profit breakdown</span>
+              </label>
+              <select id="orderStatus" class="form-control" style="font-size:1rem; font-weight:700; padding:0.75rem;" onchange="handleStatusChange()">
+                <option value="pending" selected>Pending (Order Created)</option>
+                <option value="in_transit">In Transit (With Courier)</option>
+                <option value="delivered">✅ Delivered (Unlock Accounting Breakdown)</option>
+                <option value="returned">Returned</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+
+            <!-- 4. Notice when NOT delivered -->
+            <div id="deliveredNoticeLocked" class="delivered-notice-locked">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <span>Order status is currently <strong>Pending / In Transit</strong>. When you select <strong>Delivered</strong>, the Product Cost, Courier Cost, and Net Profit breakdown will unlock.</span>
+            </div>
+
+            <!-- 5. Account Breakdown Section (Visible ONLY when Delivered) -->
+            <div id="financialSection" class="financial-section" style="display:none;">
+              <div class="financial-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                Delivered Order - Accounting & Profit Breakdown
+              </div>
+              <div class="fin-grid">
+                <div class="form-group">
+                  <label class="form-label">Product Cost (Inventory Expense) *</label>
+                  <input type="number" step="0.01" min="0" id="productCost" class="form-control" placeholder="0.00" oninput="calculateProfit()">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Courier Cost Paid (Delivery Expense) *</label>
+                  <input type="number" step="0.01" min="0" id="deliveryCost" class="form-control" placeholder="0.00" oninput="calculateProfit()">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">COD Courier Fee (Charge)</label>
+                  <input type="number" step="0.01" min="0" id="codCharge" class="form-control" placeholder="0.00" oninput="calculateProfit()">
+                </div>
+              </div>
+
+              <!-- Live Profit Display -->
+              <div class="profit-preview-card">
+                <div>
+                  <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--gray-500); font-weight:700;">Net Profit (Delivered)</div>
+                  <div class="profit-preview-val" id="profitPreviewVal">BDT 0.00</div>
+                  <div style="font-size:0.75rem; color:var(--gray-500);">Total Bill - (Product Cost + Courier Cost + COD Fee)</div>
+                </div>
+                <div class="profit-preview-details">
+                  <div>
+                    <span style="font-size:0.75rem; color:var(--gray-500); display:block;">Total Expenses</span>
+                    <span style="font-weight:700;" id="totalCostsPreview">BDT 0.00</span>
+                  </div>
+                  <div>
+                    <span style="font-size:0.75rem; color:var(--gray-500); display:block;">Profit Margin</span>
+                    <span style="font-weight:700;" id="profitMarginPreview">0%</span>
+                  </div>
+                </div>
+              </div>
+
+              <input type="hidden" id="profitValue" name="profitValue" value="0">
+            </div>
+          </div>
+
+          <div class="modal-footer" style="padding-left:0; padding-right:0; margin-top:1.5rem; background:transparent;">
+            <button type="button" class="btn btn-outline" onclick="closeOrderModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="saveBtn">Save Invoice</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable Invoice Preview Modal (Matches Attached Image) -->
+  <div class="modal-overlay" id="invoiceModal">
+    <div class="modal-content" style="max-width: 800px;">
+      <div class="modal-header">
+        <h3>Invoice Preview</h3>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <button class="btn btn-primary btn-sm" onclick="window.print()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print
+          </button>
+          <button class="btn btn-outline btn-sm" id="downloadPdfBtn" onclick="downloadInvoicePDF()" style="color:var(--primary); border-color:var(--primary);">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download PDF
+          </button>
+          <button class="btn btn-outline btn-sm" id="previewSteadfastBtn" onclick="sendCurrentInvoiceToSteadfast()" style="color:#047857; border-color:#6ee7b7; background:#ecfdf5;">
+            🚚 Send to Steadfast
+          </button>
+          <button class="close-btn" onclick="closeInvoiceModal()">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body" style="padding:0; background:#f8fafc;">
+        <div class="invoice-printable" id="invoicePrintableArea">
+          <!-- Dynamically filled matching uploaded image -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup Modal -->
+  <div class="modal-overlay" id="backupModal">
+    <div class="modal-content" style="max-width: 540px;">
+      <div class="modal-header">
+        <h3>Database Backup</h3>
+        <button class="close-btn" onclick="closeBackupModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.9rem; color:var(--gray-600); margin-bottom:1.5rem;">
+          Export a complete backup of all invoice records, or import a previously downloaded backup.
+        </p>
+
+        <div style="margin-bottom: 1.25rem; padding: 1.25rem; border: 1px solid var(--gray-200); border-radius: 8px; background: var(--gray-50);">
+          <h4 style="font-size:0.95rem; margin-bottom:0.4rem;">1. Download Full Database Backup</h4>
+          <p style="font-size:0.8rem; color:var(--gray-500); margin-bottom:0.8rem;">Export all records into a JSON backup file.</p>
+          <button class="btn btn-outline btn-sm" onclick="downloadBackupJSON()">Download Backup (.json)</button>
+        </div>
+
+        <div style="margin-bottom: 1.25rem; padding: 1.25rem; border: 1px dashed var(--gray-300); border-radius: 8px;">
+          <h4 style="font-size:0.95rem; margin-bottom:0.4rem;">2. Restore from Backup File</h4>
+          <p style="font-size:0.8rem; color:var(--gray-500); margin-bottom:0.8rem;">Import a previously saved backup file to restore records.</p>
+          <input type="file" id="restoreFileInput" accept=".json" style="font-size:0.85rem;" onchange="handleRestoreFile(event)">
+        </div>
+
+        <div style="padding: 1.25rem; border: 1px solid #fee2e2; border-radius: 8px; background: #fff5f5;">
+          <h4 style="font-size:0.95rem; color:var(--danger); margin-bottom:0.4rem;">3. Wipe / Delete All Records</h4>
+          <p style="font-size:0.8rem; color:var(--gray-600); margin-bottom:0.8rem;">Permanently remove all invoice and transaction entries from this database.</p>
+          <button class="btn btn-danger-outline btn-sm" onclick="userConfirmClearAll()">Delete All Records</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeBackupModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Inventory Product Modal -->
+  <div class="modal-overlay" id="productModal">
+    <div class="modal-content" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3 id="productModalTitle">Add Product to Inventory</h3>
+        <button class="close-btn" onclick="closeProductModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="productForm" onsubmit="handleProductSubmit(event)">
+          <input type="hidden" id="editProductId">
+          <div class="form-group">
+            <label class="form-label">Product Name *</label>
+            <input type="text" id="prodName" class="form-control" required placeholder="e.g. Swiss Garden Sweet Corn">
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">SKU / Product Code</label>
+              <input type="text" id="prodSku" class="form-control" placeholder="e.g. EEM-001">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Stock Quantity</label>
+              <input type="number" min="0" step="1" id="prodStock" class="form-control" value="0" placeholder="0">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Selling Price (BDT) *</label>
+              <input type="number" min="0" step="0.01" id="prodSellPrice" class="form-control" required placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Purchase / Wholesale Cost (BDT)</label>
+              <input type="number" min="0" step="0.01" id="prodCostPrice" class="form-control" value="0" placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Category (for Storefront)</label>
+              <input type="text" id="prodCategory" class="form-control" placeholder="e.g. Groceries, Snacks">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Product Image URL (Optional)</label>
+              <input type="url" id="prodImageUrl" class="form-control" placeholder="https://...">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Short Description (for Storefront)</label>
+            <input type="text" id="prodDescription" class="form-control" placeholder="e.g. Fresh 500g pack">
+          </div>
+          <div class="modal-footer" style="padding-left:0; padding-right:0; margin-top:1rem; background:transparent;">
+            <button type="button" class="btn btn-outline" onclick="closeProductModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="saveProductBtn">Save Product</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Steadfast Courier API Settings Modal -->
+  <div class="modal-overlay" id="courierSettingsModal">
+    <div class="modal-content" style="max-width: 540px;">
+      <div class="modal-header">
+        <h3>🚚 Steadfast Courier API Settings</h3>
+        <button class="close-btn" onclick="closeCourierSettingsModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.85rem; color:var(--gray-600); margin-bottom:1.1rem; line-height:1.5;">
+          Connect your Steadfast Merchant account (<strong>portal.packzy.com</strong>) to push invoices directly to Steadfast Courier with 1 click. Settings are synced securely to your private cloud database.
+        </p>
+        <form id="courierSettingsForm" onsubmit="saveCourierSettings(event)">
+          <div class="form-group">
+            <label class="form-label">Steadfast Merchant ID</label>
+            <input type="text" id="sfMerchantId" class="form-control" placeholder="Enter your Steadfast Merchant ID">
+          </div>
+          <div class="form-group">
+            <label class="form-label">API Key (Api-Key) *</label>
+            <input type="text" id="sfApiKey" class="form-control" required placeholder="From Steadfast Portal > API">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Secret Key (Secret-Key) *</label>
+            <input type="password" id="sfSecretKey" class="form-control" required placeholder="From Steadfast Portal > API">
+          </div>
+          <div style="background:#f8fafc; border:1px solid var(--gray-200); border-radius:8px; padding:0.75rem 1rem; font-size:0.78rem; color:var(--gray-600); margin-bottom:1rem;">
+            <strong>Where to get API Key &amp; Secret Key?</strong><br>
+            Log in to <strong>steadfast.com.bd</strong> / <strong>portal.packzy.com</strong> &rarr; go to <strong>API</strong> section &rarr; generate/copy your <strong>Api-Key</strong> and <strong>Secret-Key</strong>.
+          </div>
+          <div class="modal-footer" style="padding-left:0; padding-right:0; background:transparent;">
+            <button type="button" class="btn btn-outline" onclick="closeCourierSettingsModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save API Settings</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Application Logic & Firebase Auth Engine -->
+  <script>
+    // Embedded Firebase Configuration
+    const PRESET_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDZ4bdC9Nr5GVINcZGlbqLNQSixWOWwDLs",
+      authDomain: "elevation-express-mart.firebaseapp.com",
+      projectId: "elevation-express-mart",
+      storageBucket: "elevation-express-mart.firebasestorage.app",
+      messagingSenderId: "247801309275",
+      appId: "1:247801309275:web:880a373c83048e45dc377e",
+      measurementId: "G-NGMGK5KZ9N"
+    };
+
+    let authMode = "signin";
+    let currentUser = null;
+    let cloudDB = null;
+    let auth = null;
+    let cloudUnsubscribe = null;
+    let inventoryUnsubscribe = null;
+    let customersUnsubscribe = null;
+    let allRecords = [];
+    let allProducts = [];
+    let allCustomers = [];
+    let currentViewingRecord = null;
+    let steadfastConfig = { merchantId: "", apiKey: "", secretKey: "" };
+    const CLOUD_COLLECTION = "elevation_invoices";
+    const INVENTORY_COLLECTION = "elevation_inventory";
+    const SETTINGS_COLLECTION = "elevation_settings";
+    const CUSTOMERS_COLLECTION = "elevation_customers";
+
+    // 1. Initialize Firebase & App Security
+    function initAppSecurity() {
+      setTimeout(() => {
+        dismissLoader();
+      }, 700);
+
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(PRESET_FIREBASE_CONFIG);
+        }
+        cloudDB = firebase.firestore();
+        auth = firebase.auth();
+
+        auth.onAuthStateChanged((user) => {
+          dismissLoader();
+          if (user) {
+            currentUser = user;
+            document.getElementById("authContainer").style.display = "none";
+            document.getElementById("appContainer").style.display = "flex";
+            document.getElementById("userEmailText").textContent = user.email;
+            listenToCloudFirestore();
+            listenToInventoryFirestore();
+            listenToCustomersFirestore();
+            loadCourierSettings();
+          } else {
+            currentUser = null;
+            document.getElementById("authContainer").style.display = "flex";
+            document.getElementById("appContainer").style.display = "none";
+            if (cloudUnsubscribe) {
+              cloudUnsubscribe();
+              cloudUnsubscribe = null;
+            }
+            if (inventoryUnsubscribe) {
+              inventoryUnsubscribe();
+              inventoryUnsubscribe = null;
+            }
+            if (customersUnsubscribe) {
+              customersUnsubscribe();
+              customersUnsubscribe = null;
+            }
+            allRecords = [];
+            allProducts = [];
+            allCustomers = [];
+            renderUI();
+            renderInventoryTable();
+            renderCustomersTable();
+          }
+        });
+      } catch (e) {
+        console.error("Firebase Auth notice:", e);
+        dismissLoader();
+        document.getElementById("authContainer").style.display = "flex";
+        document.getElementById("appContainer").style.display = "none";
+      }
+    }
+
+    function dismissLoader() {
+      const loadingScreen = document.getElementById("authLoadingScreen");
+      if (loadingScreen && loadingScreen.style.display !== "none") {
+        loadingScreen.style.opacity = "0";
+        setTimeout(() => {
+          loadingScreen.style.display = "none";
+        }, 200);
+      }
+    }
+
+    // Switch between Sign In and Create Account tabs
+    function switchAuthTab(mode) {
+      authMode = mode;
+      const tabSignIn = document.getElementById("tabSignIn");
+      const tabSignUp = document.getElementById("tabSignUp");
+      const confirmGroup = document.getElementById("confirmPasswordGroup");
+      const submitBtn = document.getElementById("authSubmitBtn");
+      const forgotLink = document.getElementById("forgotPasswordLink");
+      const errorAlert = document.getElementById("authErrorAlert");
+
+      errorAlert.style.display = "none";
+
+      if (mode === "signin") {
+        tabSignIn.classList.add("active");
+        tabSignUp.classList.remove("active");
+        confirmGroup.style.display = "none";
+        submitBtn.textContent = "Sign In";
+        forgotLink.style.display = "inline";
+      } else {
+        tabSignUp.classList.add("active");
+        tabSignIn.classList.remove("active");
+        confirmGroup.style.display = "flex";
+        submitBtn.textContent = "Create Account";
+        forgotLink.style.display = "none";
+      }
+    }
+
+    // Handle Login or Registration Submit
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const errorAlert = document.getElementById("authErrorAlert");
+      const submitBtn = document.getElementById("authSubmitBtn");
+
+      errorAlert.style.display = "none";
+
+      if (authMode === "signup") {
+        const confirmPassword = document.getElementById("authConfirmPassword").value;
+        if (password !== confirmPassword) {
+          showAuthError("Passwords do not match. Please re-enter.");
+          return;
+        }
+        if (password.length < 6) {
+          showAuthError("Password must be at least 6 characters.");
+          return;
+        }
+
+        try {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Creating account...";
+          await auth.createUserWithEmailAndPassword(email, password);
+          showToast("Account created successfully!");
+        } catch (err) {
+          handleFirebaseError(err);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Create Account";
+        }
+      } else {
+        try {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Signing in...";
+          await auth.signInWithEmailAndPassword(email, password);
+          showToast("Signed in successfully!");
+        } catch (err) {
+          handleFirebaseError(err);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Sign In";
+        }
+      }
+    }
+
+    function handleFirebaseError(err) {
+      let msg = err.message;
+      if (err.code === "auth/configuration-not-found" || err.code === "auth/operation-not-allowed") {
+        msg = "Authentication is not activated yet in Firebase Console. Please go to Firebase Console > Authentication > click 'Get Started' and enable 'Email/Password'!";
+      } else if (err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") {
+        msg = "Incorrect password or email. Please check your credentials.";
+      } else if (err.code === "auth/user-not-found") {
+        msg = "No account found with this email. Click 'Create Account' above to sign up.";
+      } else if (err.code === "auth/email-already-in-use") {
+        msg = "This email already has an account. Click 'Sign In' above.";
+      } else if (err.code === "auth/invalid-email") {
+        msg = "Please enter a valid email address.";
+      } else if (err.code === "auth/weak-password") {
+        msg = "Password should be at least 6 characters.";
+      }
+      showAuthError(msg);
+    }
+
+    function showAuthError(msg) {
+      const errorAlert = document.getElementById("authErrorAlert");
+      errorAlert.textContent = msg;
+      errorAlert.style.display = "block";
+    }
+
+    // Forgot Password
+    async function handleForgotPassword() {
+      const email = document.getElementById("authEmail").value.trim();
+      if (!email) {
+        alert("Please type your email address first, then click Forgot?");
+        return;
+      }
+      try {
+        await auth.sendPasswordResetEmail(email);
+        alert(`Password reset link sent to ${email}! Please check your inbox.`);
+      } catch (err) {
+        alert("Error sending password reset: " + err.message);
+      }
+    }
+
+    // Sign Out
+    async function handleSignOut() {
+      if (confirm("Are you sure you want to sign out?")) {
+        await auth.signOut();
+        showToast("Signed out successfully.");
+      }
+    }
+
+    // 2. Real-time Cloud Database Listener
+    function listenToCloudFirestore() {
+      if (!cloudDB || !currentUser) return;
+      if (cloudUnsubscribe) cloudUnsubscribe();
+
+      const colRef = cloudDB.collection(CLOUD_COLLECTION);
+      cloudUnsubscribe = colRef.onSnapshot((snapshot) => {
+        const cloudList = [];
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          data.id = doc.id;
+          cloudList.push(data);
+        });
+
+        cloudList.sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate) || (b.createdAt || "").localeCompare(a.createdAt || ""));
+        allRecords = cloudList;
+        renderUI();
+      }, (error) => {
+        console.error("Firestore sync error:", error);
+        showToast("Database notice: " + error.message);
+      });
+    }
+
+    // Save record (Insert or Update)
+    async function saveRecord(record) {
+      if (!cloudDB || !currentUser) return;
+      if (record.id && typeof record.id === "string") {
+        const docRef = cloudDB.collection(CLOUD_COLLECTION).doc(record.id);
+        const copy = { ...record };
+        delete copy.id;
+        await docRef.set(copy);
+      } else {
+        const copy = { ...record };
+        delete copy.id;
+        await cloudDB.collection(CLOUD_COLLECTION).add(copy);
+      }
+    }
+
+    // Delete record
+    async function deleteRecord(id) {
+      if (!cloudDB || !currentUser) return;
+      await cloudDB.collection(CLOUD_COLLECTION).doc(String(id)).delete();
+    }
+
+    // Clear all records
+    async function userConfirmClearAll() {
+      if (confirm("Are you sure you want to permanently DELETE ALL records? This action cannot be undone.")) {
+        if (cloudDB && currentUser) {
+          showToast("Deleting cloud records...");
+          const snapshot = await cloudDB.collection(CLOUD_COLLECTION).get();
+          const batch = cloudDB.batch();
+          snapshot.forEach(doc => batch.delete(doc.ref));
+          await batch.commit();
+        }
+        closeBackupModal();
+        showToast("All records have been deleted.");
+      }
+    }
+
+    // =========================================================================
+    // TAB SWITCHER, INVENTORY & WEBSITE CUSTOMERS (CLOUD SYNCED)
+    // =========================================================================
+    function switchMainTab(tab) {
+      const invTabBtn = document.getElementById("navTabInvoices");
+      const prodTabBtn = document.getElementById("navTabInventory");
+      const custTabBtn = document.getElementById("navTabCustomers");
+      const invView = document.getElementById("invoicesTabView");
+      const prodView = document.getElementById("inventoryTabView");
+      const custView = document.getElementById("customersTabView");
+
+      invTabBtn.classList.remove("active");
+      prodTabBtn.classList.remove("active");
+      custTabBtn.classList.remove("active");
+      invView.style.display = "none";
+      prodView.style.display = "none";
+      custView.style.display = "none";
+
+      if (tab === "inventory") {
+        prodTabBtn.classList.add("active");
+        prodView.style.display = "block";
+        renderInventoryTable();
+      } else if (tab === "customers") {
+        custTabBtn.classList.add("active");
+        custView.style.display = "block";
+        renderCustomersTable();
+      } else {
+        invTabBtn.classList.add("active");
+        invView.style.display = "block";
+      }
+    }
+
+    function listenToInventoryFirestore() {
+      if (!cloudDB || !currentUser) return;
+      if (inventoryUnsubscribe) inventoryUnsubscribe();
+
+      inventoryUnsubscribe = cloudDB.collection(INVENTORY_COLLECTION).onSnapshot((snapshot) => {
+        const list = [];
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          data.id = doc.id;
+          list.push(data);
+        });
+        list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+        allProducts = list;
+        const badge = document.getElementById("inventoryCountBadge");
+        if (badge) badge.textContent = allProducts.length;
+        renderInventoryTable();
+      }, (error) => {
+        console.error("Inventory sync error:", error);
+      });
+    }
+
+    function renderInventoryTable() {
+      const tbody = document.getElementById("inventoryTableBody");
+      if (!tbody) return;
+
+      const query = (document.getElementById("inventorySearchInput")?.value || "").toLowerCase().trim();
+      const filtered = allProducts.filter(p => {
+        if (!query) return true;
+        return (p.name || "").toLowerCase().includes(query) || (p.sku || "").toLowerCase().includes(query) || (p.category || "").toLowerCase().includes(query);
+      });
+
+      // Stats
+      let totalUnits = 0;
+      let totalStockValue = 0;
+      allProducts.forEach(p => {
+        const qty = parseInt(p.stock) || 0;
+        const cost = parseFloat(p.costPrice) || 0;
+        totalUnits += qty;
+        totalStockValue += qty * cost;
+      });
+      const elProd = document.getElementById("invStatTotalProducts");
+      const elUnits = document.getElementById("invStatTotalUnits");
+      const elVal = document.getElementById("invStatStockValue");
+      const elSummary = document.getElementById("inventorySummaryCount");
+      if (elProd) elProd.textContent = allProducts.length;
+      if (elUnits) elUnits.textContent = totalUnits;
+      if (elVal) elVal.textContent = formatBDT(totalStockValue);
+      if (elSummary) elSummary.textContent = `Showing ${filtered.length} of ${allProducts.length} products`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8">
+              <div class="empty-state">
+                <h3 style="font-size:1.05rem; color:var(--gray-700); margin-bottom:0.25rem;">No Products in Inventory</h3>
+                <p style="font-size:0.875rem;">Click <strong>+ Add Product</strong> to store your products for quick invoice selection.</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => {
+        const sell = parseFloat(p.sellPrice) || 0;
+        const cost = parseFloat(p.costPrice) || 0;
+        const margin = sell - cost;
+        const stock = parseInt(p.stock) || 0;
+        const stockStyle = stock <= 5 ? "background:#fee2e2; color:#b91c1c;" : "background:#dcfce7; color:#15803d;";
+        return `
+          <tr>
+            <td style="font-family:monospace; font-size:0.8rem; color:var(--gray-600);">${escapeHTML(p.sku || "-")}</td>
+            <td style="font-weight:700; color:var(--gray-900);">
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                ${p.imageUrl ? `<img src="${escapeHTML(p.imageUrl)}" alt="" style="width:28px; height:28px; border-radius:6px; object-fit:cover; border:1px solid var(--gray-200);">` : ''}
+                <span>${escapeHTML(p.name)}</span>
+              </div>
+            </td>
+            <td>
+              <span class="badge-pill" style="background:var(--gray-100); color:var(--gray-700); font-size:0.75rem;">
+                ${escapeHTML(p.category || "General")}
+              </span>
+            </td>
+            <td class="amount-cell" style="text-align:right; font-weight:700;">${formatBDT(sell)}</td>
+            <td class="amount-cell" style="text-align:right; color:var(--gray-600);">${formatBDT(cost)}</td>
+            <td class="amount-cell" style="text-align:right; color:${margin >= 0 ? 'var(--success)' : 'var(--danger)'}; font-weight:600;">${formatBDT(margin)}</td>
+            <td style="text-align:center;">
+              <span class="badge-pill" style="${stockStyle}">${stock}</span>
+            </td>
+            <td style="text-align:center;">
+              <div class="action-btns" style="justify-content:center;">
+                <button class="icon-btn" onclick="openProductModal('${p.id}')" title="Edit Product">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+                <button class="icon-btn delete" onclick="deleteProduct('${p.id}')" title="Delete Product">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // WEBSITE CUSTOMERS MANAGEMENT (INDIVIDUAL ACCOUNTS)
+    // =========================================================================
+    function listenToCustomersFirestore() {
+      if (!cloudDB || !currentUser) return;
+      if (customersUnsubscribe) customersUnsubscribe();
+
+      customersUnsubscribe = cloudDB.collection(CUSTOMERS_COLLECTION).onSnapshot((snapshot) => {
+        const list = [];
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          data.id = doc.id;
+          list.push(data);
+        });
+        list.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        allCustomers = list;
+        const badge = document.getElementById("customersCountBadge");
+        if (badge) badge.textContent = allCustomers.length;
+        renderCustomersTable();
+      }, (error) => {
+        console.error("Customers sync error:", error);
+      });
+    }
+
+    function renderCustomersTable() {
+      const tbody = document.getElementById("customersTableBody");
+      if (!tbody) return;
+
+      const query = (document.getElementById("customerSearchInput")?.value || "").toLowerCase().trim();
+      const filtered = allCustomers.filter(c => {
+        if (!query) return true;
+        return (c.name || "").toLowerCase().includes(query) ||
+               (c.email || "").toLowerCase().includes(query) ||
+               (c.phone || "").toLowerCase().includes(query) ||
+               (c.address || "").toLowerCase().includes(query);
+      });
+
+      // Stats
+      const totalCust = allCustomers.length;
+      let totalWebOrders = 0;
+      let totalWebRev = 0;
+      allRecords.forEach(r => {
+        if (r.source === "website" || r.customerUid) {
+          totalWebOrders++;
+          totalWebRev += parseFloat(r.totalBill) || 0;
+        }
+      });
+
+      const elTot = document.getElementById("custStatTotal");
+      const elOrd = document.getElementById("custStatTotalOrders");
+      const elRev = document.getElementById("custStatTotalRevenue");
+      const elSum = document.getElementById("customersSummaryCount");
+      if (elTot) elTot.textContent = totalCust;
+      if (elOrd) elOrd.textContent = totalWebOrders;
+      if (elRev) elRev.textContent = formatBDT(totalWebRev);
+      if (elSum) elSum.textContent = `Showing ${filtered.length} of ${allCustomers.length} customers`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8">
+              <div class="empty-state">
+                <h3 style="font-size:1.05rem; color:var(--gray-700); margin-bottom:0.25rem;">No Website Customers Yet</h3>
+                <p style="font-size:0.875rem;">Customers who sign up on your storefront (<a href="index.html" target="_blank" style="color:var(--primary); font-weight:700;">Online Store</a>) will sync here automatically in real time.</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(c => {
+        const custOrders = allRecords.filter(r => (r.customerUid && r.customerUid === c.uid) || (r.customerEmail && r.customerEmail.toLowerCase() === (c.email||'').toLowerCase()));
+        const orderCount = custOrders.length;
+        const totalSpent = custOrders.reduce((sum, r) => sum + (parseFloat(r.totalBill) || 0), 0);
+        let regDate = "-";
+        if (c.createdAt) {
+          try {
+            regDate = new Date(c.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+          } catch(e) {}
+        }
+
+        return `
+          <tr>
+            <td style="font-weight:700; color:var(--gray-900);">
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <div style="width:32px; height:32px; border-radius:50%; background:#dcfce7; color:#15803d; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.85rem;">
+                  ${(c.name || 'C').charAt(0).toUpperCase()}
+                </div>
+                <span>${escapeHTML(c.name || "Customer")}</span>
+              </div>
+            </td>
+            <td style="font-size:0.825rem; color:var(--gray-600);">${escapeHTML(c.email || "-")}</td>
+            <td style="font-size:0.825rem; color:var(--gray-700); font-weight:600;">${escapeHTML(c.phone || "-")}</td>
+            <td style="font-size:0.8rem; color:var(--gray-600); max-width:200px;" title="${escapeHTML(c.address || '')}">${escapeHTML(truncate(c.address || "-", 35))}</td>
+            <td style="text-align:center;">
+              <span class="badge-pill" style="${orderCount > 0 ? 'background:#dbeafe; color:#1e40af;' : 'background:var(--gray-100); color:var(--gray-500);'}">
+                ${orderCount} order${orderCount === 1 ? '' : 's'}
+              </span>
+            </td>
+            <td class="amount-cell" style="text-align:right; font-weight:700; color:${totalSpent > 0 ? 'var(--primary)' : 'var(--gray-500)'};">
+              ${formatBDT(totalSpent)}
+            </td>
+            <td style="font-size:0.8rem; color:var(--gray-500);">${regDate}</td>
+            <td style="text-align:center;">
+              <button class="btn btn-outline btn-sm" onclick="filterInvoicesByCustomer('${escapeHTML(c.email || c.name)}')" title="View this customer's invoices">
+                Invoices (${orderCount})
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function filterInvoicesByCustomer(query) {
+      switchMainTab("invoices");
+      document.getElementById("searchInput").value = query;
+      handleFilterChange();
+    }
+
+    function openProductModal(id = null) {
+      document.getElementById("productForm").reset();
+      if (id) {
+        const prod = allProducts.find(p => String(p.id) === String(id));
+        if (!prod) return;
+        document.getElementById("editProductId").value = prod.id;
+        document.getElementById("prodName").value = prod.name || "";
+        document.getElementById("prodSku").value = prod.sku || "";
+        document.getElementById("prodStock").value = prod.stock || 0;
+        document.getElementById("prodSellPrice").value = prod.sellPrice || 0;
+        document.getElementById("prodCostPrice").value = prod.costPrice || 0;
+        document.getElementById("prodCategory").value = prod.category || "";
+        document.getElementById("prodImageUrl").value = prod.imageUrl || "";
+        document.getElementById("prodDescription").value = prod.description || "";
+        document.getElementById("productModalTitle").textContent = "Edit Product";
+        document.getElementById("saveProductBtn").textContent = "Update Product";
+      } else {
+        document.getElementById("editProductId").value = "";
+        document.getElementById("prodCategory").value = "";
+        document.getElementById("prodImageUrl").value = "";
+        document.getElementById("prodDescription").value = "";
+        document.getElementById("productModalTitle").textContent = "Add Product to Inventory";
+        document.getElementById("saveProductBtn").textContent = "Save Product";
+      }
+      document.getElementById("productModal").classList.add("active");
+    }
+
+    function closeProductModal() {
+      document.getElementById("productModal").classList.remove("active");
+    }
+
+    async function handleProductSubmit(e) {
+      e.preventDefault();
+      if (!cloudDB || !currentUser) return;
+
+      const id = document.getElementById("editProductId").value;
+      const prod = {
+        name: document.getElementById("prodName").value.trim(),
+        sku: document.getElementById("prodSku").value.trim(),
+        stock: parseInt(document.getElementById("prodStock").value) || 0,
+        sellPrice: parseFloat(document.getElementById("prodSellPrice").value) || 0,
+        costPrice: parseFloat(document.getElementById("prodCostPrice").value) || 0,
+        category: document.getElementById("prodCategory").value.trim(),
+        imageUrl: document.getElementById("prodImageUrl").value.trim(),
+        description: document.getElementById("prodDescription").value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+
+      try {
+        if (id) {
+          await cloudDB.collection(INVENTORY_COLLECTION).doc(id).set(prod, { merge: true });
+        } else {
+          prod.createdAt = new Date().toISOString();
+          await cloudDB.collection(INVENTORY_COLLECTION).add(prod);
+        }
+        closeProductModal();
+        showToast(id ? "Product updated!" : "Product added to inventory!");
+      } catch (err) {
+        alert("Failed to save product: " + err.message);
+      }
+    }
+
+    async function deleteProduct(id) {
+      const prod = allProducts.find(p => String(p.id) === String(id));
+      if (!confirm(`Delete "${prod ? prod.name : 'this product'}" from inventory?`)) return;
+      try {
+        await cloudDB.collection(INVENTORY_COLLECTION).doc(String(id)).delete();
+        showToast("Product removed from inventory.");
+      } catch (err) {
+        alert("Failed to delete product: " + err.message);
+      }
+    }
+
+    // =========================================================================
+    // STEADFAST COURIER API SETTINGS & INTEGRATION
+    // =========================================================================
+    async function loadCourierSettings() {
+      try {
+        const local = localStorage.getItem("steadfast_config");
+        if (local) steadfastConfig = JSON.parse(local);
+      } catch (e) {}
+
+      if (cloudDB && currentUser) {
+        try {
+          const doc = await cloudDB.collection(SETTINGS_COLLECTION).doc("steadfast").get();
+          if (doc.exists) {
+            steadfastConfig = doc.data();
+            localStorage.setItem("steadfast_config", JSON.stringify(steadfastConfig));
+          }
+        } catch (err) {
+          console.warn("Could not load Steadfast settings from cloud:", err);
+        }
+      }
+    }
+
+    function openCourierSettingsModal() {
+      document.getElementById("sfMerchantId").value = steadfastConfig.merchantId || "";
+      document.getElementById("sfApiKey").value = steadfastConfig.apiKey || "";
+      document.getElementById("sfSecretKey").value = steadfastConfig.secretKey || "";
+      document.getElementById("courierSettingsModal").classList.add("active");
+    }
+
+    function closeCourierSettingsModal() {
+      document.getElementById("courierSettingsModal").classList.remove("active");
+    }
+
+    async function saveCourierSettings(e) {
+      e.preventDefault();
+      steadfastConfig = {
+        merchantId: document.getElementById("sfMerchantId").value.trim(),
+        apiKey: document.getElementById("sfApiKey").value.trim(),
+        secretKey: document.getElementById("sfSecretKey").value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+      localStorage.setItem("steadfast_config", JSON.stringify(steadfastConfig));
+
+      if (cloudDB && currentUser) {
+        try {
+          await cloudDB.collection(SETTINGS_COLLECTION).doc("steadfast").set(steadfastConfig);
+        } catch (err) {
+          console.warn("Cloud settings save error:", err);
+        }
+      }
+      closeCourierSettingsModal();
+      showToast("Steadfast Courier API settings saved!");
+    }
+
+    // =========================================================================
+    // DYNAMIC INVOICE ITEMS BUILDER (CONNECTED TO INVENTORY)
+    // =========================================================================
+    function buildInventorySelectOptions(selectedName = "") {
+      let opts = `<option value="">-- Pick from Inventory (or type below) --</option>`;
+      allProducts.forEach(p => {
+        const isSel = selectedName && p.name && p.name.toLowerCase() === selectedName.toLowerCase() ? "selected" : "";
+        opts += `<option value="${escapeHTML(p.id)}" ${isSel}>${escapeHTML(p.name)} (BDT ${(parseFloat(p.sellPrice)||0).toFixed(0)} | Stock: ${p.stock || 0})</option>`;
+      });
+      return opts;
+    }
+
+    function onInventoryProductSelect(selectEl) {
+      const prodId = selectEl.value;
+      if (!prodId) return;
+      const prod = allProducts.find(p => String(p.id) === String(prodId));
+      if (!prod) return;
+
+      const row = selectEl.closest("tr");
+      row.querySelector(".item-name").value = prod.name || "";
+      row.querySelector(".item-price").value = parseFloat(prod.sellPrice) || 0;
+      row.dataset.cost = parseFloat(prod.costPrice) || 0;
+      recalcInvoiceTotals();
+    }
+
+    function addItemRow(name = "", qty = 1, price = 0, cost = 0) {
+      const tbody = document.getElementById("itemsTableBody");
+      const tr = document.createElement("tr");
+      tr.className = "item-row";
+      tr.dataset.cost = cost || 0;
+      const priceVal = (price > 0) ? price : "";
+      const qtyVal   = qty || 1;
+
+      tr.innerHTML = `
+        <td>
+          ${allProducts.length > 0 ? `
+            <select class="form-control item-inventory-select" onchange="onInventoryProductSelect(this)" style="padding:0.32rem 0.5rem; font-size:0.78rem; margin-bottom:0.3rem; background:#f8fafc; color:#334155;">
+              ${buildInventorySelectOptions(name)}
+            </select>
+          ` : ""}
+          <input type="text" class="form-control item-name" placeholder="Enter product name..." value="${escapeHTML(name)}" required style="padding:0.45rem 0.65rem;">
+        </td>
+        <td style="text-align:center;">
+          <input type="number" min="1" step="1" class="form-control item-qty" value="${qtyVal}" required style="text-align:center; padding:0.45rem;" oninput="recalcInvoiceTotals()">
+        </td>
+        <td style="text-align:right;">
+          <input type="number" min="0" step="0.01" class="form-control item-price" value="${priceVal}" placeholder="0.00" required style="text-align:right; padding:0.45rem;" oninput="recalcInvoiceTotals()">
+        </td>
+        <td style="text-align:right; font-weight:700; vertical-align:middle;" class="item-amount">
+          ${priceVal ? "BDT " + (qtyVal * price).toFixed(2) : "-"}
+        </td>
+        <td style="text-align:center; vertical-align:middle;">
+          <button type="button" class="icon-btn delete" onclick="removeItemRow(this)" title="Remove item" style="padding:0.25rem 0.4rem;">
+            &times;
+          </button>
+        </td>
+      `;
+
+      tbody.appendChild(tr);
+      recalcInvoiceTotals();
+    }
+
+    function removeItemRow(btn) {
+      const tbody = document.getElementById("itemsTableBody");
+      if (tbody.querySelectorAll("tr").length <= 1) {
+        alert("Invoice must have at least one product item.");
+        return;
+      }
+      btn.closest("tr").remove();
+      recalcInvoiceTotals();
+    }
+
+    function getInvoiceItemsFromForm() {
+      const rows = document.querySelectorAll("#itemsTableBody tr");
+      const items = [];
+      rows.forEach(r => {
+        const name = r.querySelector(".item-name").value.trim();
+        const qty = parseFloat(r.querySelector(".item-qty").value) || 0;
+        const price = parseFloat(r.querySelector(".item-price").value) || 0;
+        const cost = parseFloat(r.dataset.cost) || 0;
+        const total = qty * price;
+        if (name || price > 0) {
+          items.push({ name, quantity: qty, price, cost, total });
+        }
+      });
+      return items;
+    }
+
+    function recalcInvoiceTotals() {
+      let subtotal = 0;
+      const rows = document.querySelectorAll("#itemsTableBody tr");
+      rows.forEach(r => {
+        const qty = parseFloat(r.querySelector(".item-qty").value) || 0;
+        const price = parseFloat(r.querySelector(".item-price").value) || 0;
+        const lineTotal = qty * price;
+        r.querySelector(".item-amount").textContent = "BDT " + lineTotal.toFixed(2);
+        subtotal += lineTotal;
+      });
+
+      const deliveryCharge = parseFloat(document.getElementById("deliveryChargeInput").value) || 0;
+      const discount = parseFloat(document.getElementById("discountInput").value) || 0;
+      const totalBill = Math.max(0, subtotal + deliveryCharge - discount);
+
+      document.getElementById("subtotalValue").value = subtotal.toFixed(2);
+      document.getElementById("subtotalDisplay").textContent = "BDT " + subtotal.toFixed(2);
+      document.getElementById("totalBill").value = totalBill.toFixed(2);
+      document.getElementById("totalBillDisplay").textContent = "BDT " + totalBill.toFixed(2);
+
+      calculateProfit();
+    }
+
+    // Toggle Accounting Breakdown when status changes to 'delivered'
+    function handleStatusChange() {
+      const status = document.getElementById("orderStatus").value;
+      const finSection = document.getElementById("financialSection");
+      const lockedNotice = document.getElementById("deliveredNoticeLocked");
+      const prodCostInput = document.getElementById("productCost");
+      const deliveryCostInput = document.getElementById("deliveryCost");
+
+      if (status === "delivered") {
+        finSection.style.display = "block";
+        lockedNotice.style.display = "none";
+        prodCostInput.required = true;
+        deliveryCostInput.required = true;
+
+        // Auto-suggest product cost from inventory items if empty
+        if (!prodCostInput.value || parseFloat(prodCostInput.value) === 0) {
+          let sumCost = 0;
+          document.querySelectorAll("#itemsTableBody tr").forEach(r => {
+            const qty = parseFloat(r.querySelector(".item-qty").value) || 0;
+            const unitCost = parseFloat(r.dataset.cost) || 0;
+            sumCost += qty * unitCost;
+          });
+          if (sumCost > 0) {
+            prodCostInput.value = sumCost.toFixed(2);
+          }
+        }
+
+        // Auto-suggest delivery cost if empty
+        if (!deliveryCostInput.value) {
+          deliveryCostInput.value = document.getElementById("deliveryChargeInput").value || "70";
+        }
+        calculateProfit();
+      } else {
+        finSection.style.display = "none";
+        lockedNotice.style.display = "flex";
+        prodCostInput.required = false;
+        deliveryCostInput.required = false;
+      }
+    }
+
+    // Profit calculation for delivered orders
+    function calculateProfit() {
+      const totalBill = parseFloat(document.getElementById("totalBill").value) || 0;
+      const prodCost = parseFloat(document.getElementById("productCost").value) || 0;
+      const deliveryCost = parseFloat(document.getElementById("deliveryCost").value) || 0;
+      const codCharge = parseFloat(document.getElementById("codCharge").value) || 0;
+
+      const totalExpense = prodCost + deliveryCost + codCharge;
+      const profit = totalBill - totalExpense;
+      const margin = totalBill > 0 ? ((profit / totalBill) * 100).toFixed(1) : 0;
+
+      document.getElementById("profitValue").value = profit.toFixed(2);
+      document.getElementById("profitPreviewVal").textContent = "BDT " + profit.toFixed(2);
+      document.getElementById("totalCostsPreview").textContent = "BDT " + totalExpense.toFixed(2);
+      document.getElementById("profitMarginPreview").textContent = margin + "%";
+
+      return profit;
+    }
+
+    function formatBDT(amount) {
+      const num = parseFloat(amount) || 0;
+      return "BDT " + num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function generateNewInvoiceNo() {
+      let maxNum = 25255;
+      allRecords.forEach(r => {
+        if (r.invoiceNo) {
+          const match = r.invoiceNo.match(/\d+/g);
+          if (match) {
+            const num = parseInt(match[match.length - 1], 10);
+            if (!isNaN(num) && num > maxNum) maxNum = num;
+          }
+        }
+      });
+      document.getElementById("invoiceNo").value = "EEM#" + String(maxNum + 1);
+    }
+
+    // Filter & Render Records Table
+    function getFilteredRecords() {
+      const searchQuery = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const timeFilter = document.getElementById("timeFilter").value;
+      const statusFilter = document.getElementById("statusFilter").value;
+      const sourceFilter = document.getElementById("sourceFilter") ? document.getElementById("sourceFilter").value : "all";
+
+      const now = new Date();
+      const todayStr = now.toISOString().split("T")[0];
+
+      return allRecords.filter(r => {
+        if (statusFilter !== "all" && r.status !== statusFilter) return false;
+        if (sourceFilter === "website" && r.source !== "website") return false;
+        if (sourceFilter === "manual" && r.source === "website") return false;
+
+        if (timeFilter !== "all" && r.orderDate) {
+          const recDate = new Date(r.orderDate);
+          const rDateStr = r.orderDate;
+
+          if (timeFilter === "today") {
+            if (rDateStr !== todayStr) return false;
+          } else if (timeFilter === "yesterday") {
+            const yesterday = new Date(now);
+            yesterday.setDate(now.getDate() - 1);
+            if (rDateStr !== yesterday.toISOString().split("T")[0]) return false;
+          } else if (timeFilter === "this_week") {
+            const diffTime = Math.abs(now - recDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            if (diffDays > 7) return false;
+          } else if (timeFilter === "this_month") {
+            if (recDate.getMonth() !== now.getMonth() || recDate.getFullYear() !== now.getFullYear()) return false;
+          } else if (timeFilter === "last_month") {
+            const lastMonth = now.getMonth() === 0 ? 11 : now.getMonth() - 1;
+            const lastYear = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+            if (recDate.getMonth() !== lastMonth || recDate.getFullYear() !== lastYear) return false;
+          }
+        }
+
+        if (searchQuery) {
+          const invMatch = (r.invoiceNo || "").toLowerCase().includes(searchQuery);
+          const nameMatch = (r.customerName || "").toLowerCase().includes(searchQuery);
+          const phoneMatch = (r.customerPhone || "").toLowerCase().includes(searchQuery);
+          const addrMatch = (r.customerAddress || "").toLowerCase().includes(searchQuery);
+          let itemMatch = false;
+          if (Array.isArray(r.items)) {
+            itemMatch = r.items.some(it => (it.name || "").toLowerCase().includes(searchQuery));
+          } else if (r.productDetails) {
+            itemMatch = r.productDetails.toLowerCase().includes(searchQuery);
+          }
+          if (!invMatch && !nameMatch && !phoneMatch && !addrMatch && !itemMatch) {
+            return false;
+          }
+        }
+
+        return true;
+      });
+    }
+
+    function renderUI() {
+      const filtered = getFilteredRecords();
+      renderStats(filtered);
+      renderTable(filtered);
+    }
+
+    function renderStats(records) {
+      let totalRev = 0;
+      let totalProd = 0;
+      let totalDelivExp = 0;
+      let totalProfit = 0;
+
+      records.forEach(r => {
+        totalRev += parseFloat(r.totalBill) || 0;
+        if (r.status === "delivered") {
+          totalProd += parseFloat(r.productCost) || 0;
+          totalDelivExp += (parseFloat(r.deliveryCost) || 0) + (parseFloat(r.codCharge) || 0);
+          totalProfit += parseFloat(r.profit) || 0;
+        }
+      });
+
+      document.getElementById("statRevenue").textContent = formatBDT(totalRev);
+      document.getElementById("statProdCost").textContent = formatBDT(totalProd);
+      document.getElementById("statDeliveryCost").textContent = formatBDT(totalDelivExp);
+      document.getElementById("statProfit").textContent = formatBDT(totalProfit);
+      document.getElementById("statOrdersCount").textContent = records.length;
+
+      const margin = totalRev > 0 ? ((totalProfit / totalRev) * 100).toFixed(1) : 0;
+      const marginBadge = document.getElementById("statMarginBadge");
+      marginBadge.textContent = "Profit Margin: " + margin + "%";
+
+      if (totalProfit >= 0) {
+        document.getElementById("statProfit").style.color = "var(--success)";
+        marginBadge.style.background = "#dcfce7";
+        marginBadge.style.color = "#15803d";
+      } else {
+        document.getElementById("statProfit").style.color = "var(--danger)";
+        marginBadge.style.background = "#fee2e2";
+        marginBadge.style.color = "#b91c1c";
+      }
+
+      const timeVal = document.getElementById("timeFilter").value;
+      const timeLabels = {
+        all: "All lifetime records",
+        today: "Today's summary",
+        yesterday: "Yesterday's summary",
+        this_week: "Past 7 days",
+        this_month: "This month's summary",
+        last_month: "Last month's summary"
+      };
+      document.getElementById("statFilterNote").textContent = timeLabels[timeVal] || "Filtered records";
+    }
+
+    function renderTable(records) {
+      const tbody = document.getElementById("tableBody");
+      document.getElementById("recordSummary").textContent = `Showing ${records.length} of ${allRecords.length} records`;
+
+      if (records.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="10">
+              <div class="empty-state">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <h3 style="font-size:1.1rem; color:var(--gray-700); margin-bottom:0.25rem;">No Invoices Found</h3>
+                <p style="font-size:0.875rem;">Click <strong>+ New Invoice</strong> above to make your first bill.</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = records.map(r => {
+        const isDelivered = r.status === "delivered";
+        const profit = parseFloat(r.profit) || 0;
+        const profitClass = profit >= 0 ? "profit-positive" : "profit-negative";
+        const statusClass = "status-" + (r.status || "pending");
+        const statusDisplay = (r.status || "pending").replace("_", " ");
+        const recordIdSafe = `'${r.id}'`;
+
+        // Format items string
+        let itemsSummary = "";
+        if (Array.isArray(r.items) && r.items.length > 0) {
+          itemsSummary = r.items.map((it, idx) => `${idx + 1}. ${it.name} (x${it.quantity})`).join(", ");
+        } else {
+          itemsSummary = r.productDetails || "Standard Order";
+        }
+
+        return `
+          <tr>
+            <td>
+              <span class="invoice-badge" onclick="viewInvoice(${recordIdSafe})" title="Click to view & print invoice"># ${escapeHTML(r.invoiceNo || "-")}</span>
+              ${r.source === 'website' ? `<div style="margin-top:3px;"><span style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; font-size:0.68rem; font-weight:700; padding:1px 6px; border-radius:4px; display:inline-flex; align-items:center; gap:2px;">🌐 Website</span></div>` : ''}
+            </td>
+            <td style="white-space:nowrap; font-size:0.8rem; color:var(--gray-500);">${r.orderDate || "-"}</td>
+            <td>
+              <div class="customer-info">
+                <div class="cust-name">${escapeHTML(r.customerName || "-")}</div>
+                <div class="cust-sub">${escapeHTML(r.customerPhone || "")}</div>
+                ${r.customerAddress ? `<div class="cust-sub" style="font-style:italic;" title="${escapeHTML(r.customerAddress)}">${escapeHTML(truncate(r.customerAddress, 30))}</div>` : ""}
+              </div>
+            </td>
+            <td>
+              <div style="max-width:200px; font-size:0.825rem; color:var(--gray-700);" title="${escapeHTML(itemsSummary)}">
+                ${escapeHTML(truncate(itemsSummary, 38))}
+              </div>
+            </td>
+            <td class="amount-cell" style="text-align: right; font-weight:700;">${formatBDT(r.totalBill)}</td>
+            <td>
+              <span class="status-badge ${statusClass}">${statusDisplay}</span>
+              ${r.steadfastTrackingCode ? `<div class="steadfast-badge" title="Steadfast Consignment ID: ${escapeHTML(r.steadfastConsignmentId || '')}">🚚 ${escapeHTML(r.steadfastTrackingCode)}</div>` : ''}
+            </td>
+            <td class="amount-cell" style="text-align: right; color:var(--gray-600);">
+              ${isDelivered ? formatBDT(r.productCost) : `<span style="font-size:0.75rem; color:#94a3b8;">-</span>`}
+            </td>
+            <td class="amount-cell" style="text-align: right; color:var(--gray-600);">
+              ${isDelivered ? formatBDT((parseFloat(r.deliveryCost)||0) + (parseFloat(r.codCharge)||0)) : `<span style="font-size:0.75rem; color:#94a3b8;">-</span>`}
+            </td>
+            <td class="amount-cell ${isDelivered ? profitClass : ''}" style="text-align: right;">
+              ${isDelivered ? formatBDT(r.profit) : `<span style="font-size:0.75rem; color:#94a3b8; font-style:italic;">Pending delivery</span>`}
+            </td>
+            <td style="text-align: center;">
+              <div class="action-btns" style="justify-content:center;">
+                ${!r.steadfastTrackingCode && r.status !== 'cancelled' && r.status !== 'returned' ? `
+                  <button class="btn-steadfast-sm" onclick="sendToSteadfast(${recordIdSafe})" title="Push invoice to Steadfast Courier Portal">
+                    🚚 Steadfast
+                  </button>
+                ` : ''}
+                ${!isDelivered ? `
+                  <button class="btn-success-sm" onclick="markDeliveredQuick(${recordIdSafe})" title="Order arrived: record costs & profit">
+                    📦 Delivered?
+                  </button>
+                ` : ''}
+                <button class="icon-btn" onclick="viewInvoice(${recordIdSafe})" title="View / Print Invoice">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+                <button class="icon-btn" onclick="downloadInvoiceQuick(${recordIdSafe})" title="Download PDF (${escapeHTML(r.invoiceNo || 'Invoice')}.pdf)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </button>
+                <button class="icon-btn" onclick="openEditModal(${recordIdSafe})" title="Edit Record">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+                <button class="icon-btn delete" onclick="confirmDelete(${recordIdSafe})" title="Delete Record">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function truncate(str, max) {
+      if (!str) return "";
+      return str.length > max ? str.substring(0, max) + "..." : str;
+    }
+
+    function escapeHTML(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function handleFilterChange() {
+      renderUI();
+    }
+
+    function resetFilters() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("timeFilter").value = "all";
+      document.getElementById("statusFilter").value = "all";
+      if (document.getElementById("sourceFilter")) document.getElementById("sourceFilter").value = "all";
+      renderUI();
+    }
+
+    // Modal controls
+    function openAddModal() {
+      document.getElementById("orderForm").reset();
+      document.getElementById("editRecordId").value = "";
+      document.getElementById("modalTitle").textContent = "Create New Invoice";
+      document.getElementById("saveBtn").textContent = "Save Invoice";
+      document.getElementById("orderDate").value = new Date().toISOString().split("T")[0];
+      document.getElementById("orderStatus").value = "pending";
+      document.getElementById("paymentTerms").value = "COD";
+      document.getElementById("deliveryChargeInput").value = "70.00";
+      document.getElementById("discountInput").value = "";
+
+      // Reset items table — start with one blank row for team to fill
+      document.getElementById("itemsTableBody").innerHTML = "";
+      addItemRow("", 1, 0);
+
+      generateNewInvoiceNo();
+      handleStatusChange();
+      document.getElementById("orderModal").classList.add("active");
+    }
+
+    function openEditModal(id) {
+      const record = allRecords.find(r => String(r.id) === String(id));
+      if (!record) return;
+
+      document.getElementById("editRecordId").value = record.id;
+      document.getElementById("invoiceNo").value = record.invoiceNo || "";
+      document.getElementById("orderDate").value = record.orderDate || "";
+      document.getElementById("customerName").value = record.customerName || "";
+      document.getElementById("customerPhone").value = record.customerPhone || "";
+      document.getElementById("customerAddress").value = record.customerAddress || "";
+      document.getElementById("orderStatus").value = record.status || "pending";
+      document.getElementById("paymentTerms").value = record.paymentTerms || "COD";
+      document.getElementById("courierName").value = record.courierName || "";
+      document.getElementById("deliveryChargeInput").value = (record.deliveryCharge !== undefined) ? record.deliveryCharge : 70;
+      document.getElementById("discountInput").value = (record.discount && parseFloat(record.discount) > 0) ? record.discount : "";
+
+      // Populate items
+      const tbody = document.getElementById("itemsTableBody");
+      tbody.innerHTML = "";
+      if (Array.isArray(record.items) && record.items.length > 0) {
+        record.items.forEach(it => addItemRow(it.name, it.quantity, it.price, it.cost || 0));
+      } else if (record.productDetails) {
+        addItemRow(record.productDetails, 1, record.totalBill || 0);
+      } else {
+        addItemRow("", 1, 0);
+      }
+
+      // Accounting values
+      document.getElementById("productCost").value = record.productCost || "";
+      document.getElementById("deliveryCost").value = record.deliveryCost || "";
+      document.getElementById("codCharge").value = record.codCharge || "";
+
+      recalcInvoiceTotals();
+      handleStatusChange();
+
+      document.getElementById("modalTitle").textContent = "Edit Invoice: #" + (record.invoiceNo || "");
+      document.getElementById("saveBtn").textContent = "Update Invoice";
+      document.getElementById("orderModal").classList.add("active");
+    }
+
+    function markDeliveredQuick(id) {
+      openEditModal(id);
+      document.getElementById("orderStatus").value = "delivered";
+      handleStatusChange();
+      showToast("Order set to Delivered! Please enter your Product Cost and Courier Expense.");
+      document.getElementById("productCost").focus();
+    }
+
+    function closeOrderModal() {
+      document.getElementById("orderModal").classList.remove("active");
+    }
+
+    // Form Submit
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+
+      const id = document.getElementById("editRecordId").value;
+      const status = document.getElementById("orderStatus").value;
+      const items = getInvoiceItemsFromForm();
+
+      if (items.length === 0) {
+        alert("Please add at least one product item to this invoice.");
+        return;
+      }
+
+      const totalBill = parseFloat(document.getElementById("totalBill").value) || 0;
+      const subtotal = parseFloat(document.getElementById("subtotalValue").value) || 0;
+      const deliveryCharge = parseFloat(document.getElementById("deliveryChargeInput").value) || 0;
+      const discount = parseFloat(document.getElementById("discountInput").value) || 0;
+
+      let productCost = 0;
+      let deliveryCost = 0;
+      let codCharge = 0;
+      let profit = 0;
+
+      if (status === "delivered") {
+        productCost = parseFloat(document.getElementById("productCost").value) || 0;
+        deliveryCost = parseFloat(document.getElementById("deliveryCost").value) || 0;
+        codCharge = parseFloat(document.getElementById("codCharge").value) || 0;
+        profit = parseFloat((totalBill - (productCost + deliveryCost + codCharge)).toFixed(2));
+      }
+
+      const record = {
+        invoiceNo: document.getElementById("invoiceNo").value.trim(),
+        orderDate: document.getElementById("orderDate").value,
+        customerName: document.getElementById("customerName").value.trim(),
+        customerPhone: document.getElementById("customerPhone").value.trim(),
+        customerAddress: document.getElementById("customerAddress").value.trim(),
+        paymentTerms: document.getElementById("paymentTerms").value,
+        courierName: document.getElementById("courierName").value.trim(),
+        status: status,
+        items: items,
+        subtotal: subtotal,
+        deliveryCharge: deliveryCharge,
+        discount: discount,
+        totalBill: totalBill,
+        productCost: productCost,
+        deliveryCost: deliveryCost,
+        codCharge: codCharge,
+        profit: profit,
+        updatedAt: new Date().toISOString()
+      };
+
+      if (id) {
+        record.id = id;
+      } else {
+        record.createdAt = new Date().toISOString();
+        record.createdBy = currentUser ? currentUser.email : "admin";
+      }
+
+      try {
+        await saveRecord(record);
+        closeOrderModal();
+        showToast(id ? "Invoice updated!" : "Invoice created successfully!");
+      } catch (err) {
+        alert("Failed to save invoice: " + err.message);
+      }
+    }
+
+    async function confirmDelete(id) {
+      const record = allRecords.find(r => String(r.id) === String(id));
+      const name = record ? "#" + record.invoiceNo + " (" + record.customerName + ")" : "this record";
+      if (confirm(`Are you sure you want to permanently delete ${name}?`)) {
+        await deleteRecord(id);
+        showToast("Invoice deleted.");
+      }
+    }
+
+    // =========================================================================
+    // INVOICE PRINTABLE VIEW (EXACT DESIGN MATCHING ATTACHED IMAGE)
+    // =========================================================================
+    function viewInvoice(id) {
+      const record = allRecords.find(r => String(r.id) === String(id));
+      if (!record) return;
+      currentViewingRecord = record;
+
+      const sfBtn = document.getElementById("previewSteadfastBtn");
+      if (sfBtn) {
+        if (record.steadfastTrackingCode) {
+          sfBtn.textContent = "🚚 Track: " + record.steadfastTrackingCode;
+          sfBtn.disabled = true;
+          sfBtn.style.opacity = "0.75";
+        } else {
+          sfBtn.textContent = "🚚 Send to Steadfast";
+          sfBtn.disabled = false;
+          sfBtn.style.opacity = "1";
+        }
+      }
+
+      const shopName = localStorage.getItem("shopName") || "Elevation Express Mart";
+
+      // Format Date like Nov 26, 2026
+      let formattedDate = record.orderDate || "";
+      try {
+        if (record.orderDate) {
+          const d = new Date(record.orderDate + "T00:00:00");
+          formattedDate = d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+        }
+      } catch (e) {}
+
+      // Items list
+      let itemsList = [];
+      if (Array.isArray(record.items) && record.items.length > 0) {
+        itemsList = record.items;
+      } else {
+        itemsList = [{ name: record.productDetails || "Standard Product Item", quantity: 1, price: record.totalBill || 0, total: record.totalBill || 0 }];
+      }
+
+      const subtotal = record.subtotal !== undefined ? record.subtotal : (record.totalBill - (record.deliveryCharge || 0));
+      const deliveryCharge = record.deliveryCharge !== undefined ? record.deliveryCharge : 70;
+      const discount = parseFloat(record.discount) || 0;
+      const isDelivered = record.status === "delivered";
+
+      const html = `
+        <!-- TOP: Logo left | INVOICE title right -->
+        <div class="inv-top-row">
+          <div>
+            <img src="logo.jpg" alt="Elevation Express Mart" class="inv-logo-box">
+            <div class="inv-brand-name">${escapeHTML(shopName)}</div>
+          </div>
+          <div class="inv-meta-right">
+            <div class="inv-main-title">INVOICE</div>
+            <div class="inv-number"># ${escapeHTML(record.invoiceNo || "25255")}</div>
+            <div class="inv-dates-grid">
+              <div class="inv-date-item">
+                <span>Date:</span>
+                <span>${formattedDate}</span>
+              </div>
+              <div class="inv-date-item">
+                <span>Payment Terms:</span>
+                <span>${escapeHTML(record.paymentTerms || "COD")}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MIDDLE: Bill To | Ship To | Balance Due box -->
+        <div class="inv-middle-row">
+          <div>
+            <div class="addr-heading">Bill To:</div>
+            <div class="addr-name">${escapeHTML(record.customerName || "-")}</div>
+            <div class="addr-line">${escapeHTML(record.customerAddress || "N/A")}</div>
+            <div class="addr-line">Phone No: ${escapeHTML(record.customerPhone || "-")}</div>
+          </div>
+          <div>
+            <div class="addr-heading">Ship To:</div>
+            <div class="addr-name">${escapeHTML(record.customerName || "-")}</div>
+            <div class="addr-line">${escapeHTML(record.customerAddress || "N/A")}</div>
+            <div class="addr-line">Phone No: ${escapeHTML(record.customerPhone || "-")}</div>
+          </div>
+          <div class="balance-due-box">
+            <div class="bd-label">Balance Due</div>
+            <div class="bd-amount">BDT ${(parseFloat(record.totalBill) || 0).toFixed(2)}</div>
+          </div>
+        </div>
+
+        <!-- Items Table — light gray header -->
+        <table class="inv-table-custom">
+          <thead>
+            <tr>
+              <th style="width:50%;">Item</th>
+              <th style="width:15%; text-align:center;">Quantity</th>
+              <th style="width:17%; text-align:right;">Price</th>
+              <th style="width:18%; text-align:right;">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${itemsList.map((item, idx) => `
+              <tr>
+                <td><strong>${idx + 1}. ${escapeHTML(item.name || "Item")}</strong></td>
+                <td style="text-align:center;">${item.quantity || 1}</td>
+                <td style="text-align:right;">BDT ${(parseFloat(item.price) || 0).toFixed(2)}</td>
+                <td style="text-align:right; font-weight:700;">BDT ${(parseFloat(item.total) || ((item.quantity||1) * (item.price||0))).toFixed(2)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+
+        <!-- Totals -->
+        <div class="inv-totals-box">
+          <div class="inv-totals-row">
+            <span>Subtotal:</span>
+            <span>BDT ${(parseFloat(subtotal) || 0).toFixed(2)}</span>
+          </div>
+          <div class="inv-totals-row">
+            <span>Delivery Charge:</span>
+            <span>BDT ${(parseFloat(deliveryCharge) || 0).toFixed(2)}</span>
+          </div>
+          ${discount > 0 ? `
+            <div class="inv-totals-row" style="color:#dc2626;">
+              <span>Discount:</span>
+              <span>- BDT ${discount.toFixed(2)}</span>
+            </div>
+          ` : ""}
+          <div class="inv-totals-row grand">
+            <span>Total:</span>
+            <span>BDT ${(parseFloat(record.totalBill) || 0).toFixed(2)}</span>
+          </div>
+        </div>
+
+        <!-- Terms -->
+        <div class="inv-terms-box">
+          <strong>Terms:</strong>
+          <div>1. Any product issue must be reported within 24 hours of delivery with invoice proof.</div>
+          <div>2. Opened or consumed food items cannot be returned under any circumstances.</div>
+          <div>3. Delivery timelines may vary due to location or unforeseen circumstances.</div>
+        </div>
+
+        <!-- Admin Internal Costing (hidden on print) -->
+        <div id="adminBreakdownContainer" style="margin-top:1.5rem; padding:0.85rem; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:8px; font-size:0.78rem; color:#475569;">
+          <strong style="color:#0f172a; display:block; margin-bottom:0.35rem;">
+            Admin Accounting — Status: <span class="status-badge status-${record.status || 'pending'}">${(record.status || 'pending').replace('_', ' ')}</span>
+          </strong>
+          ${isDelivered ? `
+            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:0.5rem; margin-top:0.35rem;">
+              <div>Bill Amount: <strong>${formatBDT(record.totalBill)}</strong></div>
+              <div>Product Cost: <strong>${formatBDT(record.productCost)}</strong></div>
+              <div>Courier Exp: <strong>${formatBDT((parseFloat(record.deliveryCost)||0)+(parseFloat(record.codCharge)||0))}</strong></div>
+              <div>Net Profit: <strong style="color:${(record.profit>=0)?'#16a34a':'#dc2626'}">${formatBDT(record.profit)}</strong></div>
+            </div>
+          ` : `<div style="color:#64748b; font-style:italic;">Not delivered yet — profit will unlock on delivery.</div>`}
+        </div>
+      `;
+
+      document.getElementById("invoicePrintableArea").innerHTML = html;
+      document.getElementById("invoiceModal").classList.add("active");
+    }
+
+    function closeInvoiceModal() {
+      document.getElementById("invoiceModal").classList.remove("active");
+    }
+
+    // Download Invoice as PDF named by Invoice No
+    async function downloadInvoicePDF() {
+      const element = document.getElementById("invoicePrintableArea");
+      if (!element || !currentViewingRecord) return;
+
+      const btn = document.getElementById("downloadPdfBtn");
+      const origText = btn ? btn.innerHTML : "";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Generating PDF...";
+      }
+
+      // Sanitize only illegal filename characters; preserve e.g. EEM#25256
+      const rawInv = (currentViewingRecord.invoiceNo || "Invoice").trim();
+      const safeInv = rawInv.replace(/[\\/:*?"<>|]/g, "-");
+      const filename = safeInv + ".pdf";
+
+      // Clone cleanly (unattached) so html2pdf mounts it in its own full-page container at (0,0)
+      const clone = element.cloneNode(true);
+      clone.style.maxWidth = "700px";
+      clone.style.width = "700px";
+      clone.style.margin = "0";
+      clone.style.padding = "18px 22px";
+      clone.style.background = "#ffffff";
+      const cloneAdmin = clone.querySelector("#adminBreakdownContainer");
+      if (cloneAdmin) cloneAdmin.remove();
+
+      try {
+        if (typeof html2pdf === "undefined") {
+          throw new Error("PDF library failed to load. Please use Print > Save as PDF.");
+        }
+        const opt = {
+          margin:       [8, 8, 8, 8],
+          filename:     filename,
+          image:        { type: "jpeg", quality: 0.98 },
+          html2canvas:  { scale: 2, useCORS: true, allowTaint: true, logging: false },
+          jsPDF:        { unit: "mm", format: "a4", orientation: "portrait" },
+          pagebreak:    { mode: ["css"] }
+        };
+        await html2pdf().set(opt).from(clone).save();
+        showToast("Downloaded " + filename);
+      } catch (err) {
+        alert("PDF Download Error: " + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origText;
+        }
+      }
+    }
+
+    async function downloadInvoiceQuick(id) {
+      viewInvoice(id);
+      setTimeout(() => {
+        downloadInvoicePDF();
+      }, 250);
+    }
+
+    // =========================================================================
+    // STEADFAST COURIER API — PUSH ORDER DIRECTLY
+    // =========================================================================
+    function sendCurrentInvoiceToSteadfast() {
+      if (currentViewingRecord && currentViewingRecord.id) {
+        sendToSteadfast(currentViewingRecord.id);
+      }
+    }
+
+    async function sendToSteadfast(id) {
+      const record = allRecords.find(r => String(r.id) === String(id));
+      if (!record) return;
+
+      if (!steadfastConfig.apiKey || !steadfastConfig.secretKey) {
+        alert("Please configure your Steadfast API Key & Secret Key first.");
+        openCourierSettingsModal();
+        return;
+      }
+
+      // Clean phone to 11 digits (strip +88, spaces, dashes)
+      let cleanPhone = String(record.customerPhone || "").replace(/[^0-9]/g, "");
+      if (cleanPhone.startsWith("880") && cleanPhone.length === 13) {
+        cleanPhone = cleanPhone.substring(2);
+      }
+
+      if (cleanPhone.length !== 11 || !cleanPhone.startsWith("01")) {
+        alert(`Invalid recipient phone number "${record.customerPhone}". Steadfast requires an 11-digit BD mobile number (e.g. 01700000000).`);
+        return;
+      }
+
+      const codAmount = record.paymentTerms === "Prepaid" ? 0 : Math.round(parseFloat(record.totalBill) || 0);
+      const safeInvoiceId = String(record.invoiceNo || record.id).replace(/[^a-zA-Z0-9_-]/g, "-");
+      const itemsDesc = Array.isArray(record.items) && record.items.length > 0
+        ? record.items.map(it => `${it.name} x${it.quantity}`).join(", ")
+        : (record.productDetails || "Order Items");
+
+      if (!confirm(`Send Invoice ${record.invoiceNo} to Steadfast Courier?\n\nRecipient: ${record.customerName}\nPhone: ${cleanPhone}\nCOD Amount: BDT ${codAmount}`)) {
+        return;
+      }
+
+      showToast("Sending order to Steadfast Courier...");
+
+      try {
+        const response = await fetch("https://portal.packzy.com/api/v1/create_order", {
+          method: "POST",
+          headers: {
+            "Api-Key": steadfastConfig.apiKey,
+            "Secret-Key": steadfastConfig.secretKey,
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            invoice: safeInvoiceId,
+            recipient_name: (record.customerName || "Customer").substring(0, 100),
+            recipient_phone: cleanPhone,
+            recipient_address: (record.customerAddress || "Dhaka").substring(0, 250),
+            cod_amount: codAmount,
+            item_description: itemsDesc.substring(0, 250),
+            note: `Invoice ${record.invoiceNo} | Elevation Express Mart`
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || data.status !== 200) {
+          const errMsg = data.message || (data.errors ? JSON.stringify(data.errors) : `HTTP ${response.status}`);
+          alert("Steadfast API Error: " + errMsg);
+          return;
+        }
+
+        // Save Steadfast consignment details back to Firestore
+        const consignment = data.consignment || {};
+        const updatedRecord = {
+          ...record,
+          courierName: "Steadfast",
+          status: record.status === "pending" ? "in_transit" : record.status,
+          steadfastConsignmentId: consignment.consignment_id || "",
+          steadfastTrackingCode: consignment.tracking_code || "",
+          steadfastStatus: consignment.status || "in_review",
+          updatedAt: new Date().toISOString()
+        };
+
+        await saveRecord(updatedRecord);
+        showToast(`Sent to Steadfast! Tracking: ${consignment.tracking_code || "Created"}`);
+
+        if (document.getElementById("invoiceModal").classList.contains("active")) {
+          viewInvoice(record.id);
+        }
+      } catch (err) {
+        console.error("Steadfast API request error:", err);
+        alert(
+          "Could not connect to Steadfast API directly from the browser.\n\n" +
+          "Reason: " + err.message + "\n\n" +
+          "Note: If your browser blocks cross-origin (CORS) requests to portal.packzy.com, you may need a CORS allow extension or to host/proxy the API call."
+        );
+      }
+    }
+
+    // Export to Excel CSV
+    function exportToCSV() {
+      if (allRecords.length === 0) {
+        alert("No records to export.");
+        return;
+      }
+
+      const headers = [
+        "Invoice No",
+        "Date",
+        "Customer Name",
+        "Customer Phone",
+        "Customer Address",
+        "Items",
+        "Subtotal",
+        "Delivery Charge",
+        "Total Bill Amount",
+        "Product Cost",
+        "Delivery Cost",
+        "COD Charge",
+        "Net Profit",
+        "Status",
+        "Courier"
+      ];
+
+      const csvRows = [headers.join(",")];
+
+      allRecords.forEach(r => {
+        let itemsStr = "";
+        if (Array.isArray(r.items)) {
+          itemsStr = r.items.map(it => `${it.name} (x${it.quantity})`).join("; ");
+        } else {
+          itemsStr = r.productDetails || "";
+        }
+
+        const row = [
+          `"${(r.invoiceNo || "").replace(/"/g, '""')}"`,
+          `"${(r.orderDate || "").replace(/"/g, '""')}"`,
+          `"${(r.customerName || "").replace(/"/g, '""')}"`,
+          `"${(r.customerPhone || "").replace(/"/g, '""')}"`,
+          `"${(r.customerAddress || "").replace(/"/g, '""')}"`,
+          `"${itemsStr.replace(/"/g, '""')}"`,
+          r.subtotal || 0,
+          r.deliveryCharge || 0,
+          r.totalBill || 0,
+          r.productCost || 0,
+          r.deliveryCost || 0,
+          r.codCharge || 0,
+          r.profit || 0,
+          `"${(r.status || "").replace(/"/g, '""')}"`,
+          `"${(r.courierName || "").replace(/"/g, '""')}"`
+        ];
+        csvRows.push(row.join(","));
+      });
+
+      const csvBlob = new Blob(["\uFEFF" + csvRows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(csvBlob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Elevation_Express_Mart_Invoices_${new Date().toISOString().split("T")[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("CSV exported! You can open it in Microsoft Excel.");
+    }
+
+    // Backup & Restore
+    function openBackupModal() {
+      document.getElementById("backupModal").classList.add("active");
+    }
+
+    function closeBackupModal() {
+      document.getElementById("backupModal").classList.remove("active");
+    }
+
+    function downloadBackupJSON() {
+      if (allRecords.length === 0) {
+        alert("Database is currently empty.");
+        return;
+      }
+      const dataStr = JSON.stringify(allRecords, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Elevation_Express_Mart_Backup_${new Date().toISOString().split("T")[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Backup file downloaded safely!");
+    }
+
+    function handleRestoreFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported)) throw new Error("Invalid backup structure");
+
+          if (confirm(`This backup file contains ${imported.length} records. Do you want to import them?`)) {
+            for (const item of imported) {
+              delete item.id;
+              await saveRecord(item);
+            }
+            closeBackupModal();
+            showToast(`Successfully restored ${imported.length} records!`);
+          }
+        } catch (err) {
+          alert("Failed to read backup file: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.innerHTML = `
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>${escapeHTML(msg)}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.4s";
+        setTimeout(() => toast.remove(), 400);
+      }, 3000);
+    }
+
+    // Editable shop title
+    const shopTitleEl = document.getElementById("shopTitle");
+    const defaultShop = "Elevation Express Mart Account Management";
+    localStorage.setItem("shopName", "Elevation Express Mart");
+    shopTitleEl.textContent = defaultShop;
+
+    // Startup
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        initAppSecurity();
+      } catch (e) {
+        console.error("Initialization failed:", e);
+        dismissLoader();
+        document.getElementById("authContainer").style.display = "flex";
+      }
+    });
+  </script>
+</body>
+</html>

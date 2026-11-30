@@ -11,6 +11,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
+  <!-- html2pdf for customer invoice download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
   <style>
     :root {
       --primary: #15803d;
@@ -235,41 +238,125 @@
       font-weight: 600;
     }
 
-    /* Main Content */
-    main {
-      max-width: 1280px;
+    /* Main Content & Sidebar Layout */
+    .store-layout {
+      max-width: 1320px;
       width: 100%;
       margin: 0 auto;
       padding: 1.75rem 1.5rem 3.5rem 1.5rem;
       flex: 1;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 1.75rem;
+      align-items: start;
     }
 
-    .category-bar {
+    /* Category Sidebar */
+    .store-sidebar {
+      position: sticky;
+      top: 5rem;
+      z-index: 10;
+    }
+
+    .sidebar-card {
+      background: #ffffff;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 0.9rem 1.1rem;
+      background: var(--gray-50);
+      border-bottom: 1px solid var(--gray-200);
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--gray-800);
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      margin-bottom: 1.5rem;
-      overflow-x: auto;
-      padding-bottom: 0.25rem;
     }
 
-    .cat-pill {
-      padding: 0.45rem 1rem;
-      border-radius: 9999px;
-      border: 1px solid var(--gray-300);
-      background: #fff;
-      color: var(--gray-600);
-      font-size: 0.85rem;
+    .sidebar-cats-list {
+      display: flex;
+      flex-direction: column;
+      padding: 0.45rem;
+      gap: 0.25rem;
+    }
+
+    .cat-item-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-size: 0.88rem;
       font-weight: 600;
+      color: var(--gray-700);
       cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.15s;
+      text-align: left;
+      transition: all 0.15s ease;
     }
 
-    .cat-pill.active, .cat-pill:hover {
+    .cat-item-btn:hover {
+      background: var(--gray-100);
+      color: var(--gray-900);
+    }
+
+    .cat-item-btn.active {
       background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .cat-item-count {
+      font-size: 0.72rem;
+      padding: 0.1rem 0.5rem;
+      border-radius: 9999px;
+      background: var(--gray-100);
+      color: var(--gray-600);
+      font-weight: 700;
+    }
+
+    .cat-item-btn.active .cat-item-count {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    .store-content {
+      min-width: 0;
+    }
+
+    .content-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    @media (max-width: 860px) {
+      .store-layout {
+        grid-template-columns: 1fr;
+        padding: 1rem 1rem 3rem 1rem;
+      }
+      .store-sidebar {
+        position: static;
+      }
+      .sidebar-cats-list {
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 0.5rem;
+      }
+      .cat-item-btn {
+        white-space: nowrap;
+        width: auto;
+        padding: 0.45rem 0.75rem;
+      }
     }
 
     .products-grid {
@@ -638,22 +725,75 @@
     </div>
   </section>
 
-  <!-- Product Catalog -->
-  <main>
-    <div class="category-bar" id="categoryBar">
-      <button class="cat-pill active" onclick="selectCategory('All')">All Products</button>
-    </div>
-
-    <div class="products-grid" id="productsGrid">
-      <div style="grid-column:1/-1; text-align:center; padding:3rem; color:var(--gray-500);">
-        Loading products from Elevation Express Mart...
+  <!-- Product Catalog with Left Category Sidebar -->
+  <main class="store-layout">
+    <!-- Left Sidebar: Categories -->
+    <aside class="store-sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-header">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h7"/></svg>
+          <span>Categories</span>
+        </div>
+        <div class="sidebar-cats-list" id="categoryBar">
+          <button class="cat-item-btn active" onclick="selectCategory('All')">
+            <span>🛒 All Products</span>
+            <span class="cat-item-count">0</span>
+          </button>
+        </div>
       </div>
-    </div>
+    </aside>
+
+    <!-- Main Content: Products Grid -->
+    <section class="store-content">
+      <div class="content-header">
+        <div>
+          <h2 id="activeCategoryHeading" style="font-size:1.25rem; font-weight:800; color:var(--gray-900);">All Products</h2>
+          <span id="categoryProductCount" style="font-size:0.825rem; color:var(--gray-500);">Loading products...</span>
+        </div>
+      </div>
+      <div class="products-grid" id="productsGrid">
+        <div style="grid-column:1/-1; text-align:center; padding:3rem; color:var(--gray-500);">
+          Loading products from Elevation Express Mart...
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
-    &copy; 2026 Elevation Express Mart. All rights reserved.
+    <div style="display:flex; justify-content:space-between; align-items:center; max-width:1320px; margin:0 auto; flex-wrap:wrap; gap:1rem;">
+      <div>&copy; 2026 Elevation Express Mart. All rights reserved.</div>
+      <div><a href="admin.html" style="color:var(--gray-400); text-decoration:none; font-size:0.8rem;">🔒 Admin Login</a></div>
+    </div>
   </footer>
+
+  <!-- Customer Invoice Modal (View & Download PDF) -->
+  <div class="modal-overlay" id="custInvoiceModal">
+    <div class="modal-card" style="max-width: 780px;">
+      <div class="modal-header">
+        <h3 id="custInvoiceModalTitle">📄 Order Invoice</h3>
+        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" id="btnCustDownloadPdf" onclick="downloadCustomerInvoicePDF()">
+            📥 Download PDF
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="printCustomerInvoice()">
+            🖨️ Print
+          </button>
+          <button class="close-btn" onclick="closeCustomerInvoiceModal()">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body" style="padding:0; background:#f8fafc;">
+        <div id="custInvoiceOrderBanner" style="display:none; background:#ecfdf5; border-bottom:1px solid #a7f3d0; padding:0.85rem 1.25rem; font-size:0.88rem; color:#065f46; display:flex; align-items:center; gap:0.5rem;">
+          <span style="font-size:1.2rem;">🎉</span>
+          <div>
+            <strong>Order placed successfully!</strong> Your invoice is ready below. You can save, print, or download it.
+          </div>
+        </div>
+        <div class="invoice-printable" id="custInvoicePrintableArea" style="padding: 24px 28px; background: #ffffff;">
+          <!-- Dynamically populated invoice layout -->
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Cart Slide-Out Drawer -->
   <div class="drawer-backdrop" id="cartDrawerBackdrop" onclick="if(event.target===this) toggleCartDrawer(false)">
@@ -886,16 +1026,26 @@
     });
 
     function renderCategories() {
-      const cats = new Set(["All"]);
+      const catCounts = { "All": products.length };
       products.forEach(p => {
-        if (p.category && p.category.trim()) cats.add(p.category.trim());
+        const c = (p.category && p.category.trim()) ? p.category.trim() : "General";
+        catCounts[c] = (catCounts[c] || 0) + 1;
       });
+
       const bar = document.getElementById("categoryBar");
-      bar.innerHTML = Array.from(cats).map(c => `
-        <button class="cat-pill ${selectedCategory === c ? 'active' : ''}" onclick="selectCategory('${escapeHTML(c)}')">
-          ${c === 'All' ? 'All Products' : escapeHTML(c)}
-        </button>
-      `).join("");
+      if (bar) {
+        bar.innerHTML = Object.keys(catCounts).map(c => `
+          <button class="cat-item-btn ${selectedCategory === c ? 'active' : ''}" onclick="selectCategory('${escapeHTML(c)}')">
+            <span>${c === 'All' ? '🛒 All Products' : escapeHTML(c)}</span>
+            <span class="cat-item-count">${catCounts[c]}</span>
+          </button>
+        `).join("");
+      }
+
+      const heading = document.getElementById("activeCategoryHeading");
+      const countEl = document.getElementById("categoryProductCount");
+      if (heading) heading.textContent = selectedCategory === "All" ? "All Products" : selectedCategory;
+      if (countEl) countEl.textContent = `${catCounts[selectedCategory] || 0} items available`;
     }
 
     function selectCategory(cat) {
@@ -909,10 +1059,16 @@
       const q = (document.getElementById("storeSearchInput").value || "").toLowerCase().trim();
 
       const filtered = products.filter(p => {
-        if (selectedCategory !== "All" && (p.category || "").trim() !== selectedCategory) return false;
+        const pCat = (p.category && p.category.trim()) ? p.category.trim() : "General";
+        if (selectedCategory !== "All" && pCat !== selectedCategory) return false;
         if (q && !(p.name || "").toLowerCase().includes(q) && !(p.description || "").toLowerCase().includes(q)) return false;
         return true;
       });
+
+      const countEl = document.getElementById("categoryProductCount");
+      if (countEl && q) {
+        countEl.textContent = `${filtered.length} products found for "${q}"`;
+      }
 
       if (filtered.length === 0) {
         grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem; color:var(--gray-500);">No products found.</div>`;
@@ -1275,7 +1431,7 @@
         renderCart();
         closeCheckoutModal();
         showToast(`Order ${invNum} placed successfully!`);
-        openMyOrdersModal();
+        viewCustomerInvoice(orderRecord, true);
       } catch (err) {
         alert("Could not place order: " + err.message);
       } finally {
@@ -1315,7 +1471,7 @@
         return `
           <div class="order-card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
-              <strong style="color:var(--gray-900);">${escapeHTML(o.invoiceNo)}</strong>
+              <strong style="color:var(--gray-900); font-size:0.95rem;">${escapeHTML(o.invoiceNo)}</strong>
               <span class="status-badge status-${o.status || 'pending'}">${(o.status || 'pending').replace('_', ' ')}</span>
             </div>
             <div style="font-size:0.82rem; color:var(--gray-600); margin-bottom:0.35rem;">
@@ -1330,6 +1486,11 @@
                 🚚 Steadfast Tracking Code: ${escapeHTML(o.steadfastTrackingCode)}
               </div>
             ` : ""}
+            <div style="margin-top:0.65rem; border-top:1px dashed var(--gray-200); padding-top:0.5rem; display:flex; justify-content:flex-end;">
+              <button class="btn btn-outline btn-sm" onclick="viewCustomerInvoiceById('${o.id}')" style="font-size:0.78rem;">
+                📄 View &amp; Download Invoice PDF
+              </button>
+            </div>
           </div>
         `;
       }).join("");
@@ -1341,6 +1502,196 @@
 
     function closeMyOrdersModal() {
       document.getElementById("myOrdersModal").classList.remove("active");
+    }
+
+    // 6. Customer Invoice Viewer & PDF Download
+    let currentViewingCustomerOrder = null;
+
+    function viewCustomerInvoice(order, isNewOrder = false) {
+      if (!order) return;
+      currentViewingCustomerOrder = order;
+
+      const banner = document.getElementById("custInvoiceOrderBanner");
+      if (banner) {
+        banner.style.display = isNewOrder ? "flex" : "none";
+      }
+
+      let formattedDate = order.orderDate || "";
+      try {
+        if (order.orderDate) {
+          const d = new Date(order.orderDate + "T00:00:00");
+          formattedDate = d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+        }
+      } catch (e) {}
+
+      let itemsList = [];
+      if (Array.isArray(order.items) && order.items.length > 0) {
+        itemsList = order.items;
+      } else {
+        itemsList = [{ name: order.productDetails || "Product Items", quantity: 1, price: order.totalBill || 0, total: order.totalBill || 0 }];
+      }
+
+      const subtotal = order.subtotal !== undefined ? order.subtotal : (order.totalBill - (order.deliveryCharge || 70));
+      const deliveryCharge = order.deliveryCharge !== undefined ? order.deliveryCharge : 70;
+      const discount = parseFloat(order.discount) || 0;
+
+      const html = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1.5rem; border-bottom:2px solid #2d6a2d; padding-bottom:1rem;">
+          <div>
+            <div style="display:flex; align-items:center; gap:0.6rem;">
+              <img src="logo.jpg" alt="Elevation Express Mart" style="width:48px; height:48px; border-radius:8px; object-fit:cover; border:1px solid #e2e8f0;">
+              <div>
+                <h2 style="font-size:1.2rem; font-weight:800; color:#2d6a2d; margin:0;">Elevation Express Mart</h2>
+                <span style="font-size:0.75rem; color:#64748b;">Quality Food Items &amp; Everyday Essentials</span>
+              </div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:1.4rem; font-weight:800; color:#1e293b; letter-spacing:0.04em;">INVOICE</div>
+            <div style="font-size:1rem; font-weight:800; color:#2d6a2d; margin:0.15rem 0;"># ${escapeHTML(order.invoiceNo || "EEM")}</div>
+            <div style="font-size:0.8rem; color:#64748b;">Date: <strong style="color:#0f172a;">${formattedDate}</strong></div>
+            <div style="font-size:0.8rem; color:#64748b;">Payment: <strong style="color:#0f172a;">${escapeHTML(order.paymentTerms || "COD")}</strong></div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:1.25rem; margin-bottom:1.5rem; align-items:start;">
+          <div>
+            <div style="font-size:0.72rem; font-weight:700; color:#2d6a2d; text-transform:uppercase; letter-spacing:0.05em; border-bottom:1.5px solid #2d6a2d; padding-bottom:0.2rem; margin-bottom:0.35rem;">Bill To:</div>
+            <div style="font-weight:700; font-size:0.88rem; color:#0f172a;">${escapeHTML(order.customerName || "-")}</div>
+            <div style="font-size:0.8rem; color:#475569; margin-top:0.2rem;">Phone: <strong>${escapeHTML(order.customerPhone || "-")}</strong></div>
+            <div style="font-size:0.8rem; color:#475569; margin-top:0.15rem;">Address: ${escapeHTML(order.customerAddress || "-")}</div>
+          </div>
+          <div>
+            <div style="font-size:0.72rem; font-weight:700; color:#2d6a2d; text-transform:uppercase; letter-spacing:0.05em; border-bottom:1.5px solid #2d6a2d; padding-bottom:0.2rem; margin-bottom:0.35rem;">Ship To:</div>
+            <div style="font-weight:700; font-size:0.88rem; color:#0f172a;">${escapeHTML(order.customerName || "-")}</div>
+            <div style="font-size:0.8rem; color:#475569; margin-top:0.2rem;">Phone: <strong>${escapeHTML(order.customerPhone || "-")}</strong></div>
+            <div style="font-size:0.8rem; color:#475569; margin-top:0.15rem;">Address: ${escapeHTML(order.customerAddress || "-")}</div>
+          </div>
+          <div style="border:2px solid #2d6a2d; border-radius:8px; overflow:hidden; min-width:140px; text-align:center;">
+            <div style="background:#2d6a2d; color:#fff; font-size:0.7rem; font-weight:700; text-transform:uppercase; padding:0.3rem 0.5rem;">Amount Due</div>
+            <div style="padding:0.45rem 0.6rem; font-size:1.1rem; font-weight:800; color:#2d6a2d; background:#f0fdf4;">BDT ${(parseFloat(order.totalBill) || 0).toFixed(2)}</div>
+          </div>
+        </div>
+
+        <table style="width:100%; border-collapse:collapse; margin-bottom:1.25rem;">
+          <thead>
+            <tr style="background:#f0fdf4; border-top:1.5px solid #2d6a2d; border-bottom:1.5px solid #2d6a2d;">
+              <th style="padding:0.5rem 0.65rem; text-align:left; font-size:0.75rem; color:#2d6a2d; font-weight:700; text-transform:uppercase;">Item Description</th>
+              <th style="padding:0.5rem 0.65rem; text-align:center; font-size:0.75rem; color:#2d6a2d; font-weight:700; text-transform:uppercase; width:15%;">Qty</th>
+              <th style="padding:0.5rem 0.65rem; text-align:right; font-size:0.75rem; color:#2d6a2d; font-weight:700; text-transform:uppercase; width:20%;">Price</th>
+              <th style="padding:0.5rem 0.65rem; text-align:right; font-size:0.75rem; color:#2d6a2d; font-weight:700; text-transform:uppercase; width:20%;">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${itemsList.map((item, idx) => `
+              <tr style="border-bottom:1px solid #e2e8f0; font-size:0.8rem;">
+                <td style="padding:0.55rem 0.65rem;"><strong>${idx + 1}. ${escapeHTML(item.name || "Item")}</strong></td>
+                <td style="padding:0.55rem 0.65rem; text-align:center;">${item.quantity || 1}</td>
+                <td style="padding:0.55rem 0.65rem; text-align:right;">BDT ${(parseFloat(item.price) || 0).toFixed(2)}</td>
+                <td style="padding:0.55rem 0.65rem; text-align:right; font-weight:700;">BDT ${(parseFloat(item.total) || ((item.quantity || 1) * (item.price || 0))).toFixed(2)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+
+        <div style="width:240px; margin-left:auto; margin-bottom:1.5rem; font-size:0.82rem;">
+          <div style="display:flex; justify-content:space-between; padding:0.18rem 0; color:#475569;">
+            <span>Items Subtotal:</span>
+            <span>BDT ${(parseFloat(subtotal) || 0).toFixed(2)}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:0.18rem 0; color:#475569;">
+            <span>Delivery Charge:</span>
+            <span>BDT ${(parseFloat(deliveryCharge) || 0).toFixed(2)}</span>
+          </div>
+          ${discount > 0 ? `
+            <div style="display:flex; justify-content:space-between; padding:0.18rem 0; color:#dc2626;">
+              <span>Discount:</span>
+              <span>- BDT ${discount.toFixed(2)}</span>
+            </div>
+          ` : ""}
+          <div style="display:flex; justify-content:space-between; padding:0.45rem 0; font-size:1rem; font-weight:800; color:#2d6a2d; border-top:2px solid #2d6a2d; margin-top:0.25rem;">
+            <span>Total Payable:</span>
+            <span>BDT ${(parseFloat(order.totalBill) || 0).toFixed(2)}</span>
+          </div>
+        </div>
+
+        <div style="border-top:1px dashed #cbd5e1; padding-top:0.75rem; font-size:0.72rem; color:#64748b; line-height:1.6;">
+          <strong style="color:#0f172a; display:block; margin-bottom:0.2rem;">Terms &amp; Conditions:</strong>
+          <div>1. Any product issue must be reported within 24 hours of delivery with invoice proof.</div>
+          <div>2. Opened or consumed food items cannot be returned under any circumstances.</div>
+          <div>3. Delivery timelines may vary due to location or unforeseen circumstances.</div>
+        </div>
+      `;
+
+      document.getElementById("custInvoicePrintableArea").innerHTML = html;
+      document.getElementById("custInvoiceModal").classList.add("active");
+    }
+
+    function closeCustomerInvoiceModal() {
+      document.getElementById("custInvoiceModal").classList.remove("active");
+    }
+
+    async function downloadCustomerInvoicePDF() {
+      const element = document.getElementById("custInvoicePrintableArea");
+      if (!element || !currentViewingCustomerOrder) return;
+
+      const btn = document.getElementById("btnCustDownloadPdf");
+      const origText = btn ? btn.innerHTML : "";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Generating PDF...";
+      }
+
+      const rawInv = (currentViewingCustomerOrder.invoiceNo || "Invoice").trim();
+      const safeInv = rawInv.replace(/[\\/:*?"<>|]/g, "-");
+      const filename = safeInv + ".pdf";
+
+      const clone = element.cloneNode(true);
+      clone.style.maxWidth = "700px";
+      clone.style.width = "700px";
+      clone.style.margin = "0";
+      clone.style.padding = "18px 22px";
+      clone.style.background = "#ffffff";
+
+      try {
+        if (typeof html2pdf === "undefined") {
+          throw new Error("PDF library not loaded. Please use Print > Save as PDF.");
+        }
+        const opt = {
+          margin: [8, 8, 8, 8],
+          filename: filename,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, allowTaint: true, logging: false },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+        };
+        await html2pdf().set(opt).from(clone).save();
+        showToast("Downloaded " + filename);
+      } catch (err) {
+        alert("PDF Download notice: " + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origText;
+        }
+      }
+    }
+
+    function printCustomerInvoice() {
+      window.print();
+    }
+
+    function viewCustomerInvoiceById(orderId) {
+      db.collection("elevation_invoices").doc(orderId).get().then(doc => {
+        if (doc.exists) {
+          const data = doc.data();
+          data.id = doc.id;
+          viewCustomerInvoice(data, false);
+        } else {
+          showToast("Invoice not found.");
+        }
+      }).catch(err => {
+        alert("Could not load invoice: " + err.message);
+      });
     }
   </script>
 </body>

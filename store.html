@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Elevation Express Mart — Online Store</title>
   <link rel="icon" type="image/jpeg" href="logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
 
   <!-- Google Firebase SDKs (Compat mode) -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -16,15 +19,18 @@
 
   <style>
     :root {
-      --primary: #15803d;
-      --primary-hover: #166534;
-      --primary-light: #f0fdf4;
-      --accent: #2d6a2d;
+      --primary: #0c4026;
+      --primary-hover: #082e1b;
+      --primary-light: #edf5f0;
+      --accent: #0c4026;
+      --accent-leaf: #6ea227;
+      --accent-coral: #df5b47;
+      --accent-gold: #f4b736;
       --danger: #dc2626;
-      --gray-50: #f8fafc;
-      --gray-100: #f1f5f9;
-      --gray-200: #e2e8f0;
-      --gray-300: #cbd5e1;
+      --gray-50: #f7f5f0;
+      --gray-100: #efece4;
+      --gray-200: #e2ddd0;
+      --gray-300: #cfc8b8;
       --gray-400: #94a3b8;
       --gray-500: #64748b;
       --gray-600: #475569;
@@ -32,8 +38,8 @@
       --gray-800: #1e293b;
       --gray-900: #0f172a;
       --radius: 12px;
-      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.06);
-      --shadow-lg: 0 10px 25px -5px rgb(0 0 0 / 0.12);
+      --shadow: 0 4px 6px -1px rgb(12 64 38 / 0.06), 0 2px 4px -2px rgb(12 64 38 / 0.04);
+      --shadow-lg: 0 10px 25px -5px rgb(12 64 38 / 0.12);
     }
 
     * {
@@ -51,14 +57,14 @@
       flex-direction: column;
     }
 
-    /* Header */
+    /* Header (Minimalist matching mockup, logo colors, circle logo) */
     header {
       background: #ffffff;
-      border-bottom: 1px solid #ece8de;
+      border-bottom: 1px solid var(--gray-200);
       position: sticky;
       top: 0;
       z-index: 40;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 4px rgba(12, 64, 38, 0.04);
     }
 
     .nav-container {
@@ -72,10 +78,16 @@
       flex-wrap: wrap;
     }
 
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+    }
+
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.7rem;
       text-decoration: none;
       color: var(--gray-900);
       flex-shrink: 0;
@@ -84,42 +96,35 @@
     .brand img {
       width: 44px;
       height: 44px;
-      border-radius: 9999px;
+      border-radius: 50%;
       object-fit: cover;
-      border: 1.5px solid #e7dec8;
+      border: 1.5px solid var(--gray-200);
     }
 
     .brand-title {
-      font-size: 1.05rem;
-      font-weight: 900;
-      letter-spacing: 0.03em;
-      color: #143d29;
-      line-height: 1.05;
-      text-transform: uppercase;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.15;
     }
 
     .brand-sub {
-      font-size: 0.66rem;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      color: #dc4c3e;
-      text-transform: uppercase;
-      margin-top: 2px;
+      font-size: 0.75rem;
+      color: var(--gray-500);
     }
 
     .nav-links {
       display: flex;
       align-items: center;
       gap: 1.25rem;
-      margin-left: 0.5rem;
     }
 
     .nav-link {
       text-decoration: none;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--gray-800);
-      padding: 0.35rem 0.15rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--gray-500);
+      padding: 0.35rem 0.1rem;
       border-bottom: 2px solid transparent;
       transition: color 0.15s, border-color 0.15s;
       white-space: nowrap;
@@ -127,52 +132,53 @@
 
     .nav-link:hover,
     .nav-link.active {
-      color: #15803d;
-      border-bottom-color: #15803d;
-    }
-
-    .search-wrap {
-      flex: 1;
-      max-width: 430px;
-      min-width: 200px;
-      position: relative;
-    }
-
-    .search-wrap input {
-      width: 100%;
-      padding: 0.58rem 1.1rem 0.58rem 2.5rem;
-      border: 1px solid #e6e0d2;
-      border-radius: 9999px;
-      font-size: 0.875rem;
-      outline: none;
-      background: #faf7f0;
-      color: var(--gray-800);
-      transition: all 0.2s;
-    }
-
-    .search-wrap input::placeholder {
-      color: #8c8576;
-    }
-
-    .search-wrap input:focus {
-      background: #fff;
-      border-color: #15803d;
-      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
-    }
-
-    .search-wrap svg {
-      position: absolute;
-      left: 0.9rem;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #8c8576;
+      color: var(--gray-900);
+      border-bottom-color: var(--primary);
     }
 
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 0.55rem;
+      gap: 0.65rem;
       flex-wrap: wrap;
+    }
+
+    .icon-circle-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #f3f1ea;
+      border: 1px solid #e5e0d3;
+      color: var(--gray-800);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.15s;
+    }
+
+    .icon-circle-btn:hover {
+      background: #e8e4d8;
+      border-color: var(--primary);
+    }
+
+    .cart-dot-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: var(--accent-coral);
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      border: 2px solid #ffffff;
     }
 
     .btn {
@@ -210,87 +216,110 @@
       font-size: 0.8rem;
     }
 
-    .nav-pill-btn {
-      background: #f5f1e6;
-      color: #1e293b;
-      border: 1px solid #e7e0cf;
-      border-radius: 9999px;
+    .signin-header-btn {
+      background: #ffffff;
+      color: var(--gray-800);
+      border: 1px solid var(--gray-300);
+      border-radius: 6px;
       padding: 0.48rem 0.95rem;
-      font-size: 0.84rem;
-      font-weight: 700;
-    }
-    .nav-pill-btn:hover {
-      background: #ebe4d3;
-    }
-
-    .cart-btn {
-      position: relative;
-      background: #143d29;
-      color: #ffffff;
-      border: 1px solid #143d29;
-      border-radius: 9999px;
-      padding: 0.48rem 0.95rem;
-      font-size: 0.84rem;
-      font-weight: 700;
-    }
-    .cart-btn:hover {
-      background: #0f3020;
-    }
-
-    .cart-badge {
-      background: #e14b3e;
-      color: #fff;
-      font-size: 0.72rem;
-      font-weight: 800;
-      min-width: 20px;
-      height: 20px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      padding: 0 0.35rem;
+      gap: 0.4rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .signin-header-btn:hover {
+      background: var(--gray-50);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Expandable Search Bar inside Header */
+    .header-search-bar {
+      display: none;
+      background: #faf8f3;
+      border-top: 1px solid var(--gray-200);
+      padding: 0.7rem 1.5rem;
+    }
+    .header-search-bar.active {
+      display: block;
+    }
+    .header-search-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .header-search-inner input {
+      width: 100%;
+      padding: 0.58rem 1rem 0.58rem 2.45rem;
+      border: 1px solid var(--gray-300);
       border-radius: 9999px;
+      font-size: 0.9rem;
+      background: #ffffff;
+      outline: none;
+    }
+    .header-search-inner input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(12, 64, 38, 0.12);
+    }
+    .header-search-inner svg {
+      position: absolute;
+      left: 0.9rem;
+      color: var(--gray-500);
+      pointer-events: none;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 720px) {
       .nav-links { display: none; }
+      .brand-title { font-size: 1rem; }
     }
 
-    /* Hero */
+    /* Hero Banner (Deep logo forest green + centered logo-colored headline & quote + curved wave bottom) */
     .hero {
-      background: radial-gradient(circle at 20% 20%, rgba(34, 96, 63, 0.55) 0%, transparent 55%),
-                  linear-gradient(135deg, #1b4332 0%, #143625 55%, #0d2419 100%);
-      color: #fff;
-      padding: 3.4rem 1.5rem 3.6rem 1.5rem;
+      position: relative;
+      background: radial-gradient(circle at 20% 25%, rgba(110, 162, 39, 0.14) 0%, transparent 50%),
+                  linear-gradient(155deg, #092919 0%, #0c4026 60%, #124d2f 100%);
+      color: #faf8f4;
+      padding: 3.6rem 1.5rem 5.2rem 1.5rem;
       text-align: center;
+      overflow: hidden;
     }
 
     .hero-inner {
-      max-width: 860px;
+      max-width: 880px;
       margin: 0 auto;
+      position: relative;
+      z-index: 2;
     }
 
     .hero h1 {
-      font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+      font-size: clamp(1.75rem, 3.6vw, 2.7rem);
       font-weight: 900;
-      line-height: 1.18;
-      margin-bottom: 1.1rem;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      color: #faf8f4;
       letter-spacing: -0.01em;
     }
 
-    .hero .hl-gold {
-      color: #f6c142;
+    .hero .hl-leaf {
+      color: #95d142;
     }
 
-    .hero .hl-coral {
-      color: #eb5a46;
+    .hero .hl-gold {
+      color: #f4b736;
     }
 
     .hero p {
-      font-size: 0.98rem;
+      font-size: 0.97rem;
       line-height: 1.65;
-      color: rgba(255, 255, 255, 0.88);
+      color: rgba(247, 245, 240, 0.9);
       max-width: 680px;
-      margin: 0 auto 1.75rem auto;
+      margin: 0 auto 1.6rem auto;
     }
 
     .hero-cta-row {
@@ -302,9 +331,9 @@
     }
 
     .hero-cta-primary {
-      background: #e14b3e;
+      background: var(--accent-coral);
       color: #ffffff;
-      padding: 0.78rem 1.65rem;
+      padding: 0.76rem 1.65rem;
       border-radius: 9999px;
       font-size: 0.92rem;
       font-weight: 700;
@@ -312,32 +341,28 @@
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      box-shadow: 0 8px 22px rgba(225, 75, 62, 0.35);
+      box-shadow: 0 6px 18px rgba(223, 91, 71, 0.35);
       transition: transform 0.15s ease, background 0.15s ease;
     }
     .hero-cta-primary:hover {
-      background: #c93d31;
+      background: #c94735;
       transform: translateY(-1px);
     }
 
-    .hero-cta-secondary {
-      background: rgba(255, 255, 255, 0.1);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 0.76rem 1.5rem;
-      border-radius: 9999px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      backdrop-filter: blur(4px);
-      transition: background 0.15s ease, border-color 0.15s ease;
+    .hero-wave {
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 100%;
+      height: 54px;
+      overflow: hidden;
+      line-height: 0;
+      z-index: 1;
     }
-    .hero-cta-secondary:hover {
-      background: rgba(255, 255, 255, 0.18);
-      border-color: rgba(255, 255, 255, 0.45);
+    .hero-wave svg {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
     /* Main Content & Sidebar Layout */
@@ -908,130 +933,47 @@
     }
 
     footer {
-      background: #0b2217;
-      color: #cbd5e1;
+      background: #ffffff;
+      color: var(--gray-600);
       padding: 3rem 1.5rem 1.5rem 1.5rem;
-      font-size: 0.85rem;
-      border-top: 1px solid #163b28;
+      font-size: 0.875rem;
+      border-top: 1px solid var(--gray-200);
     }
 
     .footer-inner {
-      max-width: 1320px;
+      max-width: 1200px;
       margin: 0 auto;
     }
 
     .footer-grid {
       display: grid;
-      grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
-      gap: 2.25rem;
-      padding-bottom: 2.25rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      grid-template-columns: 1fr 1.6fr 1fr;
+      gap: 2.5rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--gray-200);
     }
 
-    @media (max-width: 960px) {
-      .footer-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    @media (max-width: 580px) {
+    @media (max-width: 780px) {
       .footer-grid {
         grid-template-columns: 1fr;
         gap: 1.75rem;
       }
     }
 
-    .footer-brand {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      margin-bottom: 0.9rem;
-    }
-
-    .footer-brand img {
-      width: 44px;
-      height: 44px;
-      border-radius: 9999px;
-      object-fit: cover;
-      border: 1.5px solid #e7dec8;
-    }
-
-    .footer-brand-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: #ffffff;
-      line-height: 1.15;
-    }
-
-    .footer-brand-sub {
-      font-size: 0.65rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      color: #e5b84b;
-      text-transform: uppercase;
-      margin-top: 2px;
-    }
-
-    .footer-desc {
-      font-size: 0.82rem;
-      line-height: 1.6;
-      color: #9fb4a8;
-      max-width: 310px;
-      margin-bottom: 1.15rem;
-    }
-
-    .footer-socials {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-    }
-
-    .social-circle {
-      width: 36px;
-      height: 36px;
-      border-radius: 9999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      text-decoration: none;
-      transition: transform 0.15s ease, opacity 0.15s ease;
-    }
-
-    .social-circle:hover {
-      transform: translateY(-2px);
-      opacity: 0.92;
-    }
-
-    .social-fb { background: #1877f2; }
-    .social-msg { background: #0084ff; }
-    .social-ig { background: linear-gradient(135deg, #f58529 0%, #dd2a7b 55%, #8134af 100%); }
-
     .footer-col-title {
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: #ffffff;
-      margin-bottom: 1rem;
-      position: relative;
-      padding-bottom: 0.45rem;
-    }
-
-    .footer-col-title::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      width: 24px;
-      height: 2px;
-      background: #e14b3e;
-      border-radius: 2px;
+      font-family: 'Oswald', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--gray-900);
+      margin-bottom: 0.85rem;
+      letter-spacing: 0.01em;
     }
 
     .footer-links {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 0.55rem;
+      gap: 0.48rem;
     }
 
     .footer-links a,
@@ -1039,8 +981,8 @@
       background: none;
       border: none;
       padding: 0;
-      font-size: 0.83rem;
-      color: #b8c9c0;
+      font-size: 0.875rem;
+      color: var(--primary);
       text-decoration: none;
       cursor: pointer;
       text-align: left;
@@ -1052,44 +994,52 @@
 
     .footer-links a:hover,
     .footer-links button:hover {
-      color: #ffffff;
+      color: var(--accent-coral);
+      text-decoration: underline;
     }
 
-    .footer-care-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.7rem;
-      margin-bottom: 1rem;
+    .footer-about-text {
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: var(--gray-700);
     }
 
-    .footer-care-item {
+    .footer-contact-row {
       display: flex;
       align-items: center;
       gap: 0.55rem;
-      font-size: 0.83rem;
-      color: #b8c9c0;
+      font-size: 0.88rem;
+      color: var(--primary);
       text-decoration: none;
+      margin-bottom: 1rem;
     }
 
-    .footer-care-item:hover {
-      color: #ffffff;
+    .footer-contact-row:hover {
+      text-decoration: underline;
     }
 
-    .footer-pay-badges {
+    .footer-socials {
       display: flex;
       align-items: center;
-      gap: 0.45rem;
-      flex-wrap: wrap;
+      gap: 0.65rem;
     }
 
-    .footer-pay-pill {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #e2e8f0;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 0.3rem 0.65rem;
-      border-radius: 6px;
+    .social-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      text-decoration: none;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .social-circle:hover {
+      background: var(--primary-hover);
+      transform: translateY(-2px);
     }
 
     .footer-bottom {
@@ -1099,16 +1049,8 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 0.75rem;
-      font-size: 0.78rem;
-      color: #88a094;
-    }
-
-    .footer-bottom a {
-      color: #9fb4a8;
-      text-decoration: none;
-    }
-    .footer-bottom a:hover {
-      color: #ffffff;
+      font-size: 0.8rem;
+      color: var(--gray-500);
     }
   </style>
 </head>
@@ -1117,38 +1059,44 @@
   <!-- Top Navigation -->
   <header>
     <div class="nav-container">
-      <div style="display:flex; align-items:center; gap:1.5rem;">
+      <div class="nav-left">
         <a href="#" class="brand" onclick="window.scrollTo({top:0,behavior:'smooth'}); return false;">
           <img src="logo.jpg" alt="Elevation Express Mart">
           <div>
-            <div class="brand-title">ELEVATION</div>
-            <div class="brand-sub">EXPRESS MART</div>
+            <div class="brand-title">Elevation Express Mart</div>
+            <div class="brand-sub">Official Online Store</div>
           </div>
         </a>
 
         <nav class="nav-links">
           <a href="#" class="nav-link active" onclick="window.scrollTo({top:0,behavior:'smooth'}); return false;">Home</a>
-          <a href="#catalogSection" class="nav-link" onclick="document.getElementById('catalogSection').scrollIntoView({behavior:'smooth'}); return false;">Shop Products</a>
+          <a href="#catalogSection" class="nav-link" onclick="document.getElementById('catalogSection').scrollIntoView({behavior:'smooth'}); return false;">Shop</a>
         </nav>
       </div>
 
-      <div class="search-wrap">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="storeSearchInput" placeholder="Search products by name..." oninput="renderProducts()">
-      </div>
-
       <div class="nav-actions">
-        <button class="btn nav-pill-btn" id="myOrdersNavBtn" onclick="openMyOrdersModal()" style="display:none;">
+        <button class="icon-circle-btn" onclick="toggleCartDrawer(true)" title="View Cart" aria-label="View Cart">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="cart-dot-badge" id="cartCountBadge">0</span>
+        </button>
+        <button class="icon-circle-btn" onclick="toggleHeaderSearch()" title="Search Products" aria-label="Search Products">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <button class="signin-header-btn" id="myOrdersNavBtn" onclick="openMyOrdersModal()" style="display:none;">
           📦 My Orders
         </button>
-        <button class="btn nav-pill-btn" id="accountNavBtn" onclick="openCustomerAuthModal()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          Account
+        <button class="signin-header-btn" id="accountNavBtn" onclick="openCustomerAuthModal()">
+          Sign in
         </button>
-        <button class="btn cart-btn" onclick="toggleCartDrawer(true)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-          Cart <span class="cart-badge" id="cartCountBadge">0</span>
-        </button>
+      </div>
+    </div>
+
+    <!-- Expandable Search Bar -->
+    <div class="header-search-bar" id="headerSearchBar">
+      <div class="header-search-inner">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="storeSearchInput" placeholder="Search products by name..." oninput="renderProducts()">
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleHeaderSearch(false)">Close</button>
       </div>
     </div>
   </header>
@@ -1157,7 +1105,7 @@
   <section class="hero">
     <div class="hero-inner">
       <h1>
-        Quality, Freshness, and Care &ndash; <span class="hl-gold">That&rsquo;s What</span> <span class="hl-coral">Elevation Express Mart</span> Stands For.
+        Quality, Freshness, and Care &ndash; <span class="hl-leaf">That&rsquo;s What</span> <span class="hl-gold">Elevation Express Mart</span> Stands For.
       </h1>
       <p>
         &ldquo;We are passionate about providing quality products at affordable prices. Customer satisfaction is our first priority, and we work hard every day to offer fast delivery, honest service, and a smooth shopping experience. Thank you for trusting us!&rdquo;
@@ -1166,10 +1114,12 @@
         <a href="#catalogSection" class="hero-cta-primary" onclick="document.getElementById('catalogSection').scrollIntoView({behavior:'smooth'}); return false;">
           Shop Now &rarr;
         </a>
-        <a href="https://www.facebook.com/elevationexpmart/" target="_blank" rel="noopener noreferrer" class="hero-cta-secondary">
-          Connect on Facebook &#8599;
-        </a>
       </div>
+    </div>
+    <div class="hero-wave" aria-hidden="true">
+      <svg viewBox="0 0 1440 54" preserveAspectRatio="none">
+        <path d="M0,14 C360,56 1080,56 1440,14 L1440,54 L0,54 Z" fill="#f7f5f0"></path>
+      </svg>
     </div>
   </section>
 
@@ -1207,86 +1157,50 @@
     </section>
   </main>
 
-  <footer>
+  <footer id="footerSection">
     <div class="footer-inner">
       <div class="footer-grid">
-        <!-- Brand Column -->
-        <div>
-          <div class="footer-brand">
-            <img src="logo.jpg" alt="Elevation Express Mart">
-            <div>
-              <div class="footer-brand-title">Elevation Express Mart</div>
-              <div class="footer-brand-sub">AUTHENTIC IMPORTED GOODS</div>
-            </div>
-          </div>
-          <p class="footer-desc">
-            Your premier online specialty mart in Bangladesh for authentic Korean Buldak noodles, Malaysian White Coffee, luxury chocolates, and international treats.
-          </p>
-          <div class="footer-socials">
-            <a href="https://www.facebook.com/elevationexpmart/" target="_blank" rel="noopener noreferrer" class="social-circle social-fb" title="Facebook Page" aria-label="Facebook Page">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-            </a>
-            <a href="https://m.me/elevationexpmart" target="_blank" rel="noopener noreferrer" class="social-circle social-msg" title="Message on Messenger" aria-label="Messenger">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.14 2 11.26c0 2.91 1.44 5.5 3.7 7.21V22l3.43-1.88c.91.25 1.88.39 2.87.39 5.52 0 10-4.14 10-9.25S17.52 2 12 2zm1.07 12.45l-2.54-2.71-4.96 2.71 5.45-5.78 2.61 2.71 4.89-2.71-5.45 5.78z"/></svg>
-            </a>
-            <a href="https://www.instagram.com/elevationexpremart/" target="_blank" rel="noopener noreferrer" class="social-circle social-ig" title="Instagram Page" aria-label="Instagram Page">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-            </a>
-          </div>
-        </div>
-
         <!-- Quick Links Column -->
         <div>
           <div class="footer-col-title">Quick Links</div>
           <ul class="footer-links">
-            <li><button type="button" onclick="selectCategory('All'); document.getElementById('catalogSection').scrollIntoView({behavior:'smooth'});">All Products</button></li>
-            <li><button type="button" onclick="if(currentUser){openMyOrdersModal();}else{openCustomerAuthModal();}">Track Order / My Orders</button></li>
-            <li><a href="https://www.facebook.com/elevationexpmart/" target="_blank" rel="noopener noreferrer">Facebook Store</a></li>
-            <li><a href="https://www.instagram.com/elevationexpremart/" target="_blank" rel="noopener noreferrer">Instagram Page</a></li>
-            <li><a href="admin.html" style="color:#f6c142; font-weight:700;">⚙️ Admin Portal</a></li>
+            <li><a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'}); return false;">Home</a></li>
+            <li><a href="#footerSection" onclick="document.getElementById('footerSection').scrollIntoView({behavior:'smooth'}); return false;">About us</a></li>
+            <li><button type="button" onclick="selectCategory('All'); document.getElementById('catalogSection').scrollIntoView({behavior:'smooth'});">Products</button></li>
+            <li><button type="button" onclick="if(currentUser){openMyOrdersModal();}else{openCustomerAuthModal();}">My Orders</button></li>
+            <li><a href="admin.html">Admin Portal</a></li>
           </ul>
         </div>
 
-        <!-- Categories Column -->
+        <!-- About Us Column -->
         <div>
-          <div class="footer-col-title">Categories</div>
-          <ul class="footer-links" id="footerCategoriesList">
-            <li><button type="button" onclick="selectCategory('All'); document.getElementById('catalogSection').scrollIntoView({behavior:'smooth'});">All Products</button></li>
-          </ul>
+          <div class="footer-col-title">About us</div>
+          <p class="footer-about-text">
+            &ldquo;We are passionate about providing quality products at affordable prices. Customer satisfaction is our first priority, and we work hard every day to offer fast delivery, honest service, and a smooth shopping experience. Thank you for trusting our small business!&rdquo;
+          </p>
         </div>
 
-        <!-- Customer Care Column (No Business Hours) -->
+        <!-- Connect with Us Column (No Phone Number) -->
         <div>
-          <div class="footer-col-title">Customer Care</div>
-          <div class="footer-care-list">
-            <div class="footer-care-item">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e5b84b" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              <span>Dhaka, Bangladesh</span>
-            </div>
-            <a href="https://www.facebook.com/elevationexpmart/" target="_blank" rel="noopener noreferrer" class="footer-care-item">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="#e5b84b"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-              <span>facebook.com/elevationexpmart</span>
+          <div class="footer-col-title">Connect with us</div>
+          <a href="mailto:elevationexpressmart@gmail.com" class="footer-contact-row">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <span>elevationexpressmart@gmail.com</span>
+          </a>
+          <div class="footer-socials">
+            <a href="https://www.facebook.com/elevationexpmart/" target="_blank" rel="noopener noreferrer" class="social-circle" title="Facebook Page" aria-label="Facebook Page">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
             </a>
-            <a href="https://www.instagram.com/elevationexpremart/" target="_blank" rel="noopener noreferrer" class="footer-care-item">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e5b84b" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-              <span>instagram.com/elevationexpremart</span>
+            <a href="https://www.instagram.com/elevationexpremart/" target="_blank" rel="noopener noreferrer" class="social-circle" title="Instagram Page" aria-label="Instagram Page">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
             </a>
-          </div>
-          <div class="footer-pay-badges">
-            <span class="footer-pay-pill">Cash on Delivery</span>
-            <span class="footer-pay-pill">bKash</span>
-            <span class="footer-pay-pill">Nagad</span>
           </div>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <div>&copy; 2026 <strong>Elevation Express Mart</strong>. All rights reserved.</div>
-        <div>
-          <a href="https://www.facebook.com/elevationexpmart/" target="_blank" rel="noopener noreferrer">facebook.com/elevationexpmart</a>
-          &nbsp;&bull;&nbsp;
-          Fast Delivery Across Bangladesh
-        </div>
+        <div>&copy; 2026 Elevation Express Mart. All rights reserved.</div>
+        <div>Fast Delivery Across Bangladesh</div>
       </div>
     </div>
   </footer>
@@ -1625,18 +1539,6 @@
         `).join("");
       }
 
-      const footerCats = document.getElementById("footerCategoriesList");
-      if (footerCats) {
-        const catsOnly = Object.keys(catCounts).filter(c => c !== "All");
-        if (catsOnly.length > 0) {
-          footerCats.innerHTML = catsOnly.map(c => `
-            <li><button type="button" onclick="selectCategory('${escapeHTML(c)}'); document.getElementById('catalogSection').scrollIntoView({behavior:'smooth'});">${escapeHTML(c)}</button></li>
-          `).join("");
-        } else {
-          footerCats.innerHTML = `<li><button type="button" onclick="selectCategory('All'); document.getElementById('catalogSection').scrollIntoView({behavior:'smooth'});">All Products</button></li>`;
-        }
-      }
-
       const heading = document.getElementById("activeCategoryHeading");
       const countEl = document.getElementById("categoryProductCount");
       if (heading) heading.textContent = selectedCategory === "All" ? "All Products" : selectedCategory;
@@ -1897,6 +1799,17 @@
       document.getElementById("cartTotalText").textContent = "BDT " + subtotal.toFixed(2);
     }
 
+    function toggleHeaderSearch(forceState) {
+      const bar = document.getElementById("headerSearchBar");
+      if (!bar) return;
+      const shouldOpen = typeof forceState === "boolean" ? forceState : !bar.classList.contains("active");
+      bar.classList.toggle("active", shouldOpen);
+      if (shouldOpen) {
+        const inp = document.getElementById("storeSearchInput");
+        if (inp) setTimeout(() => inp.focus(), 50);
+      }
+    }
+
     function toggleCartDrawer(open) {
       document.getElementById("cartDrawerBackdrop").classList.toggle("active", open);
     }
@@ -1916,7 +1829,7 @@
           customerProfile = { name: user.email.split("@")[0], email: user.email, phone: "", address: "" };
         }
 
-        accBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> ` + escapeHTML(customerProfile.name || user.email);
+        accBtn.textContent = "👤 " + (customerProfile.name || user.email);
         document.getElementById("custLoggedOutView").style.display = "none";
         document.getElementById("custLoggedInView").style.display = "block";
         document.getElementById("profileEmailDisplay").textContent = user.email;
@@ -1934,7 +1847,7 @@
       } else {
         customerProfile = null;
         ordersBtn.style.display = "none";
-        accBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Account`;
+        accBtn.textContent = "Sign in";
         document.getElementById("custLoggedOutView").style.display = "block";
         document.getElementById("custLoggedInView").style.display = "none";
         if (myOrdersUnsub) { myOrdersUnsub(); myOrdersUnsub = null; }

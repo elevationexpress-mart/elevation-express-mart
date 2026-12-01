@@ -1389,11 +1389,11 @@
 
         <div class="filters-group">
           <select id="timeFilter" class="select-control" onchange="handleFilterChange()">
-            <option value="all">All Time</option>
+            <option value="all" selected>All Time</option>
             <option value="today">Today</option>
             <option value="yesterday">Yesterday</option>
             <option value="this_week">This Week</option>
-            <option value="this_month" selected>This Month</option>
+            <option value="this_month">This Month</option>
             <option value="last_month">Last Month</option>
           </select>
 
@@ -1499,8 +1499,8 @@
             </div>
             <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
               <select id="salesTrackTimeFilter" class="select-control" style="padding:0.35rem 1.8rem 0.35rem 0.65rem; font-size:0.8rem;" onchange="renderSalesTrackingTable()">
-                <option value="all">All Time</option>
-                <option value="this_month" selected>This Month</option>
+                <option value="all" selected>All Time</option>
+                <option value="this_month">This Month</option>
                 <option value="last_month">Last Month</option>
               </select>
               <button class="btn btn-outline btn-sm" onclick="exportSalesTrackingReport()">
@@ -2554,7 +2554,7 @@
       const tbody = document.getElementById("salesTrackingTableBody");
       if (!tbody) return;
 
-      const timeRange = document.getElementById("salesTrackTimeFilter")?.value || "this_month";
+      const timeRange = document.getElementById("salesTrackTimeFilter")?.value || "all";
       const now = new Date();
       const currentYear = now.getFullYear();
       const currentMonth = now.getMonth();
@@ -2606,7 +2606,7 @@
         } else if (r.productDetails) {
           const name = r.productDetails.trim();
           const key = name.toLowerCase();
-          const revenue = parseFloat(r.billAmount) || 0;
+          const revenue = parseFloat(r.totalBill || r.billAmount) || 0;
           const profit = parseFloat(r.profit) || 0;
           if (!salesMap[key]) {
             salesMap[key] = {
@@ -2768,7 +2768,7 @@
     }
 
     function exportSalesTrackingReport() {
-      const timeRange = document.getElementById("salesTrackTimeFilter")?.value || "this_month";
+      const timeRange = document.getElementById("salesTrackTimeFilter")?.value || "all";
       const now = new Date();
       const currentYear = now.getFullYear();
       const currentMonth = now.getMonth();
@@ -3602,13 +3602,15 @@
       document.getElementById("recordSummary").textContent = `Showing ${records.length} of ${allRecords.length} records`;
 
       if (records.length === 0) {
+        const hasHiddenRecords = allRecords.length > 0;
         tbody.innerHTML = `
           <tr>
             <td colspan="10">
               <div class="empty-state">
                 <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                <h3 style="font-size:1.1rem; color:var(--gray-700); margin-bottom:0.25rem;">No Invoices Found</h3>
-                <p style="font-size:0.875rem;">Click <strong>+ New Invoice</strong> above to make your first bill.</p>
+                <h3 style="font-size:1.1rem; color:var(--gray-700); margin-bottom:0.25rem;">${hasHiddenRecords ? "No Invoices Match Current Filter" : "No Invoices Found"}</h3>
+                <p style="font-size:0.875rem; margin-bottom:0.85rem;">${hasHiddenRecords ? `You have <strong>${allRecords.length}</strong> saved invoice(s) outside the selected date/status filter.` : "Click <strong>+ New Invoice</strong> above to make your first bill."}</p>
+                ${hasHiddenRecords ? `<button class="btn btn-outline btn-sm" onclick="resetFilters()">Show All Time (${allRecords.length} Records)</button>` : ""}
               </div>
             </td>
           </tr>

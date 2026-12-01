@@ -16,19 +16,19 @@
 
   <style>
     :root {
-      --primary: #15803d; /* Forest green matching Elevation logo */
-      --primary-hover: #166534;
-      --primary-light: #f0fdf4;
-      --success: #16a34a;
-      --success-light: #f0fdf4;
-      --danger: #dc2626;
+      --primary: #0c4026; /* Deep forest green matching Elevation logo */
+      --primary-hover: #082e1b;
+      --primary-light: #edf5f0;
+      --success: #0c4026;
+      --success-light: #edf5f0;
+      --danger: #df5b47;
       --danger-light: #fef2f2;
       --warning: #d97706;
       --warning-light: #fffbeb;
-      --gray-50: #f8fafc;
-      --gray-100: #f1f5f9;
-      --gray-200: #e2e8f0;
-      --gray-300: #cbd5e1;
+      --gray-50: #f7f5f0;
+      --gray-100: #efece4;
+      --gray-200: #e2ddd0;
+      --gray-300: #cfc8b8;
       --gray-400: #94a3b8;
       --gray-500: #64748b;
       --gray-600: #475569;
@@ -1338,7 +1338,7 @@
         </button>
         <button class="nav-tab-btn" id="navTabCustomers" onclick="switchMainTab('customers')">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          Website Customers
+          Customers &amp; CRM
           <span class="badge-pill" id="customersCountBadge" style="background:var(--gray-200); color:var(--gray-700); padding:0.1rem 0.5rem; font-size:0.72rem;">0</span>
         </button>
       </div>
@@ -1585,43 +1585,61 @@
         </div>
       </div><!-- END TAB 2: inventoryTabView -->
 
-      <!-- TAB 3: Website Customers (Individual Customer Accounts) -->
+      <!-- TAB 3: Customer CRM & Tracking (Unified Website + Direct Orders + Leads) -->
       <div id="customersTabView" style="display:none;">
-        <section class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+        <section class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));">
           <div class="stat-card revenue">
-            <span class="stat-label">Total Registered Customers</span>
+            <span class="stat-label">Total Tracked Customers</span>
             <span class="stat-value" id="custStatTotal">0</span>
-            <div class="stat-sub">Website customer accounts</div>
+            <div class="stat-sub" id="custStatBreakdown">Website accounts + direct buyers</div>
           </div>
           <div class="stat-card prod-cost">
-            <span class="stat-label">Online Orders Received</span>
-            <span class="stat-value" id="custStatTotalOrders">0</span>
-            <div class="stat-sub">Placed through storefront</div>
+            <span class="stat-label">Repeat Buyers (2+ Orders)</span>
+            <span class="stat-value" id="custStatRepeat">0</span>
+            <div class="stat-sub" id="custStatRepeatRate">0% retention rate</div>
           </div>
           <div class="stat-card profit">
-            <span class="stat-label">Online Gross Sales</span>
-            <span class="stat-value" id="custStatTotalRevenue">BDT 0.00</span>
-            <div class="stat-sub">Total billed to web customers</div>
+            <span class="stat-label">VIP Customers</span>
+            <span class="stat-value" id="custStatVip">0</span>
+            <div class="stat-sub">BDT 3,000+ lifetime spend or VIP tag</div>
+          </div>
+          <div class="stat-card delivery-cost">
+            <span class="stat-label">Needs Follow-Up</span>
+            <span class="stat-value" id="custStatFollowUp">0</span>
+            <div class="stat-sub">Marked Follow-Up or 30+ days inactive</div>
           </div>
         </section>
 
         <div class="toolbar-card">
           <div class="search-box">
             <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" id="customerSearchInput" class="search-input" placeholder="Search customer by name, email, phone, or address..." oninput="renderCustomersTable()">
+            <input type="text" id="customerSearchInput" class="search-input" placeholder="Search CRM by name, phone, email, address, or tag..." oninput="renderCustomersTable()">
           </div>
           <div class="filters-group">
-            <a href="index.html" target="_blank" class="btn btn-primary btn-sm">
-              🌐 Open Storefront
-            </a>
+            <select id="crmSegmentFilter" class="select-control" onchange="renderCustomersTable()">
+              <option value="all">All CRM Customers</option>
+              <option value="vip">🌟 VIP Customers</option>
+              <option value="repeat">🔁 Repeat Buyers (2+)</option>
+              <option value="new">🆕 First-Time / New</option>
+              <option value="follow_up">📞 Needs Follow-Up</option>
+              <option value="website">🌐 Website Registered</option>
+              <option value="direct">📝 Direct / FB Orders</option>
+              <option value="lead">🎯 CRM Leads (0 Orders)</option>
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="exportCrmCsv()">
+              📊 Export CRM CSV
+            </button>
+            <button class="btn btn-primary btn-sm" onclick="openAddCrmLeadModal()">
+              + Add CRM Lead
+            </button>
           </div>
         </div>
 
         <div class="table-container">
           <div class="table-header-info">
             <h2>
-              <span>Website Customer Accounts</span>
-              <span style="font-size:0.75rem; font-weight:600; padding:0.15rem 0.5rem; border-radius:9999px; background:#eff6ff; color:#1d4ed8;">👤 Individual Accounts</span>
+              <span>Customer Relationship Management (CRM)</span>
+              <span style="font-size:0.75rem; font-weight:600; padding:0.15rem 0.55rem; border-radius:9999px; background:#edf5f0; color:#0c4026;">🤝 Unified Tracking</span>
             </h2>
             <span class="records-count" id="customersSummaryCount">0 customers</span>
           </div>
@@ -1629,13 +1647,13 @@
             <table>
               <thead>
                 <tr>
-                  <th>Customer Name</th>
-                  <th>Email</th>
-                  <th>Phone</th>
-                  <th>Delivery Address</th>
-                  <th style="text-align:center;">Orders Placed</th>
-                  <th style="text-align:right;">Total Spent</th>
-                  <th>Registered</th>
+                  <th>Customer &amp; Source</th>
+                  <th>Contact Info</th>
+                  <th>Address</th>
+                  <th style="text-align:center;">Orders</th>
+                  <th style="text-align:right;">Lifetime Value (LTV)</th>
+                  <th style="text-align:center;">Last Order</th>
+                  <th style="text-align:center;">CRM Stage &amp; Tags</th>
                   <th style="text-align:center;">Actions</th>
                 </tr>
               </thead>
@@ -2083,6 +2101,142 @@
     </div>
   </div>
 
+  <!-- Customer 360 CRM Tracking Modal -->
+  <div class="modal-overlay" id="customerCrmModal" onclick="if(event.target===this) closeCustomerCrmModal()">
+    <div class="modal-content" style="max-width: 820px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="crmModalCustName" style="margin-bottom:2px;">Customer CRM Profile</h3>
+          <div id="crmModalCustSub" style="font-size:0.78rem; color:var(--gray-500);">Contact &amp; account details</div>
+        </div>
+        <button class="close-btn" onclick="closeCustomerCrmModal()">&times;</button>
+      </div>
+      <div class="modal-body" style="padding:1.25rem; display:flex; flex-direction:column; gap:1rem;">
+        <!-- Quick Metrics -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(135px, 1fr)); gap:0.65rem;" id="crmModalMetrics"></div>
+
+        <!-- CRM Stage, Channel, Follow-up Date & Tags -->
+        <div style="background:var(--gray-50); border:1px solid var(--gray-200); border-radius:10px; padding:1rem;">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:0.75rem; margin-bottom:0.85rem;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">CRM Stage</label>
+              <select id="crmEditStage" class="form-control" onchange="saveCurrentCrmDetails()">
+                <option value="auto">Auto (Based on Orders)</option>
+                <option value="new">🆕 New Customer / Lead</option>
+                <option value="active">✅ Active Buyer</option>
+                <option value="vip">🌟 VIP Customer</option>
+                <option value="follow_up">📞 Needs Follow-Up</option>
+                <option value="win_back">⏳ Inactive / Win-Back</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Preferred Channel</label>
+              <select id="crmEditChannel" class="form-control" onchange="saveCurrentCrmDetails()">
+                <option value="Website">🌐 Website</option>
+                <option value="Facebook">📘 Facebook / Messenger</option>
+                <option value="Instagram">📸 Instagram</option>
+                <option value="WhatsApp">💬 WhatsApp</option>
+                <option value="Phone">📞 Phone Call</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Next Follow-Up Date</label>
+              <input type="date" id="crmEditFollowUpDate" class="form-control" onchange="saveCurrentCrmDetails()">
+            </div>
+          </div>
+
+          <div>
+            <div class="form-label" style="margin-bottom:0.4rem;">Quick Customer Tags (Click to toggle):</div>
+            <div id="crmTagsChipContainer" style="display:flex; flex-wrap:wrap; gap:0.4rem;"></div>
+          </div>
+        </div>
+
+        <!-- Two-Column: Favorite Products + Interaction Call Log -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1rem;">
+          <div style="border:1px solid var(--gray-200); border-radius:10px; padding:0.9rem; background:#fff;">
+            <div style="font-weight:700; font-size:0.88rem; color:var(--gray-900); margin-bottom:0.65rem;">🛒 Top Purchased Products</div>
+            <div id="crmTopProductsList" style="font-size:0.82rem; color:var(--gray-600);">No purchases yet.</div>
+          </div>
+
+          <div style="border:1px solid var(--gray-200); border-radius:10px; padding:0.9rem; background:#fff; display:flex; flex-direction:column;">
+            <div style="font-weight:700; font-size:0.88rem; color:var(--gray-900); margin-bottom:0.55rem;">📝 CRM Follow-Up Notes &amp; Call Log</div>
+            <div style="display:flex; gap:0.4rem; margin-bottom:0.65rem;">
+              <input type="text" id="crmNewNoteInput" class="form-control" style="font-size:0.82rem; padding:0.45rem 0.65rem;" placeholder="Log a call, preference, or follow-up note..." onkeydown="if(event.key==='Enter'){event.preventDefault(); addCrmNote();}">
+              <button type="button" class="btn btn-primary btn-sm" onclick="addCrmNote()">Add</button>
+            </div>
+            <div id="crmNotesTimeline" style="max-height:175px; overflow-y:auto; display:flex; flex-direction:column; gap:0.45rem;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="createInvoiceFromCrm()">+ New Invoice for Customer</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="viewInvoicesFromCrm()">👁️ View All Invoices</button>
+        </div>
+        <button class="btn btn-outline" onclick="closeCustomerCrmModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Manual CRM Lead / Customer Modal -->
+  <div class="modal-overlay" id="addCrmLeadModal" onclick="if(event.target===this) closeAddCrmLeadModal()">
+    <div class="modal-content" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3>🎯 Add CRM Customer / Lead</h3>
+        <button class="close-btn" onclick="closeAddCrmLeadModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="addCrmLeadForm" onsubmit="saveNewCrmLead(event)">
+          <div class="form-group">
+            <label class="form-label">Customer Name *</label>
+            <input type="text" id="leadName" class="form-control" required placeholder="e.g. Tasnim Rahman">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number *</label>
+            <input type="text" id="leadPhone" class="form-control" required placeholder="e.g. 01700000000">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email (Optional)</label>
+            <input type="email" id="leadEmail" class="form-control" placeholder="customer@example.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Delivery Address (Optional)</label>
+            <input type="text" id="leadAddress" class="form-control" placeholder="Area, Dhaka">
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+            <div class="form-group">
+              <label class="form-label">Source Channel</label>
+              <select id="leadChannel" class="form-control">
+                <option value="Facebook">📘 Facebook</option>
+                <option value="Instagram">📸 Instagram</option>
+                <option value="WhatsApp">💬 WhatsApp</option>
+                <option value="Phone">📞 Phone</option>
+                <option value="Website">🌐 Website</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">CRM Stage</label>
+              <select id="leadStage" class="form-control">
+                <option value="new">🆕 New Lead</option>
+                <option value="follow_up" selected>📞 Needs Follow-Up</option>
+                <option value="vip">🌟 VIP</option>
+                <option value="active">✅ Active</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Initial Note (Optional)</label>
+            <input type="text" id="leadInitialNote" class="form-control" placeholder="e.g. Asked for Samyang Carbonara price on FB">
+          </div>
+          <div class="modal-footer" style="padding:0; margin-top:1rem; background:transparent;">
+            <button type="button" class="btn btn-outline" onclick="closeAddCrmLeadModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save CRM Lead</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer"></div>
 
@@ -2140,6 +2294,7 @@
             listenToInventoryFirestore();
             listenToCustomersFirestore();
             loadCourierSettings();
+            loadCrmProfiles();
           } else {
             currentUser = null;
             document.getElementById("authContainer").style.display = "flex";
@@ -2923,8 +3078,200 @@
     }
 
     // =========================================================================
-    // WEBSITE CUSTOMERS MANAGEMENT (INDIVIDUAL ACCOUNTS)
+    // CUSTOMER RELATIONSHIP MANAGEMENT (CRM) & CUSTOMER TRACKING
     // =========================================================================
+    let crmProfiles = {}; // Map keyed by crmKey: { stage, channel, followUpDate, tags, notes, manualLead: { name, phone, email, address } }
+    let currentCrmKey = null;
+    const CRM_PRESET_TAGS = ["VIP", "Wholesale", "Buldak Lover", "Coffee Lover", "Inside Dhaka", "Outside Dhaka", "COD Reliable", "Repeat Buyer"];
+
+    function normalizePhone(phone) {
+      if (!phone) return "";
+      const digits = String(phone).replace(/\D/g, "");
+      return digits.length >= 10 ? digits.slice(-11) : digits;
+    }
+
+    async function loadCrmProfiles() {
+      try {
+        const local = localStorage.getItem("eem_crm_profiles");
+        if (local) crmProfiles = JSON.parse(local) || {};
+      } catch (e) { crmProfiles = {}; }
+
+      if (cloudDB && currentUser) {
+        try {
+          const doc = await cloudDB.collection(SETTINGS_COLLECTION).doc("crm_profiles").get();
+          if (doc.exists && doc.data() && doc.data().profiles) {
+            crmProfiles = doc.data().profiles;
+            localStorage.setItem("eem_crm_profiles", JSON.stringify(crmProfiles));
+          }
+        } catch (err) {
+          console.warn("Could not load CRM profiles from cloud:", err);
+        }
+      }
+      renderCustomersTable();
+    }
+
+    async function persistCrmProfiles() {
+      try {
+        localStorage.setItem("eem_crm_profiles", JSON.stringify(crmProfiles));
+      } catch (e) {}
+      if (cloudDB && currentUser) {
+        try {
+          await cloudDB.collection(SETTINGS_COLLECTION).doc("crm_profiles").set({
+            profiles: crmProfiles,
+            updatedAt: new Date().toISOString()
+          });
+        } catch (err) {
+          console.warn("CRM cloud sync notice:", err);
+        }
+      }
+    }
+
+    function buildUnifiedCrmCustomers() {
+      const map = new Map();
+
+      const getKeyForCust = (uid, phone, email, name) => {
+        if (uid) return "uid_" + uid;
+        const p = normalizePhone(phone);
+        if (p) return "ph_" + p;
+        if (email) return "em_" + email.trim().toLowerCase();
+        return "nm_" + (name || "customer").trim().toLowerCase();
+      };
+
+      // 1. Seed from Registered Website Customers
+      allCustomers.forEach(c => {
+        const key = getKeyForCust(c.uid || c.id, c.phone, c.email, c.name);
+        map.set(key, {
+          crmKey: key,
+          uid: c.uid || c.id || "",
+          name: c.name || "Website Customer",
+          email: c.email || "",
+          phone: c.phone || "",
+          address: c.address || "",
+          sourceType: "website",
+          createdAt: c.createdAt || "",
+          orders: []
+        });
+      });
+
+      // 2. Merge all Orders / Invoices (Website + Direct / Manual / FB)
+      allRecords.forEach(r => {
+        let matchedKey = null;
+        if (r.customerUid && map.has("uid_" + r.customerUid)) {
+          matchedKey = "uid_" + r.customerUid;
+        } else {
+          const phoneNorm = normalizePhone(r.customerPhone);
+          const emailNorm = (r.customerEmail || "").trim().toLowerCase();
+          for (const [k, entry] of map.entries()) {
+            if (phoneNorm && normalizePhone(entry.phone) === phoneNorm) {
+              matchedKey = k;
+              break;
+            }
+            if (emailNorm && entry.email && entry.email.toLowerCase() === emailNorm) {
+              matchedKey = k;
+              break;
+            }
+          }
+          if (!matchedKey) {
+            matchedKey = getKeyForCust(r.customerUid, r.customerPhone, r.customerEmail, r.customerName);
+            map.set(matchedKey, {
+              crmKey: matchedKey,
+              uid: r.customerUid || "",
+              name: r.customerName || "Customer",
+              email: r.customerEmail || "",
+              phone: r.customerPhone || "",
+              address: r.customerAddress || "",
+              sourceType: r.source === "website" ? "website" : "direct",
+              createdAt: r.orderDate || r.createdAt || "",
+              orders: []
+            });
+          }
+        }
+
+        const cust = map.get(matchedKey);
+        cust.orders.push(r);
+        if (!cust.phone && r.customerPhone) cust.phone = r.customerPhone;
+        if (!cust.address && r.customerAddress) cust.address = r.customerAddress;
+        if (!cust.email && r.customerEmail) cust.email = r.customerEmail;
+      });
+
+      // 3. Merge Manual CRM Leads (Customers with 0 orders added directly in CRM)
+      Object.keys(crmProfiles).forEach(k => {
+        const prof = crmProfiles[k];
+        if (prof && prof.manualLead && !map.has(k)) {
+          map.set(k, {
+            crmKey: k,
+            uid: "",
+            name: prof.manualLead.name || "CRM Lead",
+            email: prof.manualLead.email || "",
+            phone: prof.manualLead.phone || "",
+            address: prof.manualLead.address || "",
+            sourceType: "lead",
+            createdAt: prof.createdAt || "",
+            orders: []
+          });
+        }
+      });
+
+      const now = new Date();
+      const result = [];
+
+      map.forEach(c => {
+        const orders = c.orders.slice().sort((a, b) => new Date(b.orderDate || b.createdAt || 0) - new Date(a.orderDate || a.createdAt || 0));
+        const activeOrders = orders.filter(o => o.status !== "cancelled");
+        const orderCount = activeOrders.length;
+        const deliveredCount = activeOrders.filter(o => o.status === "delivered").length;
+        const ltv = activeOrders.reduce((s, o) => s + (parseFloat(o.totalBill) || 0), 0);
+        const totalProfit = activeOrders.filter(o => o.status === "delivered").reduce((s, o) => s + (parseFloat(o.profit) || 0), 0);
+        const lastOrder = orders[0] || null;
+        const lastOrderDate = lastOrder ? (lastOrder.orderDate || (lastOrder.createdAt ? lastOrder.createdAt.split("T")[0] : "")) : "";
+
+        let daysSinceLastOrder = null;
+        if (lastOrderDate) {
+          const d = new Date(lastOrderDate);
+          if (!isNaN(d.getTime())) {
+            daysSinceLastOrder = Math.max(0, Math.floor((now - d) / (1000 * 60 * 60 * 24)));
+          }
+        }
+
+        const prof = crmProfiles[c.crmKey] || {};
+        const tags = Array.isArray(prof.tags) ? prof.tags : [];
+        let stage = prof.stage && prof.stage !== "auto" ? prof.stage : null;
+
+        if (!stage) {
+          if (ltv >= 3000 || tags.includes("VIP")) stage = "vip";
+          else if (orderCount >= 2) stage = "active";
+          else if (daysSinceLastOrder !== null && daysSinceLastOrder >= 30) stage = "follow_up";
+          else stage = "new";
+        }
+
+        const isVip = stage === "vip" || ltv >= 3000 || tags.includes("VIP");
+        const isRepeat = orderCount >= 2;
+        const needsFollowUp = stage === "follow_up" || stage === "win_back" || (daysSinceLastOrder !== null && daysSinceLastOrder >= 30) || (prof.followUpDate && prof.followUpDate <= now.toISOString().split("T")[0]);
+
+        result.push({
+          ...c,
+          orders,
+          orderCount,
+          deliveredCount,
+          ltv,
+          totalProfit,
+          lastOrderDate,
+          daysSinceLastOrder,
+          stage,
+          channel: prof.channel || (c.sourceType === "website" ? "Website" : "Facebook"),
+          followUpDate: prof.followUpDate || "",
+          tags,
+          notes: Array.isArray(prof.notes) ? prof.notes : [],
+          isVip,
+          isRepeat,
+          needsFollowUp
+        });
+      });
+
+      result.sort((a, b) => b.ltv - a.ltv || b.orderCount - a.orderCount || (b.lastOrderDate || "").localeCompare(a.lastOrderDate || ""));
+      return result;
+    }
+
     function listenToCustomersFirestore() {
       if (!cloudDB || !currentUser) return;
       if (customersUnsubscribe) customersUnsubscribe();
@@ -2938,8 +3285,6 @@
         });
         list.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
         allCustomers = list;
-        const badge = document.getElementById("customersCountBadge");
-        if (badge) badge.textContent = allCustomers.length;
         renderCustomersTable();
       }, (error) => {
         console.error("Customers sync error:", error);
@@ -2947,45 +3292,70 @@
     }
 
     function renderCustomersTable() {
+      const unified = buildUnifiedCrmCustomers();
+
+      const badge = document.getElementById("customersCountBadge");
+      if (badge) badge.textContent = unified.length;
+
+      // Update CRM KPIs
+      const totalCust = unified.length;
+      const repeatCount = unified.filter(c => c.isRepeat).length;
+      const vipCount = unified.filter(c => c.isVip).length;
+      const followUpCount = unified.filter(c => c.needsFollowUp).length;
+      const webCount = unified.filter(c => c.sourceType === "website").length;
+      const directCount = unified.filter(c => c.sourceType === "direct").length;
+      const retentionRate = totalCust > 0 ? Math.round((repeatCount / totalCust) * 100) : 0;
+
+      const elTot = document.getElementById("custStatTotal");
+      const elBreak = document.getElementById("custStatBreakdown");
+      const elRep = document.getElementById("custStatRepeat");
+      const elRepRate = document.getElementById("custStatRepeatRate");
+      const elVip = document.getElementById("custStatVip");
+      const elFollow = document.getElementById("custStatFollowUp");
+
+      if (elTot) elTot.textContent = totalCust;
+      if (elBreak) elBreak.textContent = `${webCount} web accounts • ${directCount} direct buyers`;
+      if (elRep) elRep.textContent = repeatCount;
+      if (elRepRate) elRepRate.textContent = `${retentionRate}% repeat customer rate`;
+      if (elVip) elVip.textContent = vipCount;
+      if (elFollow) elFollow.textContent = followUpCount;
+
       const tbody = document.getElementById("customersTableBody");
       if (!tbody) return;
 
       const query = (document.getElementById("customerSearchInput")?.value || "").toLowerCase().trim();
-      const filtered = allCustomers.filter(c => {
+      const segFilter = document.getElementById("crmSegmentFilter")?.value || "all";
+
+      const filtered = unified.filter(c => {
+        if (segFilter === "vip" && !c.isVip) return false;
+        if (segFilter === "repeat" && !c.isRepeat) return false;
+        if (segFilter === "new" && c.stage !== "new") return false;
+        if (segFilter === "follow_up" && !c.needsFollowUp) return false;
+        if (segFilter === "website" && c.sourceType !== "website") return false;
+        if (segFilter === "direct" && c.sourceType !== "direct") return false;
+        if (segFilter === "lead" && c.orderCount > 0) return false;
+
         if (!query) return true;
+        const tagsStr = c.tags.join(" ").toLowerCase();
+        const notesStr = c.notes.map(n => n.text || "").join(" ").toLowerCase();
         return (c.name || "").toLowerCase().includes(query) ||
                (c.email || "").toLowerCase().includes(query) ||
                (c.phone || "").toLowerCase().includes(query) ||
-               (c.address || "").toLowerCase().includes(query);
+               (c.address || "").toLowerCase().includes(query) ||
+               tagsStr.includes(query) ||
+               notesStr.includes(query);
       });
 
-      // Stats
-      const totalCust = allCustomers.length;
-      let totalWebOrders = 0;
-      let totalWebRev = 0;
-      allRecords.forEach(r => {
-        if (r.source === "website" || r.customerUid) {
-          totalWebOrders++;
-          totalWebRev += parseFloat(r.totalBill) || 0;
-        }
-      });
-
-      const elTot = document.getElementById("custStatTotal");
-      const elOrd = document.getElementById("custStatTotalOrders");
-      const elRev = document.getElementById("custStatTotalRevenue");
       const elSum = document.getElementById("customersSummaryCount");
-      if (elTot) elTot.textContent = totalCust;
-      if (elOrd) elOrd.textContent = totalWebOrders;
-      if (elRev) elRev.textContent = formatBDT(totalWebRev);
-      if (elSum) elSum.textContent = `Showing ${filtered.length} of ${allCustomers.length} customers`;
+      if (elSum) elSum.textContent = `Showing ${filtered.length} of ${totalCust} CRM customers`;
 
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
             <td colspan="8">
               <div class="empty-state">
-                <h3 style="font-size:1.05rem; color:var(--gray-700); margin-bottom:0.25rem;">No Website Customers Yet</h3>
-                <p style="font-size:0.875rem;">Customers who sign up on your storefront (<a href="index.html" target="_blank" style="color:var(--primary); font-weight:700;">Online Store</a>) will sync here automatically in real time.</p>
+                <h3 style="font-size:1.05rem; color:var(--gray-700); margin-bottom:0.25rem;">No Matching Customers</h3>
+                <p style="font-size:0.875rem;">Try clearing your search or adding a new CRM lead above.</p>
               </div>
             </td>
           </tr>
@@ -2993,47 +3363,294 @@
         return;
       }
 
+      const stageBadgeMap = {
+        vip: { label: "🌟 VIP", bg: "#fef3c7", color: "#92400e" },
+        active: { label: "✅ Active", bg: "#dcfce7", color: "#15803d" },
+        follow_up: { label: "📞 Follow-Up", bg: "#fee2e2", color: "#b91c1c" },
+        win_back: { label: "⏳ Win-Back", bg: "#ffedd5", color: "#9a3412" },
+        new: { label: "🆕 New", bg: "#e0f2fe", color: "#0369a1" }
+      };
+
       tbody.innerHTML = filtered.map(c => {
-        const custOrders = allRecords.filter(r => (r.customerUid && r.customerUid === c.uid) || (r.customerEmail && r.customerEmail.toLowerCase() === (c.email||'').toLowerCase()));
-        const orderCount = custOrders.length;
-        const totalSpent = custOrders.reduce((sum, r) => sum + (parseFloat(r.totalBill) || 0), 0);
-        let regDate = "-";
-        if (c.createdAt) {
-          try {
-            regDate = new Date(c.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-          } catch(e) {}
-        }
+        const keySafe = escapeHTML(c.crmKey).replace(/'/g, "\\'");
+        const srcBadge = c.sourceType === "website"
+          ? `<span class="badge-pill" style="background:#eff6ff; color:#1d4ed8; font-size:0.68rem;">🌐 Website</span>`
+          : (c.sourceType === "lead"
+              ? `<span class="badge-pill" style="background:#f3e8ff; color:#7e22ce; font-size:0.68rem;">🎯 Lead</span>`
+              : `<span class="badge-pill" style="background:#f1f5f9; color:#475569; font-size:0.68rem;">📝 Direct</span>`);
+
+        const st = stageBadgeMap[c.stage] || stageBadgeMap.new;
+        const recencyText = c.lastOrderDate
+          ? (c.daysSinceLastOrder === 0 ? "Today" : `${c.daysSinceLastOrder}d ago`)
+          : "No orders";
+
+        const tagsHtml = c.tags.slice(0, 2).map(t => `<span class="badge-pill" style="background:var(--gray-100); color:var(--gray-700); font-size:0.68rem;">${escapeHTML(t)}</span>`).join(" ");
 
         return `
           <tr>
             <td style="font-weight:700; color:var(--gray-900);">
-              <div style="display:flex; align-items:center; gap:0.5rem;">
-                <div style="width:32px; height:32px; border-radius:50%; background:#dcfce7; color:#15803d; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.85rem;">
+              <div style="display:flex; align-items:center; gap:0.55rem;">
+                <div style="width:32px; height:32px; flex-shrink:0; border-radius:50%; background:var(--primary-light); color:var(--primary); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.85rem;">
                   ${(c.name || 'C').charAt(0).toUpperCase()}
                 </div>
-                <span>${escapeHTML(c.name || "Customer")}</span>
+                <div>
+                  <div style="cursor:pointer;" onclick="openCustomerCrmModal('${keySafe}')">${escapeHTML(c.name || "Customer")}</div>
+                  <div style="margin-top:2px; display:flex; gap:0.25rem; align-items:center; flex-wrap:wrap;">
+                    ${srcBadge}
+                    ${c.notes.length > 0 ? `<span style="font-size:0.68rem; color:var(--gray-500);" title="${c.notes.length} CRM note(s)">📝 ${c.notes.length}</span>` : ""}
+                  </div>
+                </div>
               </div>
             </td>
-            <td style="font-size:0.825rem; color:var(--gray-600);">${escapeHTML(c.email || "-")}</td>
-            <td style="font-size:0.825rem; color:var(--gray-700); font-weight:600;">${escapeHTML(c.phone || "-")}</td>
-            <td style="font-size:0.8rem; color:var(--gray-600); max-width:200px;" title="${escapeHTML(c.address || '')}">${escapeHTML(truncate(c.address || "-", 35))}</td>
+            <td style="font-size:0.8rem;">
+              <div style="font-weight:700; color:var(--gray-800);">${escapeHTML(c.phone || "-")}</div>
+              <div style="font-size:0.74rem; color:var(--gray-500);">${escapeHTML(c.email || "")}</div>
+            </td>
+            <td style="font-size:0.78rem; color:var(--gray-600); max-width:170px;" title="${escapeHTML(c.address || '')}">${escapeHTML(truncate(c.address || "-", 30))}</td>
             <td style="text-align:center;">
-              <span class="badge-pill" style="${orderCount > 0 ? 'background:#dbeafe; color:#1e40af;' : 'background:var(--gray-100); color:var(--gray-500);'}">
-                ${orderCount} order${orderCount === 1 ? '' : 's'}
+              <span class="badge-pill" style="${c.orderCount > 1 ? 'background:#dcfce7; color:#15803d; font-weight:700;' : (c.orderCount === 1 ? 'background:#dbeafe; color:#1e40af;' : 'background:var(--gray-100); color:var(--gray-500);')}">
+                ${c.orderCount} order${c.orderCount === 1 ? '' : 's'}
               </span>
             </td>
-            <td class="amount-cell" style="text-align:right; font-weight:700; color:${totalSpent > 0 ? 'var(--primary)' : 'var(--gray-500)'};">
-              ${formatBDT(totalSpent)}
+            <td class="amount-cell" style="text-align:right;">
+              <div style="font-weight:800; color:${c.ltv > 0 ? 'var(--primary)' : 'var(--gray-400)'};">${formatBDT(c.ltv)}</div>
+              ${c.totalProfit > 0 ? `<div style="font-size:0.7rem; color:#15803d;">Profit: ${formatBDT(c.totalProfit)}</div>` : ""}
             </td>
-            <td style="font-size:0.8rem; color:var(--gray-500);">${regDate}</td>
+            <td style="text-align:center; font-size:0.78rem;">
+              <div style="font-weight:600; color:var(--gray-700);">${c.lastOrderDate || "-"}</div>
+              <div style="font-size:0.7rem; color:${c.daysSinceLastOrder >= 30 ? '#b91c1c' : 'var(--gray-500)'};">${recencyText}</div>
+            </td>
             <td style="text-align:center;">
-              <button class="btn btn-primary btn-sm" onclick="openCustomerInvoicesModal('${c.uid}', '${escapeHTML(c.name || 'Customer')}', '${escapeHTML(c.email || '')}')" title="Watch all invoices for this customer">
-                👁️ Invoices (${orderCount})
-              </button>
+              <div style="display:flex; flex-direction:column; align-items:center; gap:3px;">
+                <span class="badge-pill" style="background:${st.bg}; color:${st.color}; font-weight:700; font-size:0.72rem;">${st.label}</span>
+                ${tagsHtml ? `<div style="display:flex; gap:3px; flex-wrap:wrap; justify-content:center;">${tagsHtml}</div>` : ""}
+              </div>
+            </td>
+            <td style="text-align:center;">
+              <div class="action-btns" style="justify-content:center;">
+                <button class="btn btn-primary btn-sm" style="padding:0.25rem 0.55rem; font-size:0.75rem;" onclick="openCustomerCrmModal('${keySafe}')" title="Open CRM Tracking Profile">
+                  📋 CRM
+                </button>
+                <button class="btn btn-outline btn-sm" style="padding:0.25rem 0.5rem; font-size:0.75rem;" onclick="openCustomerInvoicesByCrmKey('${keySafe}')" title="View Customer Invoices">
+                  👁️ (${c.orders.length})
+                </button>
+              </div>
             </td>
           </tr>
         `;
       }).join("");
+    }
+
+    function openCustomerCrmModal(crmKey) {
+      const cust = buildUnifiedCrmCustomers().find(c => c.crmKey === crmKey);
+      if (!cust) return;
+      currentCrmKey = crmKey;
+
+      document.getElementById("crmModalCustName").textContent = cust.name || "Customer Profile";
+      document.getElementById("crmModalCustSub").textContent = [cust.phone || "No Phone", cust.email || "No Email", cust.address || ""].filter(Boolean).join(" • ");
+
+      const avgOrder = cust.orderCount > 0 ? cust.ltv / cust.orderCount : 0;
+      document.getElementById("crmModalMetrics").innerHTML = `
+        <div style="background:#f8fafc; border:1px solid var(--gray-200); border-radius:8px; padding:0.65rem 0.8rem;">
+          <div style="font-size:0.7rem; color:var(--gray-500); font-weight:700; text-transform:uppercase;">Lifetime Value</div>
+          <div style="font-size:1.05rem; font-weight:800; color:var(--primary);">${formatBDT(cust.ltv)}</div>
+        </div>
+        <div style="background:#f8fafc; border:1px solid var(--gray-200); border-radius:8px; padding:0.65rem 0.8rem;">
+          <div style="font-size:0.7rem; color:var(--gray-500); font-weight:700; text-transform:uppercase;">Total Orders</div>
+          <div style="font-size:1.05rem; font-weight:800; color:var(--gray-900);">${cust.orderCount} (${cust.deliveredCount} delivered)</div>
+        </div>
+        <div style="background:#f8fafc; border:1px solid var(--gray-200); border-radius:8px; padding:0.65rem 0.8rem;">
+          <div style="font-size:0.7rem; color:var(--gray-500); font-weight:700; text-transform:uppercase;">Avg. Order Value</div>
+          <div style="font-size:1.05rem; font-weight:800; color:var(--gray-800);">${formatBDT(avgOrder)}</div>
+        </div>
+        <div style="background:#f8fafc; border:1px solid var(--gray-200); border-radius:8px; padding:0.65rem 0.8rem;">
+          <div style="font-size:0.7rem; color:var(--gray-500); font-weight:700; text-transform:uppercase;">Net Profit</div>
+          <div style="font-size:1.05rem; font-weight:800; color:#15803d;">${formatBDT(cust.totalProfit)}</div>
+        </div>
+      `;
+
+      const prof = crmProfiles[crmKey] || {};
+      document.getElementById("crmEditStage").value = prof.stage || "auto";
+      document.getElementById("crmEditChannel").value = prof.channel || cust.channel || "Website";
+      document.getElementById("crmEditFollowUpDate").value = prof.followUpDate || "";
+
+      renderCrmTagChips(prof.tags || []);
+      renderCrmNotesTimeline(prof.notes || []);
+
+      // Top Purchased Products
+      const itemCounts = {};
+      cust.orders.forEach(o => {
+        if (Array.isArray(o.items) && o.items.length > 0) {
+          o.items.forEach(it => {
+            const nm = (it.name || "Item").trim();
+            itemCounts[nm] = (itemCounts[nm] || 0) + (parseInt(it.quantity) || 1);
+          });
+        } else if (o.productDetails) {
+          const nm = o.productDetails.trim();
+          itemCounts[nm] = (itemCounts[nm] || 0) + 1;
+        }
+      });
+      const topItems = Object.entries(itemCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const topEl = document.getElementById("crmTopProductsList");
+      if (topItems.length === 0) {
+        topEl.innerHTML = `<div style="color:var(--gray-400); padding:0.5rem 0;">No product history recorded yet.</div>`;
+      } else {
+        topEl.innerHTML = topItems.map(([nm, qty]) => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:0.35rem 0; border-bottom:1px dashed var(--gray-200);">
+            <span style="font-weight:600; color:var(--gray-800);">${escapeHTML(nm)}</span>
+            <span class="badge-pill" style="background:var(--primary-light); color:var(--primary); font-weight:700;">x${qty}</span>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("customerCrmModal").classList.add("active");
+    }
+
+    function closeCustomerCrmModal() {
+      document.getElementById("customerCrmModal").classList.remove("active");
+      currentCrmKey = null;
+    }
+
+    function ensureCrmProfile(key) {
+      if (!crmProfiles[key]) crmProfiles[key] = {};
+      if (!Array.isArray(crmProfiles[key].tags)) crmProfiles[key].tags = [];
+      if (!Array.isArray(crmProfiles[key].notes)) crmProfiles[key].notes = [];
+      return crmProfiles[key];
+    }
+
+    function renderCrmTagChips(activeTags) {
+      const container = document.getElementById("crmTagsChipContainer");
+      if (!container) return;
+      container.innerHTML = CRM_PRESET_TAGS.map(tag => {
+        const isActive = activeTags.includes(tag);
+        return `
+          <button type="button" onclick="toggleCrmTag('${tag}')" style="padding:0.28rem 0.65rem; border-radius:9999px; font-size:0.75rem; font-weight:700; cursor:pointer; border:1px solid ${isActive ? 'var(--primary)' : 'var(--gray-300)'}; background:${isActive ? 'var(--primary)' : '#fff'}; color:${isActive ? '#fff' : 'var(--gray-600)'};">
+            ${isActive ? '✓ ' : '+ '}${escapeHTML(tag)}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function toggleCrmTag(tag) {
+      if (!currentCrmKey) return;
+      const prof = ensureCrmProfile(currentCrmKey);
+      const idx = prof.tags.indexOf(tag);
+      if (idx >= 0) prof.tags.splice(idx, 1);
+      else prof.tags.push(tag);
+      renderCrmTagChips(prof.tags);
+      persistCrmProfiles();
+      renderCustomersTable();
+    }
+
+    function saveCurrentCrmDetails() {
+      if (!currentCrmKey) return;
+      const prof = ensureCrmProfile(currentCrmKey);
+      prof.stage = document.getElementById("crmEditStage").value;
+      prof.channel = document.getElementById("crmEditChannel").value;
+      prof.followUpDate = document.getElementById("crmEditFollowUpDate").value;
+      persistCrmProfiles();
+      renderCustomersTable();
+      showToast("CRM customer tracking updated.");
+    }
+
+    function renderCrmNotesTimeline(notes) {
+      const container = document.getElementById("crmNotesTimeline");
+      if (!container) return;
+      if (!notes || notes.length === 0) {
+        container.innerHTML = `<div style="font-size:0.8rem; color:var(--gray-400); padding:0.5rem 0;">No follow-up notes yet. Add one above!</div>`;
+        return;
+      }
+      container.innerHTML = notes.slice().reverse().map((n, revIdx) => {
+        const origIdx = notes.length - 1 - revIdx;
+        const dt = n.createdAt ? new Date(n.createdAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+        return `
+          <div style="background:var(--gray-50); border:1px solid var(--gray-200); border-radius:8px; padding:0.5rem 0.65rem; font-size:0.8rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+              <span style="font-size:0.7rem; color:var(--gray-500); font-weight:600;">${dt}</span>
+              <button type="button" onclick="deleteCrmNote(${origIdx})" style="background:none; border:none; color:#dc2626; font-size:0.72rem; cursor:pointer;">Delete</button>
+            </div>
+            <div style="color:var(--gray-800); line-height:1.4;">${escapeHTML(n.text)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addCrmNote() {
+      if (!currentCrmKey) return;
+      const inp = document.getElementById("crmNewNoteInput");
+      const text = (inp.value || "").trim();
+      if (!text) return;
+      const prof = ensureCrmProfile(currentCrmKey);
+      prof.notes.push({ text, createdAt: new Date().toISOString() });
+      inp.value = "";
+      renderCrmNotesTimeline(prof.notes);
+      persistCrmProfiles();
+      renderCustomersTable();
+      showToast("CRM note logged.");
+    }
+
+    function deleteCrmNote(idx) {
+      if (!currentCrmKey) return;
+      const prof = ensureCrmProfile(currentCrmKey);
+      prof.notes.splice(idx, 1);
+      renderCrmNotesTimeline(prof.notes);
+      persistCrmProfiles();
+      renderCustomersTable();
+    }
+
+    function openAddCrmLeadModal() {
+      document.getElementById("addCrmLeadForm").reset();
+      document.getElementById("addCrmLeadModal").classList.add("active");
+    }
+
+    function closeAddCrmLeadModal() {
+      document.getElementById("addCrmLeadModal").classList.remove("active");
+    }
+
+    function saveNewCrmLead(e) {
+      e.preventDefault();
+      const name = document.getElementById("leadName").value.trim();
+      const phone = document.getElementById("leadPhone").value.trim();
+      const email = document.getElementById("leadEmail").value.trim();
+      const address = document.getElementById("leadAddress").value.trim();
+      const channel = document.getElementById("leadChannel").value;
+      const stage = document.getElementById("leadStage").value;
+      const initNote = document.getElementById("leadInitialNote").value.trim();
+
+      const phoneNorm = normalizePhone(phone);
+      const crmKey = phoneNorm ? "ph_" + phoneNorm : "lead_" + Date.now();
+      const prof = ensureCrmProfile(crmKey);
+      prof.manualLead = { name, phone, email, address };
+      prof.channel = channel;
+      prof.stage = stage;
+      prof.createdAt = prof.createdAt || new Date().toISOString();
+      if (initNote) {
+        prof.notes.push({ text: initNote, createdAt: new Date().toISOString() });
+      }
+      persistCrmProfiles();
+      closeAddCrmLeadModal();
+      renderCustomersTable();
+      showToast(`CRM Lead "${name}" saved!`);
+    }
+
+    function createInvoiceFromCrm() {
+      if (!currentCrmKey) return;
+      const cust = buildUnifiedCrmCustomers().find(c => c.crmKey === currentCrmKey);
+      closeCustomerCrmModal();
+      switchMainTab("invoices");
+      openAddModal();
+      if (cust) {
+        document.getElementById("customerName").value = cust.name || "";
+        document.getElementById("customerPhone").value = cust.phone || "";
+        document.getElementById("customerAddress").value = cust.address || "";
+      }
+    }
+
+    function viewInvoicesFromCrm() {
+      if (!currentCrmKey) return;
+      const key = currentCrmKey;
+      closeCustomerCrmModal();
+      openCustomerInvoicesByCrmKey(key);
     }
 
     function filterInvoicesByCustomer(query) {
@@ -3042,16 +3659,19 @@
       handleFilterChange();
     }
 
-    function openCustomerInvoicesModal(uid, custName, custEmail) {
-      const custOrders = allRecords.filter(r => (r.customerUid && r.customerUid === uid) || (r.customerEmail && r.customerEmail.toLowerCase() === (custEmail || '').toLowerCase()));
+    function openCustomerInvoicesByCrmKey(crmKey) {
+      const cust = buildUnifiedCrmCustomers().find(c => c.crmKey === crmKey);
+      if (!cust) return;
+      const custOrders = cust.orders || [];
       const totalSpent = custOrders.reduce((s, r) => s + (parseFloat(r.totalBill) || 0), 0);
 
-      document.getElementById("custInvoicesModalTitle").textContent = `Customer Invoices — ${custName}`;
+      document.getElementById("custInvoicesModalTitle").textContent = `Customer Invoices — ${cust.name}`;
       document.getElementById("custInvoicesMeta").innerHTML = `
-        <div><strong>Email:</strong> ${escapeHTML(custEmail || "N/A")}</div>
+        <div><strong>Phone:</strong> ${escapeHTML(cust.phone || "N/A")}</div>
+        <div><strong>Email:</strong> ${escapeHTML(cust.email || "N/A")}</div>
         <div><strong>Total Invoices:</strong> ${custOrders.length}</div>
         <div><strong>Lifetime Spent:</strong> <span style="font-weight:700; color:var(--primary);">${formatBDT(totalSpent)}</span></div>
-        <div><button class="btn btn-outline btn-sm" onclick="closeCustomerInvoicesModal(); filterInvoicesByCustomer('${escapeHTML(custEmail || custName)}')">Filter in Main Table &rarr;</button></div>
+        <div><button class="btn btn-outline btn-sm" onclick="closeCustomerInvoicesModal(); filterInvoicesByCustomer('${escapeHTML(cust.phone || cust.email || cust.name)}')">Filter in Main Table &rarr;</button></div>
       `;
 
       const tbody = document.getElementById("custInvoicesTableBody");
@@ -3102,8 +3722,49 @@
       document.getElementById("customerInvoicesModal").classList.add("active");
     }
 
+    function openCustomerInvoicesModal(uid, custName, custEmail) {
+      const cust = buildUnifiedCrmCustomers().find(c => c.uid === uid || (custEmail && c.email.toLowerCase() === custEmail.toLowerCase()));
+      if (cust) {
+        openCustomerInvoicesByCrmKey(cust.crmKey);
+      }
+    }
+
     function closeCustomerInvoicesModal() {
       document.getElementById("customerInvoicesModal").classList.remove("active");
+    }
+
+    function exportCrmCsv() {
+      const list = buildUnifiedCrmCustomers();
+      if (!list.length) {
+        showToast("No CRM customer records to export.");
+        return;
+      }
+      const headers = ["Customer Name", "Source", "Phone", "Email", "Address", "Orders", "Lifetime Value (BDT)", "Net Profit (BDT)", "Last Order Date", "CRM Stage", "Preferred Channel", "Follow-Up Date", "Tags", "Notes Count"];
+      const rows = list.map(c => [
+        `"${(c.name || '').replace(/"/g, '""')}"`,
+        `"${c.sourceType}"`,
+        `"${(c.phone || '').replace(/"/g, '""')}"`,
+        `"${(c.email || '').replace(/"/g, '""')}"`,
+        `"${(c.address || '').replace(/"/g, '""')}"`,
+        c.orderCount,
+        c.ltv.toFixed(2),
+        c.totalProfit.toFixed(2),
+        `"${c.lastOrderDate || ''}"`,
+        `"${c.stage}"`,
+        `"${c.channel}"`,
+        `"${c.followUpDate || ''}"`,
+        `"${c.tags.join('; ').replace(/"/g, '""')}"`,
+        c.notes.length
+      ].join(","));
+
+      const csvContent = "data:text/csv;charset=utf-8,\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const link = document.createElement("a");
+      link.setAttribute("href", encodeURI(csvContent));
+      link.setAttribute("download", `Elevation_CRM_Customers_${new Date().toISOString().split("T")[0]}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("CRM customer report exported.");
     }
 
     function handleProductImageFile(event) {
@@ -3548,6 +4209,7 @@
       renderStats(filtered);
       renderTable(filtered);
       renderSalesTrackingTable();
+      renderCustomersTable();
     }
 
     function renderStats(records) {

@@ -453,6 +453,79 @@
       color: #ffffff;
     }
 
+    /* Sub-category nested list in sidebar & chips bar */
+    .subcat-list {
+      display: flex;
+      flex-direction: column;
+      padding: 0.15rem 0 0.35rem 1.05rem;
+      margin-left: 0.75rem;
+      border-left: 2px solid var(--gray-200);
+      gap: 0.15rem;
+    }
+
+    .subcat-item-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0.42rem 0.7rem;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--gray-600);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .subcat-item-btn:hover {
+      background: var(--gray-100);
+      color: var(--gray-900);
+    }
+
+    .subcat-item-btn.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .subcat-chips-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    .subcat-chips-bar.active {
+      display: flex;
+    }
+
+    .subcat-chip {
+      padding: 0.34rem 0.8rem;
+      border-radius: 9999px;
+      border: 1px solid var(--gray-200);
+      background: #ffffff;
+      color: var(--gray-700);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .subcat-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .subcat-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
     .store-content {
       min-width: 0;
     }
@@ -483,6 +556,9 @@
         white-space: nowrap;
         width: auto;
         padding: 0.45rem 0.75rem;
+      }
+      .subcat-list {
+        display: none;
       }
     }
 
@@ -1149,6 +1225,7 @@
           <span id="categoryProductCount" style="font-size:0.825rem; color:var(--gray-500);">Loading products...</span>
         </div>
       </div>
+      <div class="subcat-chips-bar" id="subCategoryChipsBar"></div>
       <div class="products-grid" id="productsGrid">
         <div style="grid-column:1/-1; text-align:center; padding:3rem; color:var(--gray-500);">
           Loading products from Elevation Express Mart...
@@ -1223,6 +1300,7 @@
             <div>
               <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.4rem;">
                 <span class="prod-cat-tag" id="modalProdCategory" style="position:static;">Category</span>
+                <span class="prod-cat-tag" id="modalProdSubCategory" style="position:static; background:var(--primary-light); color:var(--primary); border-color:#bbf7d0; display:none;">Brand</span>
                 <span id="modalProdSku" style="font-size:0.75rem; color:var(--gray-500); font-family:monospace;"></span>
               </div>
               <h2 id="modalProdName" style="font-size:1.2rem; font-weight:800; color:var(--gray-900); line-height:1.3; margin-bottom:0.4rem;">Product Name</h2>
@@ -1484,6 +1562,7 @@
     let products = [];
     let cart = JSON.parse(localStorage.getItem("eem_store_cart") || "[]");
     let selectedCategory = "All";
+    let selectedSubCategory = "All";
     let currentUser = null;
     let customerProfile = null;
     let custAuthMode = "signin";
@@ -1524,29 +1603,98 @@
 
     function renderCategories() {
       const catCounts = { "All": products.length };
+      const subCatsByCat = {}; // { [cat]: { [subCat]: count } }
+      const allSubCats = {}; // { [subCat]: count }
+
       products.forEach(p => {
         const c = (p.category && p.category.trim()) ? p.category.trim() : "General";
+        const sc = (p.subCategory && p.subCategory.trim()) ? p.subCategory.trim() : "";
         catCounts[c] = (catCounts[c] || 0) + 1;
+        if (sc) {
+          if (!subCatsByCat[c]) subCatsByCat[c] = {};
+          subCatsByCat[c][sc] = (subCatsByCat[c][sc] || 0) + 1;
+          allSubCats[sc] = (allSubCats[sc] || 0) + 1;
+        }
       });
 
       const bar = document.getElementById("categoryBar");
       if (bar) {
-        bar.innerHTML = Object.keys(catCounts).map(c => `
-          <button class="cat-item-btn ${selectedCategory === c ? 'active' : ''}" onclick="selectCategory('${escapeHTML(c)}')">
-            <span>${c === 'All' ? '🛒 All Products' : escapeHTML(c)}</span>
-            <span class="cat-item-count">${catCounts[c]}</span>
-          </button>
-        `).join("");
+        bar.innerHTML = Object.keys(catCounts).map(c => {
+          const isCatActive = selectedCategory === c && selectedSubCategory === "All";
+          const subMap = c !== "All" ? (subCatsByCat[c] || {}) : {};
+          const subKeys = Object.keys(subMap).sort();
+
+          let subHtml = "";
+          if (subKeys.length > 0) {
+            subHtml = `
+              <div class="subcat-list">
+                ${subKeys.map(sc => {
+                  const isSubActive = selectedCategory === c && selectedSubCategory === sc;
+                  return `
+                    <button class="subcat-item-btn ${isSubActive ? 'active' : ''}" onclick="selectCategory('${escapeHTML(c)}', '${escapeHTML(sc)}')">
+                      <span>↳ ${escapeHTML(sc)}</span>
+                      <span class="cat-item-count">${subMap[sc]}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            `;
+          }
+
+          return `
+            <div>
+              <button class="cat-item-btn ${isCatActive ? 'active' : (selectedCategory === c ? 'active' : '')}" onclick="selectCategory('${escapeHTML(c)}', 'All')">
+                <span>${c === 'All' ? '🛒 All Products' : escapeHTML(c)}</span>
+                <span class="cat-item-count">${catCounts[c]}</span>
+              </button>
+              ${subHtml}
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Render Sub-Category / Brand Chips bar above products grid
+      const chipsBar = document.getElementById("subCategoryChipsBar");
+      if (chipsBar) {
+        const activeSubMap = selectedCategory === "All" ? allSubCats : (subCatsByCat[selectedCategory] || {});
+        const subKeys = Object.keys(activeSubMap).sort();
+        if (subKeys.length > 0) {
+          chipsBar.classList.add("active");
+          chipsBar.innerHTML = `
+            <span style="font-size:0.78rem; font-weight:700; color:var(--gray-500); margin-right:0.2rem;">Brand / Sub-Category:</span>
+            <button class="subcat-chip ${selectedSubCategory === 'All' ? 'active' : ''}" onclick="selectCategory('${escapeHTML(selectedCategory)}', 'All')">
+              All (${catCounts[selectedCategory] || 0})
+            </button>
+            ${subKeys.map(sc => `
+              <button class="subcat-chip ${selectedSubCategory === sc ? 'active' : ''}" onclick="selectCategory('${escapeHTML(selectedCategory)}', '${escapeHTML(sc)}')">
+                ${escapeHTML(sc)} (${activeSubMap[sc]})
+              </button>
+            `).join("")}
+          `;
+        } else {
+          chipsBar.classList.remove("active");
+          chipsBar.innerHTML = "";
+        }
       }
 
       const heading = document.getElementById("activeCategoryHeading");
       const countEl = document.getElementById("categoryProductCount");
-      if (heading) heading.textContent = selectedCategory === "All" ? "All Products" : selectedCategory;
-      if (countEl) countEl.textContent = `${catCounts[selectedCategory] || 0} items available`;
+      if (heading) {
+        let title = selectedCategory === "All" ? "All Products" : selectedCategory;
+        if (selectedSubCategory !== "All") title += ` → ${selectedSubCategory}`;
+        heading.textContent = title;
+      }
+      if (countEl) {
+        const activeCount = selectedSubCategory === "All"
+          ? (catCounts[selectedCategory] || 0)
+          : (selectedCategory === "All" ? (allSubCats[selectedSubCategory] || 0) : ((subCatsByCat[selectedCategory] || {})[selectedSubCategory] || 0));
+        countEl.textContent = `${activeCount} items available`;
+      }
     }
 
-    function selectCategory(cat) {
+    function selectCategory(cat, subCat = "All") {
       selectedCategory = cat;
+      selectedSubCategory = subCat;
       renderCategories();
       renderProducts();
     }
@@ -1559,8 +1707,14 @@
 
       const filtered = products.filter(p => {
         const pCat = (p.category && p.category.trim()) ? p.category.trim() : "General";
+        const pSub = (p.subCategory && p.subCategory.trim()) ? p.subCategory.trim() : "";
         if (selectedCategory !== "All" && pCat !== selectedCategory) return false;
-        if (q && !(p.name || "").toLowerCase().includes(q) && !(p.description || "").toLowerCase().includes(q)) return false;
+        if (selectedSubCategory !== "All" && pSub !== selectedSubCategory) return false;
+        if (q &&
+            !(p.name || "").toLowerCase().includes(q) &&
+            !(p.description || "").toLowerCase().includes(q) &&
+            !pCat.toLowerCase().includes(q) &&
+            !pSub.toLowerCase().includes(q)) return false;
         return true;
       });
 
@@ -1623,6 +1777,15 @@
       document.getElementById("modalProdTitleHeader").textContent = prod.name;
       document.getElementById("modalProdName").textContent = prod.name;
       document.getElementById("modalProdCategory").textContent = prod.category || "General";
+      const subEl = document.getElementById("modalProdSubCategory");
+      if (subEl) {
+        if (prod.subCategory && prod.subCategory.trim()) {
+          subEl.textContent = "↳ " + prod.subCategory.trim();
+          subEl.style.display = "inline-block";
+        } else {
+          subEl.style.display = "none";
+        }
+      }
       document.getElementById("modalProdSku").textContent = prod.sku ? `SKU: ${prod.sku}` : "";
       document.getElementById("modalProdPrice").textContent = `BDT ${price.toFixed(2)}`;
       document.getElementById("modalProdDesc").textContent = prod.description || "Fresh, authentic quality guaranteed from Elevation Express Mart.";

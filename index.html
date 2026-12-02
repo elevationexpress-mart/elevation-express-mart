@@ -3726,6 +3726,53 @@
       document.getElementById("chkTotal").textContent = "BDT " + (subtotal + delivery).toFixed(2);
     }
 
+    async function allocateNextSyncedInvoiceNumber() {
+      const counterRef = db.collection("elevation_settings").doc("invoice_counter");
+      let seedMax = 25255;
+
+      // Read current counter; if not seeded yet (or to catch latest manual invoices), scan elevation_invoices safely
+      let existingSnap = null;
+      try {
+        existingSnap = await counterRef.get();
+      } catch (e) {}
+
+      if (!existingSnap || !existingSnap.exists) {
+        try {
+          const invSnap = await db.collection("elevation_invoices").get();
+          invSnap.forEach(doc => {
+            const d = doc.data() || {};
+            if (!d.invoiceNo) return;
+            const match = String(d.invoiceNo).match(/\d+/g);
+            if (!match) return;
+            const num = parseInt(match[match.length - 1], 10);
+            if (isNaN(num)) return;
+            // Ignore legacy random pre-sync website numbers (26xxx+) when seeding the EEM#25*** series
+            if (d.source === "website" && d.counterSynced !== true && num >= 26000) return;
+            if (num > seedMax) seedMax = num;
+          });
+        } catch (e) {
+          console.warn("Invoice seed scan notice:", e);
+        }
+      }
+
+      try {
+        const allocated = await db.runTransaction(async (tx) => {
+          const snap = await tx.get(counterRef);
+          const dbLast = snap.exists ? (parseInt(snap.data().lastNumber, 10) || 25255) : 25255;
+          const nextNum = Math.max(dbLast, seedMax) + 1;
+          tx.set(counterRef, {
+            lastNumber: nextNum,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+          return nextNum;
+        });
+        return "EEM#" + String(allocated);
+      } catch (txErr) {
+        console.warn("Counter transaction fallback:", txErr);
+        return "EEM#" + String(seedMax + 1);
+      }
+    }
+
     async function placeCustomerOrder(e) {
       e.preventDefault();
       if (!currentUser || cart.length === 0) return;
@@ -3735,8 +3782,8 @@
       btn.textContent = "Placing Order...";
 
       try {
-        // Generate unique EEM# invoice number
-        const invNum = "EEM#" + String(Math.floor(26000 + (Date.now() % 70000)));
+        // Allocate sequential EEM# invoice number synced with Admin manual invoices
+        const invNum = await allocateNextSyncedInvoiceNumber();
         const subtotal = cart.reduce((s, c) => s + (c.price * c.quantity), 0);
         const deliveryCharge = parseFloat(document.getElementById("chkZone").value) || 70;
         const totalBill = subtotal + deliveryCharge;
@@ -3756,6 +3803,7 @@
 
         const orderRecord = {
           invoiceNo: invNum,
+          counterSynced: true,
           orderDate: new Date().toISOString().split("T")[0],
           customerName: chkNameVal,
           customerPhone: chkPhoneVal,
@@ -4036,20 +4084,37 @@
       const clone = element.cloneNode(true);
       clone.style.maxWidth = "700px";
       clone.style.width = "700px";
+      clone.style.height = "auto";
+      clone.style.minHeight = "0";
       clone.style.margin = "0";
-      clone.style.padding = "18px 22px";
+      clone.style.padding = "14px 20px";
       clone.style.background = "#ffffff";
+      clone.style.overflow = "visible";
 
       try {
         if (typeof html2pdf === "undefined") {
           throw new Error("PDF library not loaded. Please use Print > Save as PDF.");
         }
+
+        const imgs = Array.from(clone.querySelectorAll("img"));
+        await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })));
+
         const opt = {
           margin: [8, 8, 8, 8],
           filename: filename,
           image: { type: "jpeg", quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true, allowTaint: true, logging: false },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            allowTaint: true,
+            logging: false,
+            scrollX: 0,
+            scrollY: 0,
+            windowWidth: 800,
+            backgroundColor: "#ffffff"
+          },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+          pagebreak: { mode: ["avoid-all", "css", "legacy"] }
         };
         await html2pdf().set(opt).from(clone).save();
         showToast("Downloaded " + filename);

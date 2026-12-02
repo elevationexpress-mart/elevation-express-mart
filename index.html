@@ -2248,6 +2248,7 @@
         </div>
         <div class="modal-body">
           <div id="custAuthError" style="display:none; background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; padding:0.65rem; border-radius:8px; font-size:0.82rem; margin-bottom:0.85rem;"></div>
+          <div id="custAuthSuccess" style="display:none; background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; padding:0.65rem; border-radius:8px; font-size:0.82rem; margin-bottom:0.85rem;"></div>
           <form id="custAuthForm" onsubmit="handleCustAuthSubmit(event)">
             <div id="custSignUpFields" style="display:none;">
               <div class="form-group">
@@ -2261,7 +2262,10 @@
               <input type="text" id="custIdentifier" class="form-control" required placeholder="e.g. 01700000000 or you@example.com">
             </div>
             <div class="form-group">
-              <label class="form-label">Password *</label>
+              <label class="form-label" style="display:flex; justify-content:space-between; align-items:center;">
+                <span>Password *</span>
+                <button type="button" id="custForgotPwdBtn" onclick="handleCustForgotPassword()" style="background:none; border:none; padding:0; font-size:0.78rem; font-weight:600; color:var(--primary); text-decoration:underline; cursor:pointer;">Forgot Password?</button>
+              </label>
               <input type="password" id="custPassword" class="form-control" required placeholder="Minimum 6 characters">
             </div>
             <div id="custConfirmPasswordWrap" class="form-group" style="display:none;">
@@ -2395,11 +2399,10 @@
       measurementId: "G-NGMGK5KZ9N"
     };
 
-    if (!firebase.apps.length) {
-      firebase.initializeApp(PRESET_FIREBASE_CONFIG);
-    }
-    const db = firebase.firestore();
-    const auth = firebase.auth();
+    const custApp = firebase.apps.find(a => a.name === "eem_store_customer") || firebase.initializeApp(PRESET_FIREBASE_CONFIG, "eem_store_customer");
+    const db = custApp.firestore();
+    const auth = custApp.auth();
+    const CUSTOMER_ONLY_BLOCKED_ADMINS = ["elevationexpressmart@gmail.com"];
 
     let products = [];
     let cart = JSON.parse(localStorage.getItem("eem_store_cart") || "[]");
@@ -3298,12 +3301,43 @@
       document.getElementById("profAddress").value = (profile && profile.address) || "";
     }
 
+    async function isAdminAccountForStorefront(userOrUid, maybeEmail) {
+      const email = String(maybeEmail || (userOrUid && userOrUid.email) || "").trim().toLowerCase();
+      if (email && CUSTOMER_ONLY_BLOCKED_ADMINS.includes(email)) return true;
+      const uid = typeof userOrUid === "string" ? userOrUid : (userOrUid && userOrUid.uid);
+      if (uid) {
+        try {
+          const admDoc = await db.collection("elevation_admins").doc(uid).get();
+          if (admDoc.exists && admDoc.data()?.role === "admin") return true;
+        } catch (e) {}
+      }
+      if (email) {
+        try {
+          const admSnap = await db.collection("elevation_admins").where("emailLower", "==", email).limit(1).get();
+          if (!admSnap.empty) return true;
+        } catch (e) {}
+      }
+      return false;
+    }
+
     auth.onAuthStateChanged(async (user) => {
       currentUser = user;
       const accBtn = document.getElementById("accountNavBtn");
       const ordersBtn = document.getElementById("myOrdersNavBtn");
 
       if (user) {
+        if (await isAdminAccountForStorefront(user, user.email)) {
+          await auth.signOut();
+          customerProfile = null;
+          currentUser = null;
+          ordersBtn.style.display = "none";
+          accBtn.textContent = "Sign in";
+          document.getElementById("custLoggedOutView").style.display = "block";
+          document.getElementById("custLoggedInView").style.display = "none";
+          if (myOrdersUnsub) { myOrdersUnsub(); myOrdersUnsub = null; }
+          return;
+        }
+
         ordersBtn.style.display = "inline-flex";
         const isSynth = isSyntheticAuthEmail(user.email);
         const fallbackPhone = isSynth ? user.email.slice(0, -SYNTH_PHONE_DOMAIN.length) : "";
@@ -3337,6 +3371,8 @@
 
     function openCustomerAuthModal() {
       document.getElementById("custAuthError").style.display = "none";
+      const succ = document.getElementById("custAuthSuccess");
+      if (succ) succ.style.display = "none";
       document.getElementById("customerAuthModal").classList.add("active");
     }
 
@@ -3350,10 +3386,72 @@
       document.getElementById("custTabSignUp").classList.toggle("active", mode === "signup");
       document.getElementById("custSignUpFields").style.display = mode === "signup" ? "block" : "none";
       document.getElementById("custConfirmPasswordWrap").style.display = mode === "signup" ? "block" : "none";
+      const forgotBtn = document.getElementById("custForgotPwdBtn");
+      if (forgotBtn) forgotBtn.style.display = mode === "signin" ? "inline" : "none";
       document.getElementById("regName").required = mode === "signup";
       document.getElementById("regConfirmPassword").required = mode === "signup";
       document.getElementById("custAuthSubmitBtn").textContent = mode === "signup" ? "Create Customer Account" : "Sign In";
       document.getElementById("custAuthError").style.display = "none";
+      const succ = document.getElementById("custAuthSuccess");
+      if (succ) succ.style.display = "none";
+    }
+
+    async function handleCustForgotPassword() {
+      const identifier = document.getElementById("custIdentifier").value.trim();
+      const errBox = document.getElementById("custAuthError");
+      const succBox = document.getElementById("custAuthSuccess");
+      errBox.style.display = "none";
+      if (succBox) succBox.style.display = "none";
+
+      if (!identifier) {
+        errBox.textContent = "Please enter your Email address or Phone Number above first, then click Forgot Password?";
+        errBox.style.display = "block";
+        return;
+      }
+
+      const isEmail = isEmailIdentifier(identifier);
+      const isPhone = isPhoneIdentifier(identifier);
+      if (!isEmail && !isPhone) {
+        errBox.textContent = "Please enter a valid Email address or Phone Number.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      try {
+        let resetEmail = "";
+        if (isEmail) {
+          if (await isAdminAccountForStorefront(null, identifier)) {
+            throw new Error("Admin accounts are managed separately and cannot reset via Customer Sign In.");
+          }
+          const candidates = await findAuthEmailCandidatesByEmail(identifier);
+          const realAuth = candidates.find(c => !isSyntheticAuthEmail(c)) || "";
+          const onlySynth = candidates.some(c => isSyntheticAuthEmail(c)) && !candidates.some(c => c === identifier && !isSyntheticAuthEmail(c));
+          // Try the entered email directly if not strictly phone-only
+          resetEmail = onlySynth ? "" : (realAuth || identifier);
+        } else {
+          const candidates = await findAuthEmailCandidatesByPhone(identifier);
+          const realAuth = candidates.find(c => !isSyntheticAuthEmail(c)) || "";
+          resetEmail = realAuth;
+        }
+
+        if (!resetEmail) {
+          errBox.innerHTML = `This account was registered using a Phone Number without a recovery login email. Please contact support at <a href="mailto:elevationexpressmart@gmail.com" style="color:#b91c1c; font-weight:700; text-decoration:underline;">elevationexpressmart@gmail.com</a> to reset your password.`;
+          errBox.style.display = "block";
+          return;
+        }
+
+        await auth.sendPasswordResetEmail(resetEmail);
+        if (succBox) {
+          const masked = isPhone ? resetEmail.replace(/(^.).*(@.*$)/, "$1***$2") : resetEmail;
+          succBox.textContent = `Password reset link sent to ${masked}! Please check your inbox (and Spam folder).`;
+          succBox.style.display = "block";
+        } else {
+          showToast(`Password reset link sent to ${resetEmail}!`);
+        }
+      } catch (err) {
+        errBox.textContent = err.message || "Could not send password reset email.";
+        errBox.style.display = "block";
+      }
     }
 
     async function findAuthEmailCandidatesByPhone(rawPhone) {
@@ -3420,14 +3518,22 @@
       const identifier = document.getElementById("custIdentifier").value.trim();
       const password = document.getElementById("custPassword").value;
       const errBox = document.getElementById("custAuthError");
+      const succBox = document.getElementById("custAuthSuccess");
       const btn = document.getElementById("custAuthSubmitBtn");
       errBox.style.display = "none";
+      if (succBox) succBox.style.display = "none";
 
       const isEmail = isEmailIdentifier(identifier);
       const isPhone = isPhoneIdentifier(identifier);
 
       if (!isEmail && !isPhone) {
         errBox.textContent = "Please enter a valid Phone Number (e.g. 01700000000) or Email address.";
+        errBox.style.display = "block";
+        return;
+      }
+
+      if (isEmail && await isAdminAccountForStorefront(null, identifier)) {
+        errBox.textContent = "This email belongs to an Admin account. Admin and Customer profiles are separate — please use a customer Phone Number or Email.";
         errBox.style.display = "block";
         return;
       }

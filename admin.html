@@ -1675,6 +1675,9 @@
               <option value="out">🚫 Out of Stock (0 units)</option>
               <option value="in_stock">✅ Healthy Stock (&gt; 5 units)</option>
             </select>
+            <button class="btn btn-outline btn-sm" onclick="openImportCsvModal()">
+              📥 Import Products (CSV)
+            </button>
             <button class="btn btn-outline btn-sm" onclick="exportInventoryReport()">
               📊 Export Stock Report (CSV)
             </button>
@@ -2172,6 +2175,72 @@
             <button type="submit" class="btn btn-primary" id="btnConfirmRestock">Confirm Restock</button>
           </div>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Products (CSV) Modal -->
+  <div class="modal-overlay" id="importCsvModal" onclick="if(event.target===this) closeImportCsvModal()">
+    <div class="modal-content" style="max-width: 820px;">
+      <div class="modal-header">
+        <h3>📥 Import Products from CSV</h3>
+        <button class="close-btn" onclick="closeImportCsvModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:var(--gray-50); border:1px solid var(--gray-200); border-radius:10px; padding:1rem; margin-bottom:1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.75rem;">
+            <div style="font-size:0.84rem; color:var(--gray-700); line-height:1.45;">
+              Upload a <strong>.csv</strong> file from Excel, Google Sheets, or an exported Stock Report to bulk-add new products or update prices, stock, categories &amp; sub-categories.
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="downloadSampleProductCsv()">
+              📄 Download Sample CSV
+            </button>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+            <input type="file" id="csvProductFileInput" accept=".csv,text/csv" style="display:none;" onchange="handleCsvFileSelected(event)">
+            <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('csvProductFileInput').click()">
+              📁 Choose CSV File
+            </button>
+            <span id="csvSelectedFileName" style="font-size:0.82rem; color:var(--gray-600); font-weight:600;">No file selected</span>
+          </div>
+
+          <label style="display:inline-flex; align-items:center; gap:0.45rem; margin-top:0.75rem; font-size:0.82rem; font-weight:600; color:var(--gray-700); cursor:pointer;">
+            <input type="checkbox" id="csvUpdateExisting" checked onchange="recomputeCsvPreview()" style="width:15px; height:15px; accent-color:var(--primary);">
+            <span>Update existing products if SKU or Product Name matches</span>
+          </label>
+        </div>
+
+        <div id="csvPreviewSection" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
+            <div id="csvImportSummaryBadge" style="font-size:0.84rem; font-weight:700; color:var(--gray-800);"></div>
+            <div style="font-size:0.75rem; color:var(--gray-500);">Supported columns: Product Name*, SKU, Category, Sub Category, Stock Quantity, Purchase Cost, Selling Price, Regular Price, Offer, Description, Image URL</div>
+          </div>
+
+          <div class="table-responsive" style="max-height: 290px; border:1px solid var(--gray-200); border-radius:8px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Action</th>
+                  <th>SKU</th>
+                  <th>Product Name</th>
+                  <th>Category</th>
+                  <th>Sub Category</th>
+                  <th style="text-align:right;">Sell Price</th>
+                  <th style="text-align:right;">Cost</th>
+                  <th style="text-align:center;">Stock</th>
+                </tr>
+              </thead>
+              <tbody id="csvPreviewTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeImportCsvModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmCsvImport" disabled onclick="confirmImportProductsCsv()" style="opacity:0.5;">
+          Import Products
+        </button>
       </div>
     </div>
   </div>
@@ -3081,6 +3150,9 @@
         "Stock Quantity",
         "Unit Purchase Cost (BDT)",
         "Unit Selling Price (BDT)",
+        "Regular Price (BDT)",
+        "Offer",
+        "Description",
         "Unit Margin (BDT)",
         "Margin (%)",
         "Total Stock Cost Valuation (BDT)",
@@ -3093,6 +3165,7 @@
         const stock = parseInt(p.stock) || 0;
         const cost = parseFloat(p.costPrice) || 0;
         const sell = parseFloat(p.sellPrice) || 0;
+        const oldP = parseFloat(p.oldPrice) || 0;
         const margin = sell - cost;
         const marginPct = sell > 0 ? ((margin / sell) * 100).toFixed(1) : 0;
         const totalCost = stock * cost;
@@ -3110,6 +3183,9 @@
           stock,
           cost.toFixed(2),
           sell.toFixed(2),
+          oldP > 0 ? oldP.toFixed(2) : "",
+          p.isOffer ? "Yes" : "No",
+          `"${(p.description || '').replace(/"/g, '""')}"`,
           margin.toFixed(2),
           `${marginPct}%`,
           totalCost.toFixed(2),
@@ -3129,6 +3205,315 @@
       link.click();
       document.body.removeChild(link);
       showToast("Inventory stock report exported successfully.");
+    }
+
+    // =========================================================================
+    // IMPORT PRODUCTS FROM CSV (BULK ADD & UPDATE)
+    // =========================================================================
+    let parsedCsvImportItems = [];
+
+    function openImportCsvModal() {
+      parsedCsvImportItems = [];
+      const inp = document.getElementById("csvProductFileInput");
+      if (inp) inp.value = "";
+      document.getElementById("csvSelectedFileName").textContent = "No file selected";
+      document.getElementById("csvPreviewSection").style.display = "none";
+      const btn = document.getElementById("btnConfirmCsvImport");
+      btn.disabled = true;
+      btn.style.opacity = "0.5";
+      btn.textContent = "Import Products";
+      document.getElementById("importCsvModal").classList.add("active");
+    }
+
+    function closeImportCsvModal() {
+      document.getElementById("importCsvModal").classList.remove("active");
+    }
+
+    function downloadSampleProductCsv() {
+      const headers = ["SKU / Code", "Product Name", "Category", "Sub Category", "Stock Quantity", "Purchase Cost", "Selling Price", "Regular Price", "Offer", "Description"];
+      const sampleRows = [
+        ['"EEM-101"', '"Samyang Buldak Carbonara 130g"', '"Ramen & Noodles"', '"Ramen"', 25, 130, 165, 190, '"Yes"', '"Authentic Korean creamy spicy carbonara ramen"'],
+        ['"EEM-102"', '"BOH Iced Tea Peach 20 Sachets"', '"Drinks"', '"BOH"', 18, 420, 520, '', '"No"', '"Refreshing Malaysian iced tea mix"'],
+        ['"EEM-103"', '"Nescafe Gold Espresso 100g"', '"Tea & Coffee"', '"Coffee"', 12, 850, 1050, '', '"No"', '"Rich Arabica instant espresso"']
+      ];
+      const csvStr = "\uFEFF" + [headers.join(","), ...sampleRows.map(r => r.join(","))].join("\n");
+      const blob = new Blob([csvStr], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Elevation_Product_Import_Template.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function parseCsvRows(text) {
+      const clean = String(text || "").replace(/^\uFEFF/, "");
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const next = clean[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(field.trim());
+            field = "";
+          } else if (ch === "\r" && next === "\n") {
+            row.push(field.trim());
+            if (row.some(cell => cell !== "")) rows.push(row);
+            row = [];
+            field = "";
+            i++;
+          } else if (ch === "\n" || ch === "\r") {
+            row.push(field.trim());
+            if (row.some(cell => cell !== "")) rows.push(row);
+            row = [];
+            field = "";
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field.trim());
+        if (row.some(cell => cell !== "")) rows.push(row);
+      }
+      return rows;
+    }
+
+    function handleCsvFileSelected(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      document.getElementById("csvSelectedFileName").textContent = file.name;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const rows = parseCsvRows(ev.target.result);
+        if (rows.length < 2) {
+          alert("The CSV file appears empty or missing data rows.");
+          return;
+        }
+
+        const rawHeaders = rows[0].map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
+        const usedCols = new Set();
+        const findIdx = (candidates) => {
+          for (const c of candidates) {
+            const idx = rawHeaders.findIndex((h, i) => !usedCols.has(i) && (h === c || h.includes(c)));
+            if (idx !== -1) {
+              usedCols.add(idx);
+              return idx;
+            }
+          }
+          return -1;
+        };
+
+        const idxName = findIdx(["productname", "itemname", "title", "name"]);
+        const idxSku = findIdx(["skucode", "sku", "productcode", "code", "barcode"]);
+        const idxSub = findIdx(["subcategory", "brand", "subcat"]);
+        const idxCat = findIdx(["category", "maincategory"]);
+        const idxStock = findIdx(["stockquantity", "stockqty", "stock", "quantity", "qty"]);
+        const idxCost = findIdx(["unitpurchasecost", "purchasecost", "costprice", "wholesalecost", "cost"]);
+        const idxOld = findIdx(["regularprice", "oldprice", "compareatprice"]);
+        const idxSell = findIdx(["unitsellingprice", "sellingprice", "sellprice", "saleprice", "price", "mrp"]);
+        const idxOffer = findIdx(["offer", "isoffer", "onsale", "sale"]);
+        const idxDesc = findIdx(["description", "desc", "details"]);
+        const idxImg = findIdx(["imageurl", "image", "photo", "photourl"]);
+
+        if (idxName === -1) {
+          alert('Could not find a "Product Name" or "Name" column in your CSV header row.');
+          return;
+        }
+
+        const parseNum = (v) => {
+          const n = parseFloat(String(v || "").replace(/[^0-9.\-]/g, ""));
+          return isNaN(n) ? null : n;
+        };
+
+        parsedCsvImportItems = [];
+        for (let r = 1; r < rows.length; r++) {
+          const cols = rows[r];
+          const name = (cols[idxName] || "").trim();
+          if (!name) continue;
+
+          const sku = idxSku !== -1 ? (cols[idxSku] || "").trim() : "";
+          const category = idxCat !== -1 ? (cols[idxCat] || "").trim() : "";
+          const subCategory = idxSub !== -1 ? (cols[idxSub] || "").trim() : "";
+          const stockNum = idxStock !== -1 ? parseNum(cols[idxStock]) : null;
+          const costNum = idxCost !== -1 ? parseNum(cols[idxCost]) : null;
+          const sellNum = idxSell !== -1 ? parseNum(cols[idxSell]) : null;
+          const oldNum = idxOld !== -1 ? parseNum(cols[idxOld]) : null;
+          const offerRaw = idxOffer !== -1 ? (cols[idxOffer] || "").trim().toLowerCase() : "";
+          const hasOfferVal = idxOffer !== -1 && offerRaw !== "";
+          const isOffer = ["yes", "true", "1", "y", "offer", "sale"].includes(offerRaw);
+          const description = idxDesc !== -1 ? (cols[idxDesc] || "").trim() : "";
+          const imageUrl = idxImg !== -1 ? (cols[idxImg] || "").trim() : "";
+
+          parsedCsvImportItems.push({
+            name,
+            sku,
+            category,
+            subCategory,
+            stock: stockNum !== null ? Math.max(0, Math.round(stockNum)) : null,
+            costPrice: costNum !== null ? Math.max(0, costNum) : null,
+            sellPrice: sellNum !== null ? Math.max(0, sellNum) : null,
+            oldPrice: oldNum !== null ? Math.max(0, oldNum) : null,
+            hasOfferVal,
+            isOffer,
+            description,
+            imageUrl
+          });
+        }
+
+        if (parsedCsvImportItems.length === 0) {
+          alert("No valid product rows found in the CSV file.");
+          return;
+        }
+
+        recomputeCsvPreview();
+      };
+      reader.readAsText(file);
+    }
+
+    function findMatchingProductForCsv(item) {
+      if (item.sku) {
+        const bySku = allProducts.find(p => (p.sku || "").trim().toLowerCase() === item.sku.toLowerCase());
+        if (bySku) return bySku;
+      }
+      return allProducts.find(p => (p.name || "").trim().toLowerCase() === item.name.toLowerCase()) || null;
+    }
+
+    function recomputeCsvPreview() {
+      const section = document.getElementById("csvPreviewSection");
+      const tbody = document.getElementById("csvPreviewTableBody");
+      const btn = document.getElementById("btnConfirmCsvImport");
+      if (!parsedCsvImportItems.length) {
+        section.style.display = "none";
+        btn.disabled = true;
+        btn.style.opacity = "0.5";
+        return;
+      }
+
+      const updateExisting = document.getElementById("csvUpdateExisting").checked;
+      let newCount = 0;
+      let updateCount = 0;
+
+      const rowsHtml = parsedCsvImportItems.slice(0, 60).map(item => {
+        const match = updateExisting ? findMatchingProductForCsv(item) : null;
+        if (match) updateCount++;
+        else newCount++;
+
+        const actionBadge = match
+          ? `<span class="badge-pill" style="background:#dbeafe; color:#1e40af; font-size:0.7rem; font-weight:700;">↻ Update</span>`
+          : `<span class="badge-pill" style="background:#dcfce7; color:#15803d; font-size:0.7rem; font-weight:700;">+ New</span>`;
+
+        const dispSell = item.sellPrice !== null ? item.sellPrice : (match ? (parseFloat(match.sellPrice) || 0) : 0);
+        const dispCost = item.costPrice !== null ? item.costPrice : (match ? (parseFloat(match.costPrice) || 0) : 0);
+        const dispStock = item.stock !== null ? item.stock : (match ? (parseInt(match.stock) || 0) : 0);
+
+        return `
+          <tr>
+            <td>${actionBadge}</td>
+            <td style="font-family:monospace; font-size:0.75rem;">${escapeHTML(item.sku || match?.sku || "-")}</td>
+            <td style="font-weight:700;">${escapeHTML(item.name)}</td>
+            <td style="font-size:0.78rem;">${escapeHTML(item.category || (match?.category || "General"))}</td>
+            <td style="font-size:0.78rem;">${escapeHTML(item.subCategory || (match?.subCategory || "-"))}</td>
+            <td style="text-align:right; font-weight:700;">${formatBDT(dispSell)}</td>
+            <td style="text-align:right; color:var(--gray-600);">${formatBDT(dispCost)}</td>
+            <td style="text-align:center; font-weight:700;">${dispStock}</td>
+          </tr>
+        `;
+      }).join("");
+
+      if (parsedCsvImportItems.length > 60) {
+        updateCount = 0;
+        newCount = 0;
+        parsedCsvImportItems.forEach(it => {
+          if (updateExisting && findMatchingProductForCsv(it)) updateCount++;
+          else newCount++;
+        });
+      }
+
+      document.getElementById("csvImportSummaryBadge").innerHTML =
+        `Ready to import <strong>${parsedCsvImportItems.length}</strong> product(s): <span style="color:#15803d;">${newCount} New</span> &bull; <span style="color:#1d4ed8;">${updateCount} Updated</span>`;
+      tbody.innerHTML = rowsHtml + (parsedCsvImportItems.length > 60 ? `<tr><td colspan="8" style="text-align:center; font-size:0.78rem; color:var(--gray-500);">Showing first 60 rows of ${parsedCsvImportItems.length}...</td></tr>` : "");
+      section.style.display = "block";
+      btn.disabled = false;
+      btn.style.opacity = "1";
+      btn.textContent = `Confirm & Import (${parsedCsvImportItems.length})`;
+    }
+
+    async function confirmImportProductsCsv() {
+      if (!cloudDB || !currentUser || !parsedCsvImportItems.length) return;
+      const btn = document.getElementById("btnConfirmCsvImport");
+      const updateExisting = document.getElementById("csvUpdateExisting").checked;
+      const nowIso = new Date().toISOString();
+
+      try {
+        btn.disabled = true;
+        btn.textContent = "Importing...";
+
+        let added = 0;
+        let updated = 0;
+
+        for (const item of parsedCsvImportItems) {
+          const match = updateExisting ? findMatchingProductForCsv(item) : null;
+          const payload = {
+            name: item.name,
+            updatedAt: nowIso
+          };
+
+          if (item.stock !== null) payload.stock = item.stock;
+          if (item.sellPrice !== null) payload.sellPrice = item.sellPrice;
+          if (item.costPrice !== null) payload.costPrice = item.costPrice;
+          if (item.sku) payload.sku = item.sku;
+          if (item.category) payload.category = item.category;
+          if (item.subCategory) payload.subCategory = item.subCategory;
+          if (item.oldPrice !== null) payload.oldPrice = item.oldPrice;
+          if (item.hasOfferVal) payload.isOffer = item.isOffer;
+          if (item.description) payload.description = item.description;
+          if (item.imageUrl) payload.imageUrl = item.imageUrl;
+
+          if (match) {
+            await cloudDB.collection(INVENTORY_COLLECTION).doc(match.id).set(payload, { merge: true });
+            updated++;
+          } else {
+            payload.createdAt = nowIso;
+            payload.sku = payload.sku || "";
+            payload.category = payload.category || "General";
+            payload.subCategory = payload.subCategory || "";
+            payload.stock = payload.stock !== undefined ? payload.stock : 0;
+            payload.sellPrice = payload.sellPrice !== undefined ? payload.sellPrice : 0;
+            payload.costPrice = payload.costPrice !== undefined ? payload.costPrice : 0;
+            payload.isOffer = Boolean(payload.isOffer);
+            await cloudDB.collection(INVENTORY_COLLECTION).add(payload);
+            added++;
+          }
+        }
+
+        closeImportCsvModal();
+        showToast(`CSV Import complete! Added ${added} new, updated ${updated} existing.`);
+      } catch (err) {
+        console.error("CSV import error:", err);
+        alert("Failed to import CSV: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Import Products";
+      }
     }
 
     function printInventorySummary() {

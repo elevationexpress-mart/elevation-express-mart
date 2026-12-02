@@ -2252,25 +2252,21 @@
             <div id="custSignUpFields" style="display:none;">
               <div class="form-group">
                 <label class="form-label">Full Name *</label>
-                <input type="text" id="regName" class="form-control" placeholder="e.g. Nusrat Jahan">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Phone Number (11 Digits) *</label>
-                <input type="text" id="regPhone" class="form-control" placeholder="e.g. 01700000000">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Delivery Address *</label>
-                <input type="text" id="regAddress" class="form-control" placeholder="House, Road, Area, City">
+                <input type="text" id="regName" class="form-control" placeholder="Your Name">
               </div>
             </div>
 
             <div class="form-group">
-              <label class="form-label">Email Address *</label>
-              <input type="email" id="custEmail" class="form-control" required placeholder="you@example.com">
+              <label class="form-label">Phone Number / Email *</label>
+              <input type="text" id="custIdentifier" class="form-control" required placeholder="e.g. 01700000000 or you@example.com">
             </div>
             <div class="form-group">
               <label class="form-label">Password *</label>
               <input type="password" id="custPassword" class="form-control" required placeholder="Minimum 6 characters">
+            </div>
+            <div id="custConfirmPasswordWrap" class="form-group" style="display:none;">
+              <label class="form-label">Confirm Password *</label>
+              <input type="password" id="regConfirmPassword" class="form-control" placeholder="Re-enter your password">
             </div>
 
             <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:0.7rem;" id="custAuthSubmitBtn">Sign In</button>
@@ -2287,15 +2283,19 @@
           <form onsubmit="saveCustomerProfile(event)">
             <div class="form-group">
               <label class="form-label">Full Name *</label>
-              <input type="text" id="profName" class="form-control" required>
+              <input type="text" id="profName" class="form-control" required placeholder="Your Name">
             </div>
             <div class="form-group">
-              <label class="form-label">Phone Number *</label>
-              <input type="text" id="profPhone" class="form-control" required>
+              <label class="form-label">Phone Number</label>
+              <input type="text" id="profPhone" class="form-control" placeholder="e.g. 01700000000">
             </div>
             <div class="form-group">
-              <label class="form-label">Default Delivery Address *</label>
-              <input type="text" id="profAddress" class="form-control" required>
+              <label class="form-label">Email Address</label>
+              <input type="email" id="profEmail" class="form-control" placeholder="you@example.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Default Delivery Address</label>
+              <input type="text" id="profAddress" class="form-control" placeholder="House, Road, Area, City">
             </div>
             <div style="display:flex; gap:0.5rem; justify-content:space-between; margin-top:1rem;">
               <button type="button" class="btn btn-outline" style="color:var(--danger); border-color:#fca5a5;" onclick="custSignOut()">Sign Out</button>
@@ -3236,6 +3236,68 @@
     }
 
     // 3. Individual Customer Auth & Profile
+    const SYNTH_PHONE_DOMAIN = "@phone.elevationexpressmart.com";
+
+    function isSyntheticAuthEmail(email) {
+      return Boolean(email && String(email).toLowerCase().endsWith(SYNTH_PHONE_DOMAIN));
+    }
+
+    function normalizeBdPhone(raw) {
+      let digits = String(raw || "").replace(/[^\d+]/g, "");
+      if (digits.startsWith("+880")) {
+        digits = "0" + digits.slice(4);
+      } else if (digits.startsWith("880") && digits.length >= 13) {
+        digits = "0" + digits.slice(3);
+      } else {
+        digits = digits.replace(/^\+/, "");
+      }
+      return digits;
+    }
+
+    function isEmailIdentifier(val) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(val || "").trim());
+    }
+
+    function isPhoneIdentifier(val) {
+      const str = String(val || "").trim();
+      if (!str || str.includes("@")) return false;
+      const digits = normalizeBdPhone(str);
+      return digits.length >= 10 && digits.length <= 15;
+    }
+
+    function phoneToSyntheticAuthEmail(normPhone) {
+      return `${normPhone}${SYNTH_PHONE_DOMAIN}`;
+    }
+
+    function getCustomerDisplayContact(user, profile) {
+      if (profile && profile.email) return profile.email;
+      if (profile && profile.phone) return profile.phone;
+      if (user && user.email) {
+        if (isSyntheticAuthEmail(user.email)) {
+          return user.email.slice(0, -SYNTH_PHONE_DOMAIN.length);
+        }
+        return user.email;
+      }
+      return "Customer";
+    }
+
+    function syncCustomerProfileUI(user, profile) {
+      const accBtn = document.getElementById("accountNavBtn");
+      const displayContact = getCustomerDisplayContact(user, profile);
+      const userEmail = (profile && profile.email) || (user && user.email && !isSyntheticAuthEmail(user.email) ? user.email : "");
+      const userPhone = (profile && profile.phone) || (user && user.email && isSyntheticAuthEmail(user.email) ? user.email.slice(0, -SYNTH_PHONE_DOMAIN.length) : "");
+
+      if (accBtn) accBtn.textContent = "👤 " + ((profile && profile.name) || displayContact);
+      document.getElementById("custLoggedOutView").style.display = "none";
+      document.getElementById("custLoggedInView").style.display = "block";
+      document.getElementById("profileEmailDisplay").textContent = displayContact;
+      document.getElementById("profName").value = (profile && profile.name) || "";
+      document.getElementById("profPhone").value = userPhone;
+      const profEmailEl = document.getElementById("profEmail");
+      if (profEmailEl) profEmailEl.value = userEmail;
+      document.getElementById("profAddress").value = (profile && profile.address) || "";
+    }
+
     auth.onAuthStateChanged(async (user) => {
       currentUser = user;
       const accBtn = document.getElementById("accountNavBtn");
@@ -3243,21 +3305,19 @@
 
       if (user) {
         ordersBtn.style.display = "inline-flex";
+        const isSynth = isSyntheticAuthEmail(user.email);
+        const fallbackPhone = isSynth ? user.email.slice(0, -SYNTH_PHONE_DOMAIN.length) : "";
+        const fallbackEmail = isSynth ? "" : (user.email || "");
         try {
           const doc = await db.collection("elevation_customers").doc(user.uid).get();
-          customerProfile = doc.exists ? doc.data() : { name: user.email.split("@")[0], email: user.email, phone: "", address: "" };
+          customerProfile = doc.exists
+            ? doc.data()
+            : { name: fallbackEmail ? fallbackEmail.split("@")[0] : fallbackPhone, email: fallbackEmail, phone: fallbackPhone, address: "" };
         } catch (e) {
-          customerProfile = { name: user.email.split("@")[0], email: user.email, phone: "", address: "" };
+          customerProfile = { name: fallbackEmail ? fallbackEmail.split("@")[0] : fallbackPhone, email: fallbackEmail, phone: fallbackPhone, address: "" };
         }
 
-        accBtn.textContent = "👤 " + (customerProfile.name || user.email);
-        document.getElementById("custLoggedOutView").style.display = "none";
-        document.getElementById("custLoggedInView").style.display = "block";
-        document.getElementById("profileEmailDisplay").textContent = user.email;
-        document.getElementById("profName").value = customerProfile.name || "";
-        document.getElementById("profPhone").value = customerProfile.phone || "";
-        document.getElementById("profAddress").value = customerProfile.address || "";
-
+        syncCustomerProfileUI(user, customerProfile);
         listenToMyOrders(user.uid);
 
         if (pendingCheckoutAfterAuth) {
@@ -3289,41 +3349,199 @@
       document.getElementById("custTabSignIn").classList.toggle("active", mode === "signin");
       document.getElementById("custTabSignUp").classList.toggle("active", mode === "signup");
       document.getElementById("custSignUpFields").style.display = mode === "signup" ? "block" : "none";
+      document.getElementById("custConfirmPasswordWrap").style.display = mode === "signup" ? "block" : "none";
       document.getElementById("regName").required = mode === "signup";
-      document.getElementById("regPhone").required = mode === "signup";
-      document.getElementById("regAddress").required = mode === "signup";
+      document.getElementById("regConfirmPassword").required = mode === "signup";
       document.getElementById("custAuthSubmitBtn").textContent = mode === "signup" ? "Create Customer Account" : "Sign In";
       document.getElementById("custAuthError").style.display = "none";
     }
 
+    async function findAuthEmailCandidatesByPhone(rawPhone) {
+      const norm = normalizeBdPhone(rawPhone);
+      const candidates = [];
+      const addCand = (val) => {
+        const v = String(val || "").trim();
+        if (v && v.includes("@") && !candidates.includes(v)) candidates.push(v);
+      };
+
+      try {
+        const queries = [
+          db.collection("elevation_customers").where("phoneNormalized", "==", norm).limit(5).get(),
+          db.collection("elevation_customers").where("phone", "==", norm).limit(5).get()
+        ];
+        if (rawPhone && rawPhone.trim() !== norm) {
+          queries.push(db.collection("elevation_customers").where("phone", "==", rawPhone.trim()).limit(5).get());
+        }
+        const snaps = await Promise.all(queries);
+        snaps.forEach(snap => {
+          snap.forEach(doc => {
+            const d = doc.data() || {};
+            addCand(d.authEmail);
+            addCand(d.email);
+          });
+        });
+      } catch (lookupErr) {
+        console.warn("Phone lookup fallback:", lookupErr);
+      }
+
+      addCand(phoneToSyntheticAuthEmail(norm));
+      return candidates;
+    }
+
+    async function findAuthEmailCandidatesByEmail(rawEmail) {
+      const trimmed = String(rawEmail || "").trim();
+      const lower = trimmed.toLowerCase();
+      const candidates = [trimmed];
+      if (lower !== trimmed) candidates.push(lower);
+      const addCand = (val) => {
+        const v = String(val || "").trim();
+        if (v && v.includes("@") && !candidates.includes(v)) candidates.push(v);
+      };
+
+      try {
+        const snaps = await Promise.all([
+          db.collection("elevation_customers").where("emailLower", "==", lower).limit(5).get(),
+          db.collection("elevation_customers").where("email", "==", trimmed).limit(5).get()
+        ]);
+        snaps.forEach(snap => {
+          snap.forEach(doc => {
+            const d = doc.data() || {};
+            addCand(d.authEmail);
+          });
+        });
+      } catch (lookupErr) {
+        console.warn("Email lookup fallback:", lookupErr);
+      }
+      return candidates;
+    }
+
     async function handleCustAuthSubmit(e) {
       e.preventDefault();
-      const email = document.getElementById("custEmail").value.trim();
+      const identifier = document.getElementById("custIdentifier").value.trim();
       const password = document.getElementById("custPassword").value;
       const errBox = document.getElementById("custAuthError");
       const btn = document.getElementById("custAuthSubmitBtn");
       errBox.style.display = "none";
 
+      const isEmail = isEmailIdentifier(identifier);
+      const isPhone = isPhoneIdentifier(identifier);
+
+      if (!isEmail && !isPhone) {
+        errBox.textContent = "Please enter a valid Phone Number (e.g. 01700000000) or Email address.";
+        errBox.style.display = "block";
+        return;
+      }
+
       try {
         btn.disabled = true;
         if (custAuthMode === "signup") {
           const name = document.getElementById("regName").value.trim();
-          const phone = document.getElementById("regPhone").value.trim();
-          const address = document.getElementById("regAddress").value.trim();
+          const confirmPassword = document.getElementById("regConfirmPassword").value;
 
-          const cred = await auth.createUserWithEmailAndPassword(email, password);
-          await db.collection("elevation_customers").doc(cred.user.uid).set({
+          if (!name) {
+            throw new Error("Please enter your full name.");
+          }
+          if (password.length < 6) {
+            throw new Error("Password must be at least 6 characters.");
+          }
+          if (password !== confirmPassword) {
+            throw new Error("Passwords do not match. Please re-enter.");
+          }
+
+          let authEmail = "";
+          let phoneVal = "";
+          let phoneNorm = "";
+          let emailVal = "";
+
+          if (isPhone) {
+            phoneNorm = normalizeBdPhone(identifier);
+            phoneVal = phoneNorm;
+            authEmail = phoneToSyntheticAuthEmail(phoneNorm);
+
+            // Prevent duplicate account if phone is already linked to an email-registered customer
+            try {
+              const existingSnap = await db.collection("elevation_customers").where("phoneNormalized", "==", phoneNorm).limit(1).get();
+              if (!existingSnap.empty) {
+                throw new Error("An account with this phone number already exists. Please sign in instead.");
+              }
+            } catch (checkErr) {
+              if (checkErr.message && checkErr.message.includes("already exists")) throw checkErr;
+            }
+          } else {
+            emailVal = identifier;
+            authEmail = identifier;
+          }
+
+          let cred;
+          try {
+            cred = await auth.createUserWithEmailAndPassword(authEmail, password);
+          } catch (fbErr) {
+            if (fbErr.code === "auth/email-already-in-use" && isPhone) {
+              throw new Error("An account with this phone number already exists. Please sign in instead.");
+            }
+            throw fbErr;
+          }
+
+          const newProfile = {
             uid: cred.user.uid,
             role: "customer",
             name,
-            phone,
-            address,
-            email,
+            phone: phoneVal,
+            phoneNormalized: phoneNorm,
+            address: "",
+            email: emailVal,
+            emailLower: emailVal.toLowerCase(),
+            authEmail,
             createdAt: new Date().toISOString()
-          });
+          };
+
+          await db.collection("elevation_customers").doc(cred.user.uid).set(newProfile);
+          customerProfile = newProfile;
+          syncCustomerProfileUI(cred.user, newProfile);
           showToast("Welcome, " + name + "! Account created.");
         } else {
-          await auth.signInWithEmailAndPassword(email, password);
+          let signedIn = false;
+          let lastErr = null;
+
+          if (isPhone) {
+            const candidates = await findAuthEmailCandidatesByPhone(identifier);
+            for (const cand of candidates) {
+              try {
+                await auth.signInWithEmailAndPassword(cand, password);
+                signedIn = true;
+                break;
+              } catch (attemptErr) {
+                lastErr = attemptErr;
+                if (attemptErr.code === "auth/too-many-requests") throw attemptErr;
+              }
+            }
+            if (!signedIn) {
+              throw new Error("Invalid phone number or password. Please check and try again.");
+            }
+          } else {
+            try {
+              await auth.signInWithEmailAndPassword(identifier, password);
+              signedIn = true;
+            } catch (directErr) {
+              lastErr = directErr;
+              if (directErr.code === "auth/too-many-requests") throw directErr;
+              const candidates = await findAuthEmailCandidatesByEmail(identifier);
+              for (const cand of candidates) {
+                if (cand === identifier) continue;
+                try {
+                  await auth.signInWithEmailAndPassword(cand, password);
+                  signedIn = true;
+                  break;
+                } catch (attemptErr) {
+                  lastErr = attemptErr;
+                  if (attemptErr.code === "auth/too-many-requests") throw attemptErr;
+                }
+              }
+            }
+            if (!signedIn) {
+              throw lastErr || new Error("Invalid email or password. Please check and try again.");
+            }
+          }
           showToast("Signed in successfully!");
         }
         closeCustomerAuthModal();
@@ -3338,18 +3556,24 @@
     async function saveCustomerProfile(e) {
       e.preventDefault();
       if (!currentUser) return;
+      const profEmailEl = document.getElementById("profEmail");
+      const rawEmail = profEmailEl ? profEmailEl.value.trim() : "";
+      const phoneRaw = document.getElementById("profPhone").value.trim();
       const updated = {
         uid: currentUser.uid,
         role: "customer",
-        email: currentUser.email,
+        authEmail: (customerProfile && customerProfile.authEmail) || currentUser.email,
+        email: rawEmail,
+        emailLower: rawEmail.toLowerCase(),
         name: document.getElementById("profName").value.trim(),
-        phone: document.getElementById("profPhone").value.trim(),
+        phone: phoneRaw,
+        phoneNormalized: phoneRaw ? normalizeBdPhone(phoneRaw) : "",
         address: document.getElementById("profAddress").value.trim(),
         updatedAt: new Date().toISOString()
       };
       await db.collection("elevation_customers").doc(currentUser.uid).set(updated, { merge: true });
       customerProfile = updated;
-      document.getElementById("accountNavBtn").textContent = "👤 " + updated.name;
+      syncCustomerProfileUI(currentUser, updated);
       closeCustomerAuthModal();
       showToast("Profile updated!");
     }
@@ -3419,13 +3643,18 @@
           total: c.price * c.quantity
         }));
 
+        const chkNameVal = document.getElementById("chkName").value.trim();
+        const chkPhoneVal = document.getElementById("chkPhone").value.trim();
+        const chkAddressVal = document.getElementById("chkAddress").value.trim();
+        const custRealEmail = (customerProfile && customerProfile.email) || (currentUser.email && !isSyntheticAuthEmail(currentUser.email) ? currentUser.email : "");
+
         const orderRecord = {
           invoiceNo: invNum,
           orderDate: new Date().toISOString().split("T")[0],
-          customerName: document.getElementById("chkName").value.trim(),
-          customerPhone: document.getElementById("chkPhone").value.trim(),
-          customerAddress: document.getElementById("chkAddress").value.trim(),
-          customerEmail: currentUser.email,
+          customerName: chkNameVal,
+          customerPhone: chkPhoneVal,
+          customerAddress: chkAddressVal,
+          customerEmail: custRealEmail,
           customerUid: currentUser.uid,
           source: "website",
           paymentTerms: document.getElementById("chkPayment").value,
@@ -3442,10 +3671,30 @@
           profit: 0,
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
-          createdBy: currentUser.email
+          createdBy: custRealEmail || chkPhoneVal || currentUser.email
         };
 
         await db.collection("elevation_invoices").add(orderRecord);
+
+        // Save Phone / Address back to customer profile if missing (since address was removed from Create Account)
+        if (currentUser && (!customerProfile?.address || !customerProfile?.phone)) {
+          try {
+            const profPatch = {};
+            if (!customerProfile?.address && chkAddressVal) profPatch.address = chkAddressVal;
+            if (!customerProfile?.phone && chkPhoneVal) {
+              profPatch.phone = chkPhoneVal;
+              profPatch.phoneNormalized = normalizeBdPhone(chkPhoneVal);
+            }
+            if (Object.keys(profPatch).length > 0) {
+              profPatch.updatedAt = new Date().toISOString();
+              await db.collection("elevation_customers").doc(currentUser.uid).set(profPatch, { merge: true });
+              customerProfile = { ...(customerProfile || {}), ...profPatch };
+              syncCustomerProfileUI(currentUser, customerProfile);
+            }
+          } catch (syncErr) {
+            console.warn("Profile checkout sync skipped:", syncErr);
+          }
+        }
 
         // Decrement inventory stock
         const batch = db.batch();

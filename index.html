@@ -279,8 +279,31 @@
       pointer-events: none;
     }
 
+    /* Mobile sub-navigation strip (Home | Shop | Offers) */
+    .mobile-subnav {
+      display: none;
+      background: #faf8f3;
+      border-top: 1px solid var(--gray-200);
+      padding: 0.4rem 0.85rem;
+      justify-content: center;
+      gap: 1.5rem;
+    }
+    .mobile-subnav a {
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--gray-600);
+      padding: 0.25rem 0.2rem;
+      border-bottom: 2px solid transparent;
+    }
+    .mobile-subnav a.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
     @media (max-width: 720px) {
       .nav-links { display: none; }
+      .mobile-subnav { display: flex; }
       .nav-container {
         padding: 0.55rem 0.85rem;
         gap: 0.5rem;
@@ -444,28 +467,160 @@
       align-items: start;
     }
 
-    /* Category Sidebar */
-    .store-sidebar {
-      position: sticky;
-      top: 5rem;
-      z-index: 10;
+    /* Page 1: Home New Arrivals Split Section (Matching Mockup) */
+    .home-section {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 3rem 1.5rem;
     }
 
+    .new-arrivals-split {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .na-left h2 {
+      font-family: 'Oswald', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--gray-900);
+      line-height: 1.15;
+      margin-bottom: 0.35rem;
+    }
+
+    .na-left .na-tag {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 0.85rem;
+    }
+
+    .na-left p {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: var(--gray-600);
+      margin-bottom: 1.25rem;
+    }
+
+    .explore-all-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+    .explore-all-link:hover {
+      color: var(--accent-coral);
+      transform: translateX(3px);
+    }
+
+    /* Home Offers Section Banner (Matching Mockup) */
+    .offers-banner {
+      background: linear-gradient(155deg, #0b2d1b 0%, #0c4026 60%, #145331 100%);
+      color: #ffffff;
+      text-align: center;
+      padding: 2.75rem 1.5rem;
+    }
+    .offers-banner h2 {
+      font-family: 'Oswald', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+      font-weight: 600;
+      margin-bottom: 0.55rem;
+      letter-spacing: 0.01em;
+    }
+    .offers-banner p {
+      font-size: 0.95rem;
+      color: rgba(247, 245, 240, 0.88);
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .sale-corner-badge {
+      position: absolute;
+      top: 0.45rem;
+      right: 0.45rem;
+      background: var(--accent-coral);
+      color: #ffffff;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 0.16rem 0.48rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .price-old {
+      font-size: 0.74rem;
+      color: var(--gray-400);
+      text-decoration: line-through;
+      margin-right: 0.35rem;
+      font-weight: 600;
+    }
+
+    @media (max-width: 980px) {
+      .new-arrivals-split {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+      }
+    }
+
+    /* Breadcrumb Bar (Shop & Product Pages) */
+    .breadcrumb-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      font-size: 0.88rem;
+      color: var(--gray-500);
+      margin-bottom: 1.15rem;
+    }
+    .breadcrumb-link {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.88rem;
+    }
+    .breadcrumb-link:hover {
+      text-decoration: underline;
+    }
+    .breadcrumb-sep {
+      color: var(--gray-400);
+    }
+    .breadcrumb-current {
+      color: var(--gray-800);
+      font-weight: 600;
+    }
+
+    /* Minimalist Sidebar Categories (Matching Mockup) */
     .sidebar-card {
-      background: #ffffff;
-      border: 1px solid var(--gray-200);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      overflow: hidden;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      overflow: visible;
     }
 
     .sidebar-header {
-      padding: 0.9rem 1.1rem;
-      background: var(--gray-50);
-      border-bottom: 1px solid var(--gray-200);
-      font-weight: 800;
-      font-size: 0.92rem;
-      color: var(--gray-800);
+      padding: 0.25rem 0 0.75rem 0;
+      background: transparent;
+      border-bottom: none;
+      font-family: 'Oswald', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 600;
+      font-size: 1.18rem;
+      color: var(--gray-900);
       display: flex;
       align-items: center;
       gap: 0.5rem;
@@ -474,87 +629,250 @@
     .sidebar-cats-list {
       display: flex;
       flex-direction: column;
-      padding: 0.45rem;
-      gap: 0.25rem;
+      padding: 0;
+      gap: 0.42rem;
     }
 
     .cat-item-btn {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       width: 100%;
-      padding: 0.65rem 0.85rem;
+      padding: 0.22rem 0;
       border: none;
       background: transparent;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--gray-700);
+      border-radius: 0;
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: var(--primary);
       cursor: pointer;
       text-align: left;
-      transition: all 0.15s ease;
+      transition: color 0.15s ease;
     }
 
     .cat-item-btn:hover {
-      background: var(--gray-100);
-      color: var(--gray-900);
+      color: var(--accent-coral);
+      background: transparent;
     }
 
     .cat-item-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .cat-item-count {
-      font-size: 0.72rem;
-      padding: 0.1rem 0.5rem;
-      border-radius: 9999px;
-      background: var(--gray-100);
-      color: var(--gray-600);
+      background: transparent;
+      color: var(--primary);
       font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 4px;
     }
 
-    .cat-item-btn.active .cat-item-count {
-      background: rgba(255, 255, 255, 0.25);
-      color: #ffffff;
-    }
-
-    /* Sub-category nested list in sidebar & chips bar */
     .subcat-list {
       display: flex;
       flex-direction: column;
-      padding: 0.15rem 0 0.35rem 1.05rem;
-      margin-left: 0.75rem;
-      border-left: 2px solid var(--gray-200);
-      gap: 0.15rem;
+      padding: 0.28rem 0 0.35rem 1.1rem;
+      margin-left: 0;
+      border-left: none;
+      gap: 0.32rem;
     }
 
     .subcat-item-btn {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       width: 100%;
-      padding: 0.42rem 0.7rem;
+      padding: 0.15rem 0;
       border: none;
       background: transparent;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--gray-600);
+      border-radius: 0;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--primary);
       cursor: pointer;
       text-align: left;
-      transition: all 0.15s ease;
+      transition: color 0.15s ease;
     }
 
     .subcat-item-btn:hover {
-      background: var(--gray-100);
-      color: var(--gray-900);
+      color: var(--accent-coral);
+      background: transparent;
     }
 
     .subcat-item-btn.active {
-      background: var(--primary-light);
+      background: transparent;
       color: var(--primary);
       font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    /* Page 3: Dedicated Product Landing Page */
+    .product-landing-container {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 3.5rem 1.5rem;
+    }
+
+    .product-landing-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: start;
+      background: #ffffff;
+      border: 1px solid var(--gray-200);
+      border-radius: 14px;
+      padding: 1.75rem;
+      box-shadow: var(--shadow);
+    }
+
+    .pl-photo-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 480px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .pl-photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .pl-title {
+      font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+      font-weight: 800;
+      color: var(--gray-900);
+      line-height: 1.25;
+      margin-bottom: 0.5rem;
+    }
+
+    .pl-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .pl-price {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--gray-900);
+    }
+
+    .pl-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.15rem;
+      padding-bottom: 1.15rem;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .pl-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--gray-300);
+      border-radius: 4px;
+      height: 44px;
+      background: #fff;
+    }
+    .pl-stepper button {
+      width: 38px;
+      height: 100%;
+      background: transparent;
+      border: none;
+      font-size: 1.15rem;
+      color: var(--gray-700);
+      cursor: pointer;
+    }
+    .pl-stepper button:hover {
+      background: var(--gray-100);
+    }
+    .pl-stepper input {
+      width: 44px;
+      height: 100%;
+      border: none;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .pl-btn-cart {
+      height: 44px;
+      padding: 0 1.4rem;
+      border-radius: 4px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: background 0.15s ease;
+    }
+    .pl-btn-cart:hover {
+      background: var(--primary-hover);
+    }
+
+    .pl-btn-shopnow {
+      height: 44px;
+      padding: 0 1.4rem;
+      border-radius: 4px;
+      background: var(--accent-coral);
+      color: #ffffff;
+      border: none;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: background 0.15s ease;
+    }
+    .pl-btn-shopnow:hover {
+      background: #c94735;
+    }
+
+    @media (max-width: 780px) {
+      .home-section,
+      .product-landing-container {
+        padding: 1.5rem 0.85rem 2.25rem 0.85rem;
+      }
+      .product-landing-grid {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        padding: 1rem;
+      }
+      .pl-photo-box {
+        max-height: 320px;
+      }
+      .pl-actions-row {
+        gap: 0.5rem;
+      }
+      .pl-btn-cart,
+      .pl-btn-shopnow {
+        flex: 1;
+        justify-content: center;
+        padding: 0 0.85rem;
+        font-size: 0.86rem;
+      }
+    }
+
+    .store-sidebar {
+      position: sticky;
+      top: 5.5rem;
+      z-index: 10;
     }
 
     .subcat-chips-bar {
@@ -628,8 +946,17 @@
       .cat-item-btn {
         white-space: nowrap;
         width: auto;
-        padding: 0.42rem 0.72rem;
+        padding: 0.4rem 0.8rem;
         font-size: 0.82rem;
+        background: #ffffff;
+        border: 1px solid var(--gray-200);
+        border-radius: 9999px;
+      }
+      .cat-item-btn.active {
+        background: var(--primary);
+        color: #ffffff;
+        border-color: var(--primary);
+        text-decoration: none;
       }
       .subcat-list {
         display: none;
@@ -1266,7 +1593,7 @@
   <header>
     <div class="nav-container">
       <div class="nav-left">
-        <a href="#" class="brand" onclick="window.scrollTo({top:0,behavior:'smooth'}); return false;">
+        <a href="#home" class="brand" onclick="navigateTo('home'); return false;">
           <img src="logo.jpg" alt="Elevation Express Mart">
           <div>
             <div class="brand-title">Elevation Express Mart</div>
@@ -1275,8 +1602,9 @@
         </a>
 
         <nav class="nav-links">
-          <a href="#" class="nav-link active" onclick="window.scrollTo({top:0,behavior:'smooth'}); return false;">Home</a>
-          <a href="#catalogSection" class="nav-link" onclick="document.getElementById('catalogSection').scrollIntoView({behavior:'smooth'}); return false;">Shop</a>
+          <a href="#home" class="nav-link active" id="navLinkHome" onclick="navigateTo('home'); return false;">Home</a>
+          <a href="#shop" class="nav-link" id="navLinkShop" onclick="navigateTo('shop', { category: 'All', subCategory: 'All' }); return false;">Shop</a>
+          <a href="#offers" class="nav-link" id="navLinkOffers" onclick="navigateTo('shop', { category: 'Offers', subCategory: 'All' }); return false;">Offers</a>
         </nav>
       </div>
 
@@ -1289,7 +1617,7 @@
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </button>
         <button class="signin-header-btn" id="myOrdersNavBtn" onclick="openMyOrdersModal()" style="display:none;">
-          📦 My Orders
+          📦 Orders
         </button>
         <button class="signin-header-btn" id="accountNavBtn" onclick="openCustomerAuthModal()">
           Sign in
@@ -1297,72 +1625,189 @@
       </div>
     </div>
 
+    <!-- Mobile Sub-Navigation (Home | Shop | Offers) -->
+    <nav class="mobile-subnav">
+      <a href="#home" class="active" id="mobNavHome" onclick="navigateTo('home'); return false;">Home</a>
+      <a href="#shop" id="mobNavShop" onclick="navigateTo('shop', { category: 'All', subCategory: 'All' }); return false;">Shop</a>
+      <a href="#offers" id="mobNavOffers" onclick="navigateTo('shop', { category: 'Offers', subCategory: 'All' }); return false;">Offers</a>
+    </nav>
+
     <!-- Expandable Search Bar -->
     <div class="header-search-bar" id="headerSearchBar">
       <div class="header-search-inner">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="storeSearchInput" placeholder="Search products by name..." oninput="renderProducts()">
+        <input type="text" id="storeSearchInput" placeholder="Search products by name, brand, or category..." oninput="handleSearchInput()">
         <button type="button" class="btn btn-outline btn-sm" onclick="toggleHeaderSearch(false)">Close</button>
       </div>
     </div>
   </header>
 
-  <!-- Hero Banner -->
-  <section class="hero">
-    <div class="hero-inner">
-      <h1>
-        Quality, Freshness, and Care &ndash; <span class="hl-leaf">That&rsquo;s What</span> <span class="hl-gold">Elevation Express Mart</span> Stands For.
-      </h1>
-      <p>
-        &ldquo;We are passionate about providing quality products at affordable prices. Customer satisfaction is our first priority, and we work hard every day to offer fast delivery, honest service, and a smooth shopping experience. Thank you for trusting us!&rdquo;
-      </p>
-      <div class="hero-cta-row">
-        <a href="#catalogSection" class="hero-cta-primary" onclick="document.getElementById('catalogSection').scrollIntoView({behavior:'smooth'}); return false;">
-          Shop Now &rarr;
-        </a>
-      </div>
-    </div>
-    <div class="hero-wave" aria-hidden="true">
-      <svg viewBox="0 0 1440 54" preserveAspectRatio="none">
-        <path d="M0,14 C360,56 1080,56 1440,14 L1440,54 L0,54 Z" fill="#f7f5f0"></path>
-      </svg>
-    </div>
-  </section>
-
-  <!-- Product Catalog with Left Category Sidebar -->
-  <main class="store-layout" id="catalogSection">
-    <!-- Left Sidebar: Categories -->
-    <aside class="store-sidebar">
-      <div class="sidebar-card">
-        <div class="sidebar-header">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h7"/></svg>
-          <span>Categories</span>
+  <!-- ======================================================================= -->
+  <!-- LANDING PAGE 1: HOME (Hero + New Arrivals + Offers)                     -->
+  <!-- ======================================================================= -->
+  <div id="homePageView">
+    <!-- Hero Banner -->
+    <section class="hero">
+      <div class="hero-inner">
+        <h1>
+          Quality, Freshness, and Care &ndash; <span class="hl-leaf">That&rsquo;s What</span> <span class="hl-gold">Elevation Express Mart</span> Stands For.
+        </h1>
+        <p>
+          &ldquo;We are passionate about providing quality products at affordable prices. Customer satisfaction is our first priority, and we work hard every day to offer fast delivery, honest service, and a smooth shopping experience. Thank you for trusting us!&rdquo;
+        </p>
+        <div class="hero-cta-row">
+          <a href="#shop" class="hero-cta-primary" onclick="navigateTo('shop', { category: 'All', subCategory: 'All' }); return false;">
+            Shop Now &rarr;
+          </a>
         </div>
-        <div class="sidebar-cats-list" id="categoryBar">
-          <button class="cat-item-btn active" onclick="selectCategory('All')">
-            <span>🛒 All Products</span>
-            <span class="cat-item-count">0</span>
+      </div>
+      <div class="hero-wave" aria-hidden="true">
+        <svg viewBox="0 0 1440 54" preserveAspectRatio="none">
+          <path d="M0,14 C360,56 1080,56 1440,14 L1440,54 L0,54 Z" fill="#f7f5f0"></path>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Recent / New Arrivals Section -->
+    <section class="home-section" id="newArrivalsSection">
+      <div class="new-arrivals-split">
+        <div class="na-left">
+          <h2>Shop Quality Essentials</h2>
+          <div class="na-tag">New Arrivals</div>
+          <p>Curating a diverse selection of authentic imported foods &amp; everyday treats to elevate your experience.</p>
+          <button type="button" class="explore-all-link" onclick="navigateTo('shop', { category: 'All', subCategory: 'All' })">
+            Explore all &rarr;
           </button>
         </div>
-      </div>
-    </aside>
-
-    <!-- Main Content: Products Grid -->
-    <section class="store-content">
-      <div class="content-header">
         <div>
-          <h2 id="activeCategoryHeading" style="font-size:1.25rem; font-weight:800; color:var(--gray-900);">All Products</h2>
-          <span id="categoryProductCount" style="font-size:0.825rem; color:var(--gray-500);">Loading products...</span>
-        </div>
-      </div>
-      <div class="subcat-chips-bar" id="subCategoryChipsBar"></div>
-      <div class="products-grid" id="productsGrid">
-        <div style="grid-column:1/-1; text-align:center; padding:3rem; color:var(--gray-500);">
-          Loading products from Elevation Express Mart...
+          <div class="products-grid" id="newArrivalsGrid">
+            <div style="grid-column:1/-1; text-align:center; padding:2.5rem; color:var(--gray-500);">Loading recent arrivals...</div>
+          </div>
         </div>
       </div>
     </section>
-  </main>
+
+    <!-- Offers Collection Section -->
+    <section id="homeOffersSection">
+      <div class="offers-banner">
+        <h2>Offers</h2>
+        <p>Explore our exclusive collections &amp; special deals, thoughtfully curated to bring you top quality at unbeatable value.</p>
+      </div>
+      <div class="home-section">
+        <div class="products-grid" id="homeOffersGrid">
+          <div style="grid-column:1/-1; text-align:center; padding:2rem; color:var(--gray-500);">Loading special offers...</div>
+        </div>
+        <div style="text-align:center; margin-top:1.75rem;">
+          <button type="button" class="btn btn-primary" onclick="navigateTo('shop', { category: 'Offers', subCategory: 'All' })">
+            View All Offers &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- LANDING PAGE 2: SHOP CATALOG (Categories Sidebar + Subcategory Breadcrumb + Grid) -->
+  <!-- ======================================================================= -->
+  <div id="shopPageView" style="display:none; flex:1;">
+    <main class="store-layout" id="catalogSection">
+      <!-- Left Minimalist Sidebar: Categories & Sub-Categories -->
+      <aside class="store-sidebar">
+        <div class="sidebar-card">
+          <div class="sidebar-header">
+            <span>Categories</span>
+          </div>
+          <div class="sidebar-cats-list" id="categoryBar">
+            <button class="cat-item-btn active" onclick="selectCategory('All', 'All')">All Products</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content: Breadcrumb + Products Grid -->
+      <section class="store-content">
+        <div class="breadcrumb-bar" id="shopBreadcrumb">
+          <button type="button" class="breadcrumb-link" onclick="selectCategory('All', 'All')">Products</button>
+        </div>
+        <div class="content-header">
+          <div>
+            <h2 id="activeCategoryHeading" style="font-size:1.35rem; font-weight:800; color:var(--gray-900);">All Products</h2>
+            <span id="categoryProductCount" style="font-size:0.825rem; color:var(--gray-500);">Loading products...</span>
+          </div>
+        </div>
+        <div class="subcat-chips-bar" id="subCategoryChipsBar"></div>
+        <div class="products-grid" id="productsGrid">
+          <div style="grid-column:1/-1; text-align:center; padding:3rem; color:var(--gray-500);">
+            Loading products from Elevation Express Mart...
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- LANDING PAGE 3: INDIVIDUAL PRODUCT PAGE (No Wishlist + Add to Cart & Shop Now) -->
+  <!-- ======================================================================= -->
+  <div id="productPageView" style="display:none; flex:1;">
+    <div class="product-landing-container">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+        <div class="breadcrumb-bar" id="productBreadcrumb" style="margin-bottom:0;">
+          <!-- Dynamic breadcrumb: All products / Category / Subcategory / Product Name -->
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="goBackFromProduct()">&larr; Back to Shop</button>
+      </div>
+
+      <div class="product-landing-grid">
+        <div>
+          <div class="pl-photo-box" id="plImgBox">
+            <!-- Dynamic large product photo -->
+          </div>
+        </div>
+
+        <div>
+          <h1 class="pl-title" id="plTitle">Product Name</h1>
+          <div class="pl-price-row">
+            <span class="pl-price" id="plPrice">0.00 ৳</span>
+            <span class="price-old" id="plOldPrice" style="display:none; font-size:1rem;"></span>
+            <span id="plSaleBadge" style="display:none; background:var(--accent-coral); color:#fff; font-size:0.72rem; font-weight:800; padding:0.18rem 0.5rem; border-radius:4px;">OFFER</span>
+          </div>
+
+          <!-- Stock Availability Notice (Shown on Product Landing Page, NOT on grid photos) -->
+          <div id="plStockStatusBox" class="detail-stock-badge in-stock" style="margin-top:0; margin-bottom:1rem;">
+            <span id="plStockLimitText">📦 Stock Limit: 10 units available</span>
+          </div>
+
+          <!-- Stepper + Add to Cart + Shop Now (NO Wishlist button) -->
+          <div class="pl-actions-row">
+            <div class="pl-stepper">
+              <button type="button" onclick="changeProductPageQty(-1)">&minus;</button>
+              <input type="number" id="plQtyInput" value="1" min="1" readonly>
+              <button type="button" onclick="changeProductPageQty(1)">&plus;</button>
+            </div>
+            <button type="button" class="pl-btn-cart" id="plAddToCartBtn" onclick="addToCartFromProductPage()">
+              🛒 Add to cart
+            </button>
+            <button type="button" class="pl-btn-shopnow" id="plShopNowBtn" onclick="shopNowFromProductPage()">
+              ⚡ Shop Now
+            </button>
+          </div>
+
+          <div style="font-size:0.86rem; color:var(--gray-700); line-height:1.6; margin-bottom:1rem;" id="plDesc"></div>
+
+          <div style="display:flex; flex-direction:column; gap:0.35rem; font-size:0.82rem; color:var(--gray-500);">
+            <div><button type="button" onclick="document.getElementById('footerSection').scrollIntoView({behavior:'smooth'});" style="background:none; border:none; padding:0; color:var(--gray-600); text-decoration:underline; cursor:pointer; font-size:0.82rem;">Terms and Conditions</button></div>
+            <div>Shipping: <strong style="color:var(--gray-800);">1-2 Days</strong></div>
+            <div id="plSkuRow" style="font-family:monospace; font-size:0.78rem;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Related Products -->
+      <div id="relatedProductsSection" style="margin-top:2.5rem; display:none;">
+        <h3 style="font-family:'Oswald',sans-serif; font-size:1.35rem; font-weight:600; color:var(--gray-900); margin-bottom:1rem;">Related Products</h3>
+        <div class="products-grid" id="relatedProductsGrid"></div>
+      </div>
+    </div>
+  </div>
 
   <footer id="footerSection">
     <div class="footer-inner">
@@ -1371,11 +1816,11 @@
         <div>
           <div class="footer-col-title">Quick Links</div>
           <ul class="footer-links">
-            <li><a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'}); return false;">Home</a></li>
+            <li><a href="#home" onclick="navigateTo('home'); return false;">Home</a></li>
             <li><a href="#footerSection" onclick="document.getElementById('footerSection').scrollIntoView({behavior:'smooth'}); return false;">About us</a></li>
-            <li><button type="button" onclick="selectCategory('All'); document.getElementById('catalogSection').scrollIntoView({behavior:'smooth'});">Products</button></li>
+            <li><button type="button" onclick="navigateTo('shop', { category: 'All', subCategory: 'All' });">Products</button></li>
+            <li><button type="button" onclick="navigateTo('shop', { category: 'Offers', subCategory: 'All' });">Offers</button></li>
             <li><button type="button" onclick="if(currentUser){openMyOrdersModal();}else{openCustomerAuthModal();}">My Orders</button></li>
-            <li><a href="admin.html">Admin Portal</a></li>
           </ul>
         </div>
 
@@ -1411,65 +1856,6 @@
       </div>
     </div>
   </footer>
-
-  <!-- Product Detail Prompt / Modal -->
-  <div class="modal-overlay" id="productDetailModal" onclick="if(event.target===this) closeProductDetailModal()">
-    <div class="modal-card" style="max-width: 660px;">
-      <div class="modal-header">
-        <h3 id="modalProdTitleHeader" style="font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1;">Product Details</h3>
-        <button class="close-btn" onclick="closeProductDetailModal()">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="detail-grid">
-          <div>
-            <div class="detail-img-box" id="modalProdImgBox">
-              <!-- Dynamically populated product photo -->
-            </div>
-          </div>
-          <div style="display:flex; flex-direction:column; justify-content:space-between; height:100%;">
-            <div>
-              <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.4rem;">
-                <span class="prod-cat-tag" id="modalProdCategory" style="position:static;">Category</span>
-                <span class="prod-cat-tag" id="modalProdSubCategory" style="position:static; background:var(--primary-light); color:var(--primary); border-color:#bbf7d0; display:none;">Brand</span>
-                <span id="modalProdSku" style="font-size:0.75rem; color:var(--gray-500); font-family:monospace;"></span>
-              </div>
-              <h2 id="modalProdName" style="font-size:1.2rem; font-weight:800; color:var(--gray-900); line-height:1.3; margin-bottom:0.4rem;">Product Name</h2>
-              <div style="font-size:1.35rem; font-weight:900; color:var(--primary); margin-bottom:0.5rem;" id="modalProdPrice">BDT 0.00</div>
-              
-              <!-- Stock Limit Alert (Shows exact stock limit when viewed / selected) -->
-              <div id="modalStockStatusBox" class="detail-stock-badge in-stock">
-                <span id="modalStockLimitText">📦 Available Stock: 10 units</span>
-              </div>
-
-              <div style="font-size:0.85rem; color:var(--gray-600); line-height:1.55; margin-bottom:1rem; max-height:120px; overflow-y:auto;" id="modalProdDesc">
-                No description available.
-              </div>
-            </div>
-
-            <div style="border-top:1px solid var(--gray-200); padding-top:0.85rem;">
-              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.85rem;">
-                <span style="font-weight:700; font-size:0.85rem; color:var(--gray-700);">Quantity:</span>
-                <div class="detail-stepper">
-                  <button type="button" onclick="changeDetailQty(-1)">&minus;</button>
-                  <input type="number" id="detailQtyInput" value="1" min="1" readonly>
-                  <button type="button" onclick="changeDetailQty(1)">&plus;</button>
-                </div>
-              </div>
-
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem;">
-                <button type="button" class="btn btn-outline" id="modalAddToCartBtn" style="justify-content:center; padding:0.65rem;" onclick="addToCartFromModal()">
-                  🛒 Add to Cart
-                </button>
-                <button type="button" class="btn btn-primary" id="modalBuyNowBtn" style="justify-content:center; padding:0.65rem;" onclick="buyNowFromModal()">
-                  ⚡ Buy Now
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- Customer Invoice Modal (View & Download PDF) -->
   <div class="modal-overlay" id="custInvoiceModal">
@@ -1691,17 +2077,47 @@
 
     let products = [];
     let cart = JSON.parse(localStorage.getItem("eem_store_cart") || "[]");
+    let currentView = "home"; // 'home' | 'shop' | 'product'
+    let lastBrowseView = "shop";
     let selectedCategory = "All";
     let selectedSubCategory = "All";
+    let currentPageProductId = null;
     let currentUser = null;
     let customerProfile = null;
     let custAuthMode = "signin";
     let myOrdersUnsub = null;
     let pendingCheckoutAfterAuth = false;
 
+    const PRESET_CATEGORIES = [
+      "Ramen & Noodles",
+      "Tea & Coffee",
+      "Sauce",
+      "Chocolates",
+      "Korean",
+      "Drinks",
+      "Canned Products"
+    ];
+
     function escapeHTML(str) {
       if (!str) return "";
       return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+    }
+
+    function escapeJsArg(str) {
+      return escapeHTML(String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"));
+    }
+
+    function formatStorePrice(val) {
+      const n = parseFloat(val) || 0;
+      return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ৳";
+    }
+
+    function isProductOffer(p) {
+      if (!p) return false;
+      const cat = (p.category || "").trim().toLowerCase();
+      const sell = parseFloat(p.sellPrice) || 0;
+      const oldP = parseFloat(p.oldPrice) || 0;
+      return Boolean(p.isOffer) || cat === "offers" || (oldP > sell && sell > 0);
     }
 
     function showToast(msg) {
@@ -1721,25 +2137,208 @@
         d.id = doc.id;
         list.push(d);
       });
-      list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+      list.sort((a, b) => (b.createdAt || b.updatedAt || "").localeCompare(a.createdAt || a.updatedAt || "") || (a.name || "").localeCompare(b.name || ""));
       products = list;
+      renderHomeSections();
       renderCategories();
       renderProducts();
+      if (currentView === "product" && currentPageProductId) {
+        renderProductLandingPage(currentPageProductId);
+      }
       renderCart();
     }, (err) => {
       console.error("Catalog load error:", err);
-      document.getElementById("productsGrid").innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:2rem; color:#dc2626;">Could not load products: ${escapeHTML(err.message)}</div>`;
+      const pg = document.getElementById("productsGrid");
+      if (pg) pg.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:2rem; color:#dc2626;">Could not load products: ${escapeHTML(err.message)}</div>`;
     });
+
+    // Multi-Page View Router (Home | Shop | Product Page)
+    function updateNavHighlights() {
+      const isOffers = currentView === "shop" && selectedCategory === "Offers";
+      const isShop = currentView === "shop" && selectedCategory !== "Offers";
+      const isHome = currentView === "home";
+
+      const mapIds = [
+        ["navLinkHome", isHome], ["mobNavHome", isHome],
+        ["navLinkShop", isShop || currentView === "product"], ["mobNavShop", isShop || currentView === "product"],
+        ["navLinkOffers", isOffers], ["mobNavOffers", isOffers]
+      ];
+      mapIds.forEach(([id, active]) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("active", active);
+      });
+    }
+
+    function showViewContainer(view) {
+      currentView = view;
+      document.getElementById("homePageView").style.display = view === "home" ? "block" : "none";
+      document.getElementById("shopPageView").style.display = view === "shop" ? "block" : "none";
+      document.getElementById("productPageView").style.display = view === "product" ? "block" : "none";
+      updateNavHighlights();
+    }
+
+    function navigateTo(view, opts = {}, pushHash = true) {
+      if (view === "shop") {
+        if (typeof opts.category === "string") selectedCategory = opts.category;
+        if (typeof opts.subCategory === "string") selectedSubCategory = opts.subCategory;
+        lastBrowseView = "shop";
+        showViewContainer("shop");
+        renderCategories();
+        renderProducts();
+        if (pushHash) {
+          window.location.hash = selectedCategory === "Offers" ? "#offers" : "#shop";
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (view === "product" && opts.id) {
+        currentPageProductId = opts.id;
+        showViewContainer("product");
+        renderProductLandingPage(opts.id);
+        if (pushHash) {
+          window.location.hash = "#product/" + encodeURIComponent(opts.id);
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        lastBrowseView = "home";
+        showViewContainer("home");
+        renderHomeSections();
+        if (pushHash) {
+          window.location.hash = "#home";
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function syncRouteFromHash() {
+      const h = (window.location.hash || "").trim();
+      if (h.startsWith("#product/")) {
+        const id = decodeURIComponent(h.slice(9));
+        navigateTo("product", { id }, false);
+      } else if (h === "#offers") {
+        navigateTo("shop", { category: "Offers", subCategory: "All" }, false);
+      } else if (h === "#shop" || h === "#catalogSection") {
+        navigateTo("shop", {}, false);
+      } else {
+        navigateTo("home", {}, false);
+      }
+    }
+
+    window.addEventListener("hashchange", syncRouteFromHash);
+
+    function handleSearchInput() {
+      const q = (document.getElementById("storeSearchInput").value || "").trim();
+      if (q && currentView !== "shop") {
+        selectedCategory = "All";
+        selectedSubCategory = "All";
+        showViewContainer("shop");
+        renderCategories();
+      }
+      renderProducts();
+    }
+
+    function buildProductCardHTML(p, opts = {}) {
+      const stock = parseInt(p.stock) || 0;
+      const price = parseFloat(p.sellPrice) || 0;
+      const oldPrice = parseFloat(p.oldPrice) || 0;
+      const outOfStock = stock <= 0;
+      const onOffer = isProductOffer(p);
+
+      // Stock limit hidden from card photo: only show Sold Out or SALE badge
+      const topRightBadge = outOfStock
+        ? `<span class="prod-stock-tag" style="background:#fee2e2; color:#b91c1c;">Sold Out</span>`
+        : (onOffer ? `<span class="sale-corner-badge">SALE</span>` : ``);
+
+      const imgHtml = p.imageUrl
+        ? `<img src="${escapeHTML(p.imageUrl)}" alt="${escapeHTML(p.name)}" onerror="this.style.display='none'">`
+        : `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#0c4026" stroke-width="1.3" opacity="0.45"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`;
+
+      const priceHtml = oldPrice > price
+        ? `<span class="price-old">${formatStorePrice(oldPrice)}</span><span class="prod-price">${formatStorePrice(price)}</span>`
+        : `<span class="prod-price">${formatStorePrice(price)}</span>`;
+
+      if (opts.minimal) {
+        return `
+          <div class="product-card" onclick="openProductDetailModal('${p.id}')">
+            <div class="prod-img-box" style="height:150px;">
+              ${imgHtml}
+              ${topRightBadge}
+            </div>
+            <div class="prod-body" style="padding:0.65rem; gap:0.3rem;">
+              <div class="prod-title" style="height:2.15rem;" title="${escapeHTML(p.name)}">${escapeHTML(p.name)}</div>
+              <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.25rem;">
+                ${priceHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="product-card" onclick="openProductDetailModal('${p.id}')">
+          <div class="prod-img-box">
+            ${imgHtml}
+            ${p.category ? `<span class="prod-cat-tag">${escapeHTML(p.category)}</span>` : ""}
+            ${topRightBadge}
+          </div>
+          <div class="prod-body">
+            <div>
+              <div class="prod-title" title="${escapeHTML(p.name)}">${escapeHTML(p.name)}</div>
+            </div>
+            <div class="prod-footer">
+              <div style="display:flex; flex-direction:column; min-width:0;">
+                ${oldPrice > price ? `<span class="price-old" style="font-size:0.68rem;">${formatStorePrice(oldPrice)}</span>` : ""}
+                <div class="prod-price">${formatStorePrice(price)}</div>
+              </div>
+              <button class="btn btn-primary prod-quick-btn" ${outOfStock ? "disabled style='opacity:0.5; cursor:not-allowed;'" : ""} onclick="event.stopPropagation(); addToCart('${p.id}', 1)" title="${outOfStock ? 'Sold Out' : 'Add to Cart'}">
+                ${outOfStock ? "Sold Out" : "+ Cart"}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHomeSections() {
+      const naGrid = document.getElementById("newArrivalsGrid");
+      const offGrid = document.getElementById("homeOffersGrid");
+      if (!naGrid) return;
+
+      if (products.length === 0) {
+        naGrid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:2rem; color:var(--gray-500);">Loading recent products...</div>`;
+        if (offGrid) offGrid.innerHTML = "";
+        return;
+      }
+
+      // Recent / New Arrivals: first 10 newest products
+      const recentList = products.slice(0, 10);
+      naGrid.innerHTML = recentList.map(p => buildProductCardHTML(p, { minimal: true })).join("");
+
+      // Offers section
+      if (offGrid) {
+        const offerItems = products.filter(isProductOffer);
+        if (offerItems.length > 0) {
+          offGrid.innerHTML = offerItems.slice(0, 10).map(p => buildProductCardHTML(p)).join("");
+        } else {
+          offGrid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:2rem; color:var(--gray-500);">Special seasonal offers will appear here soon. <button type="button" class="explore-all-link" style="margin-left:0.5rem;" onclick="navigateTo('shop', { category: 'All', subCategory: 'All' })">Browse all products &rarr;</button></div>`;
+        }
+      }
+    }
 
     function renderCategories() {
       const catCounts = { "All": products.length };
       const subCatsByCat = {}; // { [cat]: { [subCat]: count } }
       const allSubCats = {}; // { [subCat]: count }
+      const offerCount = products.filter(isProductOffer).length;
+
+      // Seed preset categories first so exact sidebar order is maintained
+      const orderedCats = ["All", ...PRESET_CATEGORIES];
 
       products.forEach(p => {
         const c = (p.category && p.category.trim()) ? p.category.trim() : "General";
         const sc = (p.subCategory && p.subCategory.trim()) ? p.subCategory.trim() : "";
         catCounts[c] = (catCounts[c] || 0) + 1;
+        if (c !== "Offers" && !orderedCats.includes(c)) {
+          orderedCats.push(c);
+        }
         if (sc) {
           if (!subCatsByCat[c]) subCatsByCat[c] = {};
           subCatsByCat[c][sc] = (subCatsByCat[c][sc] || 0) + 1;
@@ -1747,23 +2346,27 @@
         }
       });
 
+      // Ensure "Offers" appears at the very bottom of Categories list
+      orderedCats.push("Offers");
+      catCounts["Offers"] = offerCount;
+
       const bar = document.getElementById("categoryBar");
       if (bar) {
-        bar.innerHTML = Object.keys(catCounts).map(c => {
-          const isCatActive = selectedCategory === c && selectedSubCategory === "All";
-          const subMap = c !== "All" ? (subCatsByCat[c] || {}) : {};
+        bar.innerHTML = orderedCats.map(c => {
+          const isSelectedCat = selectedCategory === c;
+          const subMap = (c !== "All" && c !== "Offers") ? (subCatsByCat[c] || {}) : {};
           const subKeys = Object.keys(subMap).sort();
 
+          // Dropdown behavior: only show sub-categories when this category is clicked/selected
           let subHtml = "";
-          if (subKeys.length > 0) {
+          if (subKeys.length > 0 && isSelectedCat) {
             subHtml = `
               <div class="subcat-list">
                 ${subKeys.map(sc => {
-                  const isSubActive = selectedCategory === c && selectedSubCategory === sc;
+                  const isSubActive = isSelectedCat && selectedSubCategory === sc;
                   return `
-                    <button class="subcat-item-btn ${isSubActive ? 'active' : ''}" onclick="selectCategory('${escapeHTML(c)}', '${escapeHTML(sc)}')">
-                      <span>↳ ${escapeHTML(sc)}</span>
-                      <span class="cat-item-count">${subMap[sc]}</span>
+                    <button class="subcat-item-btn ${isSubActive ? 'active' : ''}" onclick="selectCategory('${escapeJsArg(c)}', '${escapeJsArg(sc)}')">
+                      <span>${escapeHTML(sc)}</span>
                     </button>
                   `;
                 }).join("")}
@@ -1773,9 +2376,8 @@
 
           return `
             <div>
-              <button class="cat-item-btn ${isCatActive ? 'active' : (selectedCategory === c ? 'active' : '')}" onclick="selectCategory('${escapeHTML(c)}', 'All')">
-                <span>${c === 'All' ? '🛒 All Products' : escapeHTML(c)}</span>
-                <span class="cat-item-count">${catCounts[c]}</span>
+              <button class="cat-item-btn ${isSelectedCat ? 'active' : ''}" onclick="selectCategory('${escapeJsArg(c)}', 'All')">
+                <span>${c === 'All' ? 'All Products' : escapeHTML(c)}</span>
               </button>
               ${subHtml}
             </div>
@@ -1783,20 +2385,36 @@
         }).join("");
       }
 
-      // Render Sub-Category / Brand Chips bar above products grid
+      // Render Breadcrumb matching Mockup: Products / Category / Subcategory
+      const bc = document.getElementById("shopBreadcrumb");
+      if (bc) {
+        let html = `<button type="button" class="breadcrumb-link" onclick="selectCategory('All', 'All')">Products</button>`;
+        if (selectedCategory !== "All") {
+          html += ` <span class="breadcrumb-sep">/</span> `;
+          if (selectedSubCategory === "All") {
+            html += `<span class="breadcrumb-current">${escapeHTML(selectedCategory)}</span>`;
+          } else {
+            html += `<button type="button" class="breadcrumb-link" onclick="selectCategory('${escapeJsArg(selectedCategory)}', 'All')">${escapeHTML(selectedCategory)}</button>`;
+            html += ` <span class="breadcrumb-sep">/</span> <span class="breadcrumb-current">${escapeHTML(selectedSubCategory)}</span>`;
+          }
+        }
+        bc.innerHTML = html;
+      }
+
+      // Render Sub-Category / Brand Chips bar ONLY when a specific category is clicked
       const chipsBar = document.getElementById("subCategoryChipsBar");
       if (chipsBar) {
-        const activeSubMap = selectedCategory === "All" ? allSubCats : (subCatsByCat[selectedCategory] || {});
+        const activeSubMap = (selectedCategory !== "All" && selectedCategory !== "Offers") ? (subCatsByCat[selectedCategory] || {}) : {};
         const subKeys = Object.keys(activeSubMap).sort();
         if (subKeys.length > 0) {
           chipsBar.classList.add("active");
           chipsBar.innerHTML = `
-            <span style="font-size:0.78rem; font-weight:700; color:var(--gray-500); margin-right:0.2rem;">Brand / Sub-Category:</span>
-            <button class="subcat-chip ${selectedSubCategory === 'All' ? 'active' : ''}" onclick="selectCategory('${escapeHTML(selectedCategory)}', 'All')">
+            <span style="font-size:0.78rem; font-weight:700; color:var(--gray-500); margin-right:0.2rem;">Sub-Category:</span>
+            <button class="subcat-chip ${selectedSubCategory === 'All' ? 'active' : ''}" onclick="selectCategory('${escapeJsArg(selectedCategory)}', 'All')">
               All (${catCounts[selectedCategory] || 0})
             </button>
             ${subKeys.map(sc => `
-              <button class="subcat-chip ${selectedSubCategory === sc ? 'active' : ''}" onclick="selectCategory('${escapeHTML(selectedCategory)}', '${escapeHTML(sc)}')">
+              <button class="subcat-chip ${selectedSubCategory === sc ? 'active' : ''}" onclick="selectCategory('${escapeJsArg(selectedCategory)}', '${escapeJsArg(sc)}')">
                 ${escapeHTML(sc)} (${activeSubMap[sc]})
               </button>
             `).join("")}
@@ -1811,7 +2429,7 @@
       const countEl = document.getElementById("categoryProductCount");
       if (heading) {
         let title = selectedCategory === "All" ? "All Products" : selectedCategory;
-        if (selectedSubCategory !== "All") title += ` → ${selectedSubCategory}`;
+        if (selectedSubCategory !== "All") title = selectedSubCategory;
         heading.textContent = title;
       }
       if (countEl) {
@@ -1820,25 +2438,38 @@
           : (selectedCategory === "All" ? (allSubCats[selectedSubCategory] || 0) : ((subCatsByCat[selectedCategory] || {})[selectedSubCategory] || 0));
         countEl.textContent = `${activeCount} items available`;
       }
+      updateNavHighlights();
     }
 
     function selectCategory(cat, subCat = "All") {
       selectedCategory = cat;
       selectedSubCategory = subCat;
-      renderCategories();
-      renderProducts();
+      if (currentView !== "shop") {
+        navigateTo("shop", { category: cat, subCategory: subCat });
+      } else {
+        window.location.hash = cat === "Offers" ? "#offers" : "#shop";
+        renderCategories();
+        renderProducts();
+      }
     }
 
     let currentDetailProduct = null;
 
     function renderProducts() {
       const grid = document.getElementById("productsGrid");
+      if (!grid) return;
       const q = (document.getElementById("storeSearchInput").value || "").toLowerCase().trim();
 
       const filtered = products.filter(p => {
         const pCat = (p.category && p.category.trim()) ? p.category.trim() : "General";
         const pSub = (p.subCategory && p.subCategory.trim()) ? p.subCategory.trim() : "";
-        if (selectedCategory !== "All" && pCat !== selectedCategory) return false;
+
+        if (selectedCategory === "Offers") {
+          if (!isProductOffer(p)) return false;
+        } else if (selectedCategory !== "All" && pCat !== selectedCategory) {
+          return false;
+        }
+
         if (selectedSubCategory !== "All" && pSub !== selectedSubCategory) return false;
         if (q &&
             !(p.name || "").toLowerCase().includes(q) &&
@@ -1854,85 +2485,84 @@
       }
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:3rem; color:var(--gray-500);">No products found.</div>`;
+        grid.innerHTML = `
+          <div style="grid-column:1/-1; text-align:center; padding:3rem; color:var(--gray-500);">
+            <div style="font-size:1.05rem; font-weight:700; color:var(--gray-700); margin-bottom:0.4rem;">No products found in this category.</div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="selectCategory('All', 'All')">Browse All Products</button>
+          </div>
+        `;
         return;
       }
 
-      grid.innerHTML = filtered.map(p => {
-        const stock = parseInt(p.stock) || 0;
-        const price = parseFloat(p.sellPrice) || 0;
-        const outOfStock = stock <= 0;
-        // Do NOT show stock limit on photo: only show Sold Out if out of stock
-        const stockBadge = outOfStock
-          ? `<span class="prod-stock-tag" style="background:#fee2e2; color:#b91c1c;">Sold Out</span>`
-          : ``;
-
-        const imgHtml = p.imageUrl
-          ? `<img src="${escapeHTML(p.imageUrl)}" alt="${escapeHTML(p.name)}" onerror="this.style.display='none'">`
-          : `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="1.3" opacity="0.45"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`;
-
-        return `
-          <div class="product-card" onclick="openProductDetailModal('${p.id}')">
-            <div class="prod-img-box">
-              ${imgHtml}
-              ${p.category ? `<span class="prod-cat-tag">${escapeHTML(p.category)}</span>` : ""}
-              ${stockBadge}
-            </div>
-            <div class="prod-body">
-              <div>
-                <div class="prod-title" title="${escapeHTML(p.name)}">${escapeHTML(p.name)}</div>
-              </div>
-              <div class="prod-footer">
-                <div class="prod-price">BDT ${price.toFixed(2)}</div>
-                <button class="btn btn-primary prod-quick-btn" ${outOfStock ? "disabled style='opacity:0.5; cursor:not-allowed;'" : ""} onclick="event.stopPropagation(); addToCart('${p.id}', 1)" title="${outOfStock ? 'Sold Out' : 'Add to Cart'}">
-                  ${outOfStock ? "Sold Out" : "+ Cart"}
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
+      grid.innerHTML = filtered.map(p => buildProductCardHTML(p)).join("");
     }
 
-    // Product Detail Prompt Functions
+    // Page 3: Dedicated Product Landing Page (Replaces popup modal, removes Wishlist, adds Shop Now)
     function openProductDetailModal(prodId) {
+      navigateTo("product", { id: prodId });
+    }
+
+    function goBackFromProduct() {
+      navigateTo("shop", { category: selectedCategory, subCategory: selectedSubCategory });
+    }
+
+    function renderProductLandingPage(prodId) {
       const prod = products.find(p => p.id === prodId);
-      if (!prod) return;
+      if (!prod) {
+        document.getElementById("plTitle").textContent = "Loading product...";
+        return;
+      }
       currentDetailProduct = prod;
 
       const stock = parseInt(prod.stock) || 0;
       const price = parseFloat(prod.sellPrice) || 0;
+      const oldPrice = parseFloat(prod.oldPrice) || 0;
       const outOfStock = stock <= 0;
+      const cat = (prod.category && prod.category.trim()) ? prod.category.trim() : "General";
+      const subCat = (prod.subCategory && prod.subCategory.trim()) ? prod.subCategory.trim() : "";
 
-      document.getElementById("modalProdTitleHeader").textContent = prod.name;
-      document.getElementById("modalProdName").textContent = prod.name;
-      document.getElementById("modalProdCategory").textContent = prod.category || "General";
-      const subEl = document.getElementById("modalProdSubCategory");
-      if (subEl) {
-        if (prod.subCategory && prod.subCategory.trim()) {
-          subEl.textContent = "↳ " + prod.subCategory.trim();
-          subEl.style.display = "inline-block";
-        } else {
-          subEl.style.display = "none";
+      // Breadcrumb: All products / Category / Subcategory / Product Name
+      const pb = document.getElementById("productBreadcrumb");
+      if (pb) {
+        let html = `<button type="button" class="breadcrumb-link" onclick="navigateTo('shop', { category: 'All', subCategory: 'All' })">All products</button>`;
+        html += ` <span class="breadcrumb-sep">/</span> <button type="button" class="breadcrumb-link" onclick="navigateTo('shop', { category: '${escapeJsArg(cat)}', subCategory: 'All' })">${escapeHTML(cat)}</button>`;
+        if (subCat) {
+          html += ` <span class="breadcrumb-sep">/</span> <button type="button" class="breadcrumb-link" onclick="navigateTo('shop', { category: '${escapeJsArg(cat)}', subCategory: '${escapeJsArg(subCat)}' })">${escapeHTML(subCat)}</button>`;
         }
+        html += ` <span class="breadcrumb-sep">/</span> <span class="breadcrumb-current">${escapeHTML(prod.name)}</span>`;
+        pb.innerHTML = html;
       }
-      document.getElementById("modalProdSku").textContent = prod.sku ? `SKU: ${prod.sku}` : "";
-      document.getElementById("modalProdPrice").textContent = `BDT ${price.toFixed(2)}`;
-      document.getElementById("modalProdDesc").textContent = prod.description || "Fresh, authentic quality guaranteed from Elevation Express Mart.";
 
-      const imgBox = document.getElementById("modalProdImgBox");
+      document.getElementById("plTitle").textContent = prod.name;
+      document.getElementById("plPrice").textContent = formatStorePrice(price);
+
+      const oldEl = document.getElementById("plOldPrice");
+      const saleBadge = document.getElementById("plSaleBadge");
+      if (oldPrice > price) {
+        oldEl.textContent = formatStorePrice(oldPrice);
+        oldEl.style.display = "inline";
+        saleBadge.style.display = "inline-block";
+      } else {
+        oldEl.style.display = "none";
+        saleBadge.style.display = isProductOffer(prod) ? "inline-block" : "none";
+      }
+
+      document.getElementById("plDesc").textContent = prod.description || "Fresh, authentic imported quality guaranteed from Elevation Express Mart.";
+      document.getElementById("plSkuRow").textContent = prod.sku ? `SKU: ${prod.sku}` : "";
+
+      const imgBox = document.getElementById("plImgBox");
       if (prod.imageUrl) {
         imgBox.innerHTML = `<img src="${escapeHTML(prod.imageUrl)}" alt="${escapeHTML(prod.name)}">`;
       } else {
-        imgBox.innerHTML = `<svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="1.3" opacity="0.4"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`;
+        imgBox.innerHTML = `<svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#0c4026" stroke-width="1.2" opacity="0.35"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`;
       }
 
-      // Stock limit display
-      const stockBox = document.getElementById("modalStockStatusBox");
-      const stockText = document.getElementById("modalStockLimitText");
-      const addBtn = document.getElementById("modalAddToCartBtn");
-      const buyBtn = document.getElementById("modalBuyNowBtn");
-      const qtyInput = document.getElementById("detailQtyInput");
+      // Stock limit display (Shown on Product Page, NOT on grid photos)
+      const stockBox = document.getElementById("plStockStatusBox");
+      const stockText = document.getElementById("plStockLimitText");
+      const addBtn = document.getElementById("plAddToCartBtn");
+      const buyBtn = document.getElementById("plShopNowBtn");
+      const qtyInput = document.getElementById("plQtyInput");
       qtyInput.value = 1;
 
       if (outOfStock) {
@@ -1951,18 +2581,24 @@
         buyBtn.style.opacity = "1";
       }
 
-      document.getElementById("productDetailModal").classList.add("active");
+      // Render Related Products
+      const relSection = document.getElementById("relatedProductsSection");
+      const relGrid = document.getElementById("relatedProductsGrid");
+      if (relSection && relGrid) {
+        const related = products.filter(p => p.id !== prod.id && (((p.category || "General").trim() === cat) || (subCat && (p.subCategory || "").trim() === subCat))).slice(0, 5);
+        if (related.length > 0) {
+          relSection.style.display = "block";
+          relGrid.innerHTML = related.map(p => buildProductCardHTML(p)).join("");
+        } else {
+          relSection.style.display = "none";
+        }
+      }
     }
 
-    function closeProductDetailModal() {
-      document.getElementById("productDetailModal").classList.remove("active");
-      currentDetailProduct = null;
-    }
-
-    function changeDetailQty(delta) {
+    function changeProductPageQty(delta) {
       if (!currentDetailProduct) return;
       const stock = parseInt(currentDetailProduct.stock) || 0;
-      const input = document.getElementById("detailQtyInput");
+      const input = document.getElementById("plQtyInput");
       let val = parseInt(input.value) || 1;
       val += delta;
       if (val < 1) val = 1;
@@ -1973,24 +2609,22 @@
       input.value = val;
     }
 
-    function addToCartFromModal() {
+    function addToCartFromProductPage() {
       if (!currentDetailProduct) return;
-      const qty = parseInt(document.getElementById("detailQtyInput").value) || 1;
-      const success = addToCart(currentDetailProduct.id, qty);
-      if (success) {
-        closeProductDetailModal();
-      }
+      const qty = parseInt(document.getElementById("plQtyInput").value) || 1;
+      addToCart(currentDetailProduct.id, qty);
     }
 
-    function buyNowFromModal() {
+    function shopNowFromProductPage() {
       if (!currentDetailProduct) return;
-      const qty = parseInt(document.getElementById("detailQtyInput").value) || 1;
+      const qty = parseInt(document.getElementById("plQtyInput").value) || 1;
       const success = addToCart(currentDetailProduct.id, qty);
       if (success) {
-        closeProductDetailModal();
         proceedToCheckout();
       }
     }
+
+    syncRouteFromHash();
 
     // 2. Cart Management
     function saveCart() {

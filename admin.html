@@ -2275,13 +2275,17 @@
         </form>
 
         <div style="border-top:1px solid var(--gray-200); padding-top:1rem;">
+          <div style="font-size:0.84rem; font-weight:700; color:var(--gray-800); margin-bottom:0.35rem;">Authorized Admins</div>
+          <div id="authorizedAdminsList" style="display:flex; flex-direction:column; gap:0.4rem; margin-bottom:0.9rem; max-height:140px; overflow-y:auto;"></div>
+
           <div style="font-size:0.84rem; font-weight:700; color:var(--gray-800); margin-bottom:0.35rem;">Authorize Another Admin Account</div>
           <p style="font-size:0.76rem; color:var(--gray-500); margin-bottom:0.65rem;">Public Admin signup is disabled so customers cannot access this portal. Only add trusted staff emails here.</p>
+          <div id="adminProvisionStatus" style="display:none; padding:0.6rem 0.75rem; border-radius:8px; font-size:0.78rem; margin-bottom:0.65rem;"></div>
           <form onsubmit="provisionNewAdminAccount(event)" style="display:flex; flex-direction:column; gap:0.55rem;">
             <input type="text" id="newAdminName" class="form-control" placeholder="Staff Admin Name" required>
             <input type="email" id="newAdminEmail" class="form-control" placeholder="staff-admin@example.com" required>
             <input type="password" id="newAdminPassword" class="form-control" placeholder="Password (min 6 characters)" required minlength="6">
-            <button type="submit" class="btn btn-outline btn-sm" id="btnProvisionAdmin" style="align-self:flex-start;">+ Create Authorized Admin</button>
+            <button type="submit" class="btn btn-outline btn-sm" id="btnProvisionAdmin" style="align-self:flex-start;">+ Create / Authorize Admin</button>
           </form>
         </div>
       </div>
@@ -2550,7 +2554,37 @@
           adminProfile = admDoc.data();
           return { ok: true };
         }
-        if (PRIMARY_ADMIN_EMAILS.includes(emailLower)) {
+
+        if (!PRIMARY_ADMIN_EMAILS.includes(emailLower)) {
+          const custDoc = await cloudDB.collection(CUSTOMERS_COLLECTION).doc(user.uid).get();
+          if (custDoc.exists) {
+            return { ok: false, reason: "Access Denied: Customer accounts cannot access the Admin Portal. Please use the Online Storefront." };
+          }
+          // Check pre-authorized email invite in elevation_admins
+          const preSnap = await cloudDB.collection(ADMINS_COLLECTION).where("emailLower", "==", emailLower).limit(3).get();
+          let matchedPre = null;
+          preSnap.forEach(d => {
+            if (d.data()?.role === "admin") matchedPre = d;
+          });
+          if (matchedPre) {
+            const preData = matchedPre.data();
+            adminProfile = {
+              uid: user.uid,
+              email: user.email,
+              emailLower,
+              name: preData.name || "Store Admin",
+              role: "admin",
+              addedBy: preData.addedBy || "",
+              createdAt: preData.createdAt || new Date().toISOString(),
+              updatedAt: new Date().toISOString()
+            };
+            await cloudDB.collection(ADMINS_COLLECTION).doc(user.uid).set(adminProfile, { merge: true });
+            if (matchedPre.id !== user.uid) {
+              try { await cloudDB.collection(ADMINS_COLLECTION).doc(matchedPre.id).delete(); } catch (e) {}
+            }
+            return { ok: true };
+          }
+        } else {
           adminProfile = {
             uid: user.uid,
             email: user.email,
@@ -2562,10 +2596,6 @@
           };
           await cloudDB.collection(ADMINS_COLLECTION).doc(user.uid).set(adminProfile, { merge: true });
           return { ok: true };
-        }
-        const custDoc = await cloudDB.collection(CUSTOMERS_COLLECTION).doc(user.uid).get();
-        if (custDoc.exists) {
-          return { ok: false, reason: "Access Denied: Customer accounts cannot access the Admin Portal. Please use the Online Storefront." };
         }
       } catch (err) {
         console.error("Admin check notice:", err);
@@ -2692,6 +2722,48 @@
       }
     }
 
+    async function loadAuthorizedAdminsList() {
+      const box = document.getElementById("authorizedAdminsList");
+      if (!box || !cloudDB) return;
+      try {
+        const snap = await cloudDB.collection(ADMINS_COLLECTION).get();
+        const items = [];
+        snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+        if (items.length === 0) {
+          box.innerHTML = `<div style="font-size:0.78rem; color:var(--gray-500);">Only owner (${escapeHTML(currentUser?.email || "")})</div>`;
+          return;
+        }
+        box.innerHTML = items.map(a => {
+          const isMe = a.id === currentUser?.uid || (a.emailLower && a.emailLower === (currentUser?.email || "").toLowerCase());
+          const isPrimary = a.emailLower && PRIMARY_ADMIN_EMAILS.includes(a.emailLower);
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.42rem 0.65rem; background:var(--gray-50); border:1px solid var(--gray-200); border-radius:6px; font-size:0.78rem;">
+              <div style="min-width:0;">
+                <strong style="color:var(--gray-900);">${escapeHTML(a.name || "Admin")}</strong>
+                <span style="color:var(--gray-500); margin-left:0.25rem;">(${escapeHTML(a.email || a.id)})</span>
+                ${a.isPreAuthorized ? `<span class="badge-pill" style="background:#fef3c7; color:#92400e; font-size:0.65rem; margin-left:0.3rem;">Pending Login</span>` : ""}
+              </div>
+              ${(!isMe && !isPrimary) ? `<button type="button" onclick="revokeAdminAccess('${escapeHTML(a.id)}')" style="background:none; border:none; color:var(--danger); font-size:0.74rem; font-weight:700; cursor:pointer; flex-shrink:0;">Remove</button>` : `<span style="font-size:0.7rem; color:var(--primary); font-weight:700; flex-shrink:0;">Active</span>`}
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        box.innerHTML = `<div style="font-size:0.76rem; color:var(--gray-500);">Unable to load admin list.</div>`;
+      }
+    }
+
+    async function revokeAdminAccess(docId) {
+      if (!cloudDB || !docId) return;
+      if (!confirm("Remove Admin access for this account?")) return;
+      try {
+        await cloudDB.collection(ADMINS_COLLECTION).doc(docId).delete();
+        showToast("Admin access removed.");
+        loadAuthorizedAdminsList();
+      } catch (err) {
+        alert("Failed to remove admin access: " + err.message);
+      }
+    }
+
     function openAdminProfileModal() {
       if (!currentUser) return;
       document.getElementById("adminProfileEmail").value = currentUser.email || "";
@@ -2699,11 +2771,24 @@
       document.getElementById("newAdminName").value = "";
       document.getElementById("newAdminEmail").value = "";
       document.getElementById("newAdminPassword").value = "";
+      const st = document.getElementById("adminProvisionStatus");
+      if (st) st.style.display = "none";
       document.getElementById("adminProfileModal").classList.add("active");
+      loadAuthorizedAdminsList();
     }
 
     function closeAdminProfileModal() {
       document.getElementById("adminProfileModal").classList.remove("active");
+    }
+
+    function showAdminProvisionStatus(msg, isError = false) {
+      const st = document.getElementById("adminProvisionStatus");
+      if (!st) return;
+      st.style.display = "block";
+      st.style.background = isError ? "#fef2f2" : "#ecfdf5";
+      st.style.color = isError ? "#b91c1c" : "#065f46";
+      st.style.border = isError ? "1px solid #fecaca" : "1px solid #a7f3d0";
+      st.textContent = msg;
     }
 
     async function saveAdminProfile(e) {
@@ -2722,6 +2807,7 @@
         await cloudDB.collection(ADMINS_COLLECTION).doc(currentUser.uid).set(patch, { merge: true });
         adminProfile = { ...(adminProfile || {}), ...patch };
         document.getElementById("userEmailText").textContent = name;
+        loadAuthorizedAdminsList();
         showToast("Admin profile updated!");
       } catch (err) {
         alert("Failed to save Admin profile: " + err.message);
@@ -2731,46 +2817,87 @@
     async function provisionNewAdminAccount(e) {
       e.preventDefault();
       if (!currentUser || !cloudDB) return;
-      const name = document.getElementById("newAdminName").value.trim();
+      const name = document.getElementById("newAdminName").value.trim() || "Store Admin";
       const email = document.getElementById("newAdminEmail").value.trim();
+      const emailLower = email.toLowerCase();
       const password = document.getElementById("newAdminPassword").value;
       const btn = document.getElementById("btnProvisionAdmin");
+      const st = document.getElementById("adminProvisionStatus");
+      if (st) st.style.display = "none";
 
       try {
         btn.disabled = true;
-        btn.textContent = "Creating Admin...";
+        btn.textContent = "Checking & Creating...";
+
+        // 1. Refuse if this email belongs to a Customer account so Admin and Customer stay strictly separate
+        const [custLowerSnap, custExactSnap] = await Promise.all([
+          cloudDB.collection(CUSTOMERS_COLLECTION).where("emailLower", "==", emailLower).limit(1).get(),
+          cloudDB.collection(CUSTOMERS_COLLECTION).where("email", "==", email).limit(1).get()
+        ]);
+        if (!custLowerSnap.empty || !custExactSnap.empty) {
+          showAdminProvisionStatus("This email is already registered as a Customer account. Please use a separate email for Admin access so Admin and Customer profiles remain separate.", true);
+          return;
+        }
+
         const helperApp = firebase.apps.find(a => a.name === "eem_admin_provision") || firebase.initializeApp(PRESET_FIREBASE_CONFIG, "eem_admin_provision");
         const helperAuth = helperApp.auth();
-        let cred;
+        let cred = null;
+        let preAuthorizedOnly = false;
+
         try {
           cred = await helperAuth.createUserWithEmailAndPassword(email, password);
-        } catch (err) {
-          if (err.code === "auth/email-already-in-use") {
-            cred = await helperAuth.signInWithEmailAndPassword(email, password);
+        } catch (createErr) {
+          if (createErr.code === "auth/email-already-in-use") {
+            try {
+              cred = await helperAuth.signInWithEmailAndPassword(email, password);
+            } catch (signInErr) {
+              // Email already exists in Firebase Auth with a different password -> pre-authorize by email in elevation_admins
+              preAuthorizedOnly = true;
+            }
           } else {
-            throw err;
+            throw createErr;
           }
         }
-        await cloudDB.collection(ADMINS_COLLECTION).doc(cred.user.uid).set({
-          uid: cred.user.uid,
-          email: cred.user.email,
-          emailLower: (cred.user.email || "").toLowerCase(),
-          name: name || "Store Admin",
-          role: "admin",
-          addedBy: currentUser.email,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString()
-        }, { merge: true });
-        await helperAuth.signOut();
+
+        if (cred && cred.user) {
+          await cloudDB.collection(ADMINS_COLLECTION).doc(cred.user.uid).set({
+            uid: cred.user.uid,
+            email: cred.user.email,
+            emailLower,
+            name,
+            role: "admin",
+            addedBy: currentUser.email,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+          await helperAuth.signOut();
+          showAdminProvisionStatus(`Authorized Admin account created for ${email}! They can now sign in on this Admin Portal.`);
+          showToast(`Authorized Admin account added for ${email}!`);
+        } else if (preAuthorizedOnly) {
+          const preDocId = "pre_" + emailLower.replace(/[^a-z0-9]/g, "_");
+          await cloudDB.collection(ADMINS_COLLECTION).doc(preDocId).set({
+            email,
+            emailLower,
+            name,
+            role: "admin",
+            isPreAuthorized: true,
+            addedBy: currentUser.email,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+          showAdminProvisionStatus(`${email} already has an existing Firebase login with an older password, so it has now been authorized as an Admin! Have them sign in using their existing password (or click "Forgot Password?" on the Admin Sign In screen).`);
+          showToast(`Admin access authorized for ${email}!`);
+        }
+
         document.getElementById("newAdminName").value = "";
         document.getElementById("newAdminEmail").value = "";
         document.getElementById("newAdminPassword").value = "";
-        showToast(`Authorized Admin account added for ${email}!`);
+        loadAuthorizedAdminsList();
       } catch (err) {
-        alert("Could not create Admin account: " + err.message);
+        showAdminProvisionStatus("Could not create Admin account: " + err.message, true);
       } finally {
         btn.disabled = false;
-        btn.textContent = "+ Create Authorized Admin";
+        btn.textContent = "+ Create / Authorize Admin";
       }
     }
 

@@ -11,7 +11,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 
-  <!-- html2pdf: client-side PDF download (no server needed) -->
+  <!-- jsPDF + html2pdf: crisp vector client-side PDF download (no server needed) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
   <style>
@@ -5707,6 +5708,290 @@
       document.getElementById("invoiceModal").classList.remove("active");
     }
 
+    async function loadLogoAsDataUrl(src = "logo.jpg") {
+      return new Promise((resolve) => {
+        try {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          const timer = setTimeout(() => resolve(null), 1800);
+          img.onload = () => {
+            clearTimeout(timer);
+            try {
+              const canvas = document.createElement("canvas");
+              canvas.width = img.naturalWidth || 160;
+              canvas.height = img.naturalHeight || 160;
+              const ctx = canvas.getContext("2d");
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.drawImage(img, 0, 0);
+              resolve(canvas.toDataURL("image/jpeg", 0.92));
+            } catch (e) {
+              resolve(null);
+            }
+          };
+          img.onerror = () => {
+            clearTimeout(timer);
+            resolve(null);
+          };
+          img.src = src;
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function generateVectorInvoicePdf(record, filename) {
+      const jsPDFCtor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+      if (!jsPDFCtor) return false;
+
+      const doc = new jsPDFCtor({ orientation: "portrait", unit: "mm", format: "a4" });
+      const shopName = document.getElementById("shopTitle")?.textContent.replace(" Account Management", "").trim() || "Elevation Express Mart";
+      const logoData = await loadLogoAsDataUrl("logo.jpg");
+
+      let formattedDate = record.orderDate || "";
+      try {
+        if (record.orderDate) {
+          const d = new Date(record.orderDate + "T00:00:00");
+          formattedDate = d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+        }
+      } catch (e) {}
+
+      let itemsList = [];
+      if (Array.isArray(record.items) && record.items.length > 0) {
+        itemsList = record.items;
+      } else {
+        itemsList = [{ name: record.productDetails || "Standard Product Item", quantity: 1, price: record.totalBill || 0, total: record.totalBill || 0 }];
+      }
+
+      const subtotal = record.subtotal !== undefined ? record.subtotal : (record.totalBill - (record.deliveryCharge || 0));
+      const deliveryCharge = record.deliveryCharge !== undefined ? record.deliveryCharge : 70;
+      const discount = parseFloat(record.discount) || 0;
+      const totalBill = parseFloat(record.totalBill) || 0;
+
+      // Top Header (Left: Logo + Store Name | Right: INVOICE meta)
+      if (logoData) {
+        doc.addImage(logoData, "JPEG", 14, 13, 15, 15);
+      } else {
+        doc.setFillColor(45, 106, 45);
+        doc.roundedRect(14, 13, 15, 15, 2, 2, "F");
+        doc.setTextColor(255, 255, 255);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8.5);
+        doc.text("EEM", 21.5, 22, { align: "center" });
+      }
+
+      doc.setTextColor(45, 106, 45);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10.5);
+      doc.text(shopName, 14, 33);
+      doc.setTextColor(100, 116, 139);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7.5);
+      doc.text("Quality Food Items & Everyday Essentials", 14, 37);
+
+      // Right Title
+      doc.setFillColor(45, 106, 45);
+      doc.rect(159, 13.5, 1.1, 6.5, "F");
+      doc.setTextColor(30, 41, 59);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(18);
+      doc.text("INVOICE", 196, 19.5, { align: "right" });
+
+      doc.setTextColor(45, 106, 45);
+      doc.setFontSize(10);
+      doc.text(`# ${record.invoiceNo || "EEM#25255"}`, 196, 25.5, { align: "right" });
+
+      const drawRightMetaLine = (label, val, yPos) => {
+        const valStr = String(val || "-");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8.5);
+        const valWidth = doc.getTextWidth(valStr);
+        doc.setTextColor(15, 23, 42);
+        doc.text(valStr, 196, yPos, { align: "right" });
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(100, 116, 139);
+        doc.text(label, 196 - valWidth - 1.5, yPos, { align: "right" });
+      };
+      drawRightMetaLine("Date:", formattedDate || "-", 31);
+      drawRightMetaLine("Payment Terms:", record.paymentTerms || "COD", 35.5);
+
+      // Header bottom green border
+      doc.setDrawColor(45, 106, 45);
+      doc.setLineWidth(0.6);
+      doc.line(14, 41.5, 196, 41.5);
+
+      // Middle: BILL TO | SHIP TO | BALANCE DUE
+      let yStart = 47;
+      const drawAddrCol = (label, xCol) => {
+        doc.setTextColor(45, 106, 45);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8);
+        doc.text(label, xCol, yStart);
+        doc.setDrawColor(45, 106, 45);
+        doc.setLineWidth(0.35);
+        doc.line(xCol, yStart + 1.5, xCol + 61, yStart + 1.5);
+
+        let cy = yStart + 6;
+        doc.setTextColor(15, 23, 42);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9);
+        const nameLines = doc.splitTextToSize(String(record.customerName || "-"), 60);
+        doc.text(nameLines, xCol, cy);
+        cy += nameLines.length * 4.2;
+
+        doc.setTextColor(71, 85, 105);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+        const addrLines = doc.splitTextToSize(String(record.customerAddress || "N/A"), 60);
+        doc.text(addrLines, xCol, cy);
+        cy += addrLines.length * 3.8 + 0.5;
+
+        doc.text(`Phone No: ${record.customerPhone || "-"}`, xCol, cy);
+        return cy + 3;
+      };
+
+      const billEndY = drawAddrCol("BILL TO:", 14);
+      const shipEndY = drawAddrCol("SHIP TO:", 81);
+
+      // Balance Due Box
+      doc.setFillColor(240, 253, 244);
+      doc.setDrawColor(45, 106, 45);
+      doc.setLineWidth(0.5);
+      doc.roundedRect(149, yStart - 1, 47, 16, 1.5, 1.5, "FD");
+      doc.setFillColor(45, 106, 45);
+      doc.rect(149, yStart - 1, 47, 5.8, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7.5);
+      doc.text("BALANCE DUE", 172.5, yStart + 3, { align: "center" });
+      doc.setTextColor(45, 106, 45);
+      doc.setFontSize(11);
+      doc.text(`BDT ${totalBill.toFixed(2)}`, 172.5, yStart + 11.2, { align: "center" });
+
+      let y = Math.max(billEndY, shipEndY, yStart + 18) + 5;
+
+      const drawTableHeader = (topY) => {
+        doc.setFillColor(232, 245, 233);
+        doc.rect(14, topY, 182, 7.5, "F");
+        doc.setDrawColor(45, 106, 45);
+        doc.setLineWidth(0.45);
+        doc.line(14, topY, 196, topY);
+        doc.line(14, topY + 7.5, 196, topY + 7.5);
+
+        doc.setTextColor(45, 106, 45);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(7.8);
+        doc.text("ITEM", 16.5, topY + 5);
+        doc.text("QUANTITY", 125, topY + 5, { align: "center" });
+        doc.text("PRICE", 162, topY + 5, { align: "right" });
+        doc.text("AMOUNT", 193.5, topY + 5, { align: "right" });
+        return topY + 7.5;
+      };
+
+      y = drawTableHeader(y);
+
+      itemsList.forEach((item, idx) => {
+        const itemName = `${idx + 1}. ${String(item.name || "Item")}`;
+        const lines = doc.splitTextToSize(itemName, 94);
+        const rowH = Math.max(7.5, lines.length * 4 + 3.2);
+
+        if (y + rowH > 272) {
+          doc.addPage();
+          y = drawTableHeader(16);
+        }
+
+        if (idx % 2 === 1) {
+          doc.setFillColor(248, 250, 252);
+          doc.rect(14, y, 182, rowH, "F");
+        }
+
+        const textY = y + 4.8;
+        doc.setTextColor(30, 41, 59);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8.2);
+        doc.text(lines, 16.5, textY);
+
+        doc.setFont("helvetica", "normal");
+        doc.text(String(item.quantity || 1), 125, textY, { align: "center" });
+        doc.text(`BDT ${(parseFloat(item.price) || 0).toFixed(2)}`, 162, textY, { align: "right" });
+        doc.setFont("helvetica", "bold");
+        const rowTotal = parseFloat(item.total) || ((item.quantity || 1) * (item.price || 0));
+        doc.text(`BDT ${rowTotal.toFixed(2)}`, 193.5, textY, { align: "right" });
+
+        y += rowH;
+        doc.setDrawColor(226, 232, 240);
+        doc.setLineWidth(0.25);
+        doc.line(14, y, 196, y);
+      });
+
+      y += 6;
+      if (y + 34 > 278) {
+        doc.addPage();
+        y = 18;
+      }
+
+      // Totals Section
+      const totLeftX = 128;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text("Subtotal:", totLeftX, y);
+      doc.text(`BDT ${(parseFloat(subtotal) || 0).toFixed(2)}`, 195, y, { align: "right" });
+      y += 5;
+
+      doc.text("Delivery Charge:", totLeftX, y);
+      doc.text(`BDT ${(parseFloat(deliveryCharge) || 0).toFixed(2)}`, 195, y, { align: "right" });
+      y += 5;
+
+      if (discount > 0) {
+        doc.setTextColor(220, 38, 38);
+        doc.text("Discount:", totLeftX, y);
+        doc.text(`- BDT ${discount.toFixed(2)}`, 195, y, { align: "right" });
+        y += 5;
+      }
+
+      doc.setDrawColor(45, 106, 45);
+      doc.setLineWidth(0.5);
+      doc.line(totLeftX, y - 1, 196, y - 1);
+      y += 4.2;
+
+      doc.setTextColor(45, 106, 45);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(10.5);
+      doc.text("Total:", totLeftX, y);
+      doc.text(`BDT ${totalBill.toFixed(2)}`, 195, y, { align: "right" });
+
+      // Terms Section
+      y += 12;
+      if (y + 22 > 284) {
+        doc.addPage();
+        y = 18;
+      }
+
+      doc.setDrawColor(203, 213, 225);
+      doc.setLineWidth(0.3);
+      doc.line(14, y, 196, y);
+      y += 5;
+
+      doc.setTextColor(15, 23, 42);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8);
+      doc.text("Terms & Conditions:", 14, y);
+      y += 4.2;
+
+      doc.setTextColor(100, 116, 139);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7.5);
+      doc.text("1. Any product issue must be reported within 24 hours of delivery with invoice proof.", 14, y);
+      y += 4;
+      doc.text("2. Opened or consumed food items cannot be returned under any circumstances.", 14, y);
+      y += 4;
+      doc.text("3. Delivery timelines may vary due to location or unforeseen circumstances.", 14, y);
+
+      doc.save(filename);
+      return true;
+    }
+
     // Download Invoice as PDF named by Invoice No
     async function downloadInvoicePDF() {
       const element = document.getElementById("invoicePrintableArea");
@@ -5724,42 +6009,35 @@
       const safeInv = rawInv.replace(/[\\/:*?"<>|]/g, "-");
       const filename = safeInv + ".pdf";
 
-      // Clone cleanly and strip Admin internal section & overflow limits
-      const clone = element.cloneNode(true);
-      clone.style.maxWidth = "700px";
-      clone.style.width = "700px";
-      clone.style.height = "auto";
-      clone.style.minHeight = "0";
-      clone.style.margin = "0";
-      clone.style.padding = "14px 20px";
-      clone.style.background = "#ffffff";
-      clone.style.overflow = "visible";
-      const cloneAdmin = clone.querySelector("#adminBreakdownContainer");
-      if (cloneAdmin) cloneAdmin.remove();
-
       try {
+        // Primary: crisp full-page native vector PDF (never clips left/right/bottom on any screen)
+        const didVectorSave = await generateVectorInvoicePdf(currentViewingRecord, filename);
+        if (didVectorSave) {
+          showToast("Downloaded " + filename);
+          return;
+        }
+
         if (typeof html2pdf === "undefined") {
           throw new Error("PDF library failed to load. Please use Print > Save as PDF.");
         }
 
-        // Wait for images inside invoice clone to decode cleanly
-        const imgs = Array.from(clone.querySelectorAll("img"));
-        await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = res; img.onerror = res; })));
+        const clone = element.cloneNode(true);
+        clone.style.maxWidth = "700px";
+        clone.style.width = "700px";
+        clone.style.height = "auto";
+        clone.style.minHeight = "0";
+        clone.style.margin = "0";
+        clone.style.padding = "14px 20px";
+        clone.style.background = "#ffffff";
+        clone.style.overflow = "visible";
+        const cloneAdmin = clone.querySelector("#adminBreakdownContainer");
+        if (cloneAdmin) cloneAdmin.remove();
 
         const opt = {
           margin:       [8, 8, 8, 8],
           filename:     filename,
           image:        { type: "jpeg", quality: 0.98 },
-          html2canvas:  {
-            scale: 2,
-            useCORS: true,
-            allowTaint: true,
-            logging: false,
-            scrollX: 0,
-            scrollY: 0,
-            windowWidth: 800,
-            backgroundColor: "#ffffff"
-          },
+          html2canvas:  { scale: 2, useCORS: true, allowTaint: true, logging: false, scrollX: 0, scrollY: 0 },
           jsPDF:        { unit: "mm", format: "a4", orientation: "portrait" },
           pagebreak:    { mode: ["avoid-all", "css", "legacy"] }
         };

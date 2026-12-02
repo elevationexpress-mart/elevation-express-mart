@@ -1776,7 +1776,7 @@
             <span id="plStockLimitText">📦 Stock Limit: 10 units available</span>
           </div>
 
-          <!-- Stepper + Add to Cart + Shop Now (NO Wishlist button) -->
+          <!-- Stepper + Add to Cart -->
           <div class="pl-actions-row">
             <div class="pl-stepper">
               <button type="button" onclick="changeProductPageQty(-1)">&minus;</button>
@@ -1785,9 +1785,6 @@
             </div>
             <button type="button" class="pl-btn-cart" id="plAddToCartBtn" onclick="addToCartFromProductPage()">
               🛒 Add to cart
-            </button>
-            <button type="button" class="pl-btn-shopnow" id="plShopNowBtn" onclick="shopNowFromProductPage()">
-              ⚡ Shop Now
             </button>
           </div>
 
@@ -2561,7 +2558,6 @@
       const stockBox = document.getElementById("plStockStatusBox");
       const stockText = document.getElementById("plStockLimitText");
       const addBtn = document.getElementById("plAddToCartBtn");
-      const buyBtn = document.getElementById("plShopNowBtn");
       const qtyInput = document.getElementById("plQtyInput");
       qtyInput.value = 1;
 
@@ -2569,16 +2565,12 @@
         stockBox.className = "detail-stock-badge out-stock";
         stockText.innerHTML = `🚫 <strong>Out of Stock</strong> (0 available)`;
         addBtn.disabled = true;
-        buyBtn.disabled = true;
         addBtn.style.opacity = "0.5";
-        buyBtn.style.opacity = "0.5";
       } else {
         stockBox.className = "detail-stock-badge in-stock";
         stockText.innerHTML = `📦 <strong>Stock Limit: ${stock} units available</strong>`;
         addBtn.disabled = false;
-        buyBtn.disabled = false;
         addBtn.style.opacity = "1";
-        buyBtn.style.opacity = "1";
       }
 
       // Render Related Products
@@ -2613,15 +2605,6 @@
       if (!currentDetailProduct) return;
       const qty = parseInt(document.getElementById("plQtyInput").value) || 1;
       addToCart(currentDetailProduct.id, qty);
-    }
-
-    function shopNowFromProductPage() {
-      if (!currentDetailProduct) return;
-      const qty = parseInt(document.getElementById("plQtyInput").value) || 1;
-      const success = addToCart(currentDetailProduct.id, qty);
-      if (success) {
-        proceedToCheckout();
-      }
     }
 
     syncRouteFromHash();

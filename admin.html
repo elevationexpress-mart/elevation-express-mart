@@ -2075,13 +2075,23 @@
             </div>
             <div class="form-group">
               <label class="form-label">Category (Main)</label>
-              <input type="text" id="prodCategory" list="categorySuggestions" class="form-control" placeholder="e.g. Ramen, Coffee, Snacks">
+              <input type="text" id="prodCategory" list="categorySuggestions" class="form-control" placeholder="e.g. Ramen & Noodles, Tea & Coffee">
               <datalist id="categorySuggestions"></datalist>
             </div>
             <div class="form-group">
               <label class="form-label">Sub Category (Brand / Product)</label>
-              <input type="text" id="prodSubCategory" list="subCategorySuggestions" class="form-control" placeholder="e.g. Samyang, OldTown, KitKat">
+              <input type="text" id="prodSubCategory" list="subCategorySuggestions" class="form-control" placeholder="e.g. Ramen, Noodles, Coffee, Samyang">
               <datalist id="subCategorySuggestions"></datalist>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Regular / Old Price (Optional, for Offer strike-through)</label>
+              <input type="number" min="0" step="0.01" id="prodOldPrice" class="form-control" placeholder="e.g. 1200.00">
+            </div>
+            <div class="form-group" style="justify-content:center; padding-top:1.15rem;">
+              <label style="display:flex; align-items:center; gap:0.55rem; cursor:pointer; font-size:0.86rem; font-weight:700; color:#b91c1c; background:#fef2f2; border:1px solid #fecaca; padding:0.55rem 0.8rem; border-radius:8px;">
+                <input type="checkbox" id="prodIsOffer" style="width:16px; height:16px; accent-color:#df5b47;">
+                <span>🏷️ Feature in Website Offers</span>
+              </label>
             </div>
             <div class="form-group col-span-2" style="background:#f8fafc; border:1px dashed var(--gray-300); padding:0.85rem; border-radius:10px;">
               <label class="form-label" style="margin-bottom:0.4rem;">
@@ -2711,8 +2721,8 @@
     }
 
     function populateInventoryCategoryControls() {
-      const catSet = new Set();
-      const subCatSet = new Set();
+      const catSet = new Set(["Ramen & Noodles", "Tea & Coffee", "Sauce", "Chocolates", "Korean", "Drinks", "Canned Products", "Offers"]);
+      const subCatSet = new Set(["Ramen", "Noodles", "Coffee", "Tea"]);
       const catSubPairs = new Set();
 
       allProducts.forEach(p => {
@@ -2737,7 +2747,7 @@
       const catFilterEl = document.getElementById("inventoryCategoryFilter");
       if (catFilterEl) {
         const prev = catFilterEl.value || "all";
-        let opts = `<option value="all">All Categories &amp; Brands</option>`;
+        let opts = `<option value="all">All Categories &amp; Brands</option><option value="offers_only">🏷️ Offers / On Sale Only</option>`;
         Array.from(catSet).sort().forEach(c => {
           opts += `<option value="cat:${escapeHTML(c)}">${escapeHTML(c)} (All)</option>`;
           Array.from(catSubPairs).sort().forEach(pair => {
@@ -2771,6 +2781,8 @@
 
         const pCat = (p.category || "General").trim() || "General";
         const pSub = (p.subCategory || "").trim();
+        const isOfferItem = Boolean(p.isOffer) || pCat.toLowerCase() === "offers" || (parseFloat(p.oldPrice) > parseFloat(p.sellPrice));
+        if (catFilter === "offers_only" && !isOfferItem) return false;
         if (catFilter.startsWith("cat:") && pCat !== catFilter.slice(4)) return false;
         if (catFilter.startsWith("sub:")) {
           const [fc, fs] = catFilter.slice(4).split("|||");
@@ -2870,6 +2882,7 @@
                   ${escapeHTML(p.category || "General")}
                 </span>
                 ${p.subCategory ? `<span class="badge-pill" style="background:var(--primary-light); color:var(--primary); font-size:0.7rem; font-weight:700;">↳ ${escapeHTML(p.subCategory)}</span>` : ""}
+                ${(p.isOffer || (p.category || "").toLowerCase() === "offers" || (parseFloat(p.oldPrice) > sell)) ? `<span class="badge-pill" style="background:#fee2e2; color:#b91c1c; font-size:0.68rem; font-weight:700;">🏷️ OFFER</span>` : ""}
               </div>
             </td>
             <td class="amount-cell" style="text-align:right; font-weight:700;">${formatBDT(sell)}</td>
@@ -4041,6 +4054,8 @@
         document.getElementById("prodCostPrice").value = prod.costPrice || 0;
         document.getElementById("prodCategory").value = prod.category || "";
         document.getElementById("prodSubCategory").value = prod.subCategory || "";
+        document.getElementById("prodOldPrice").value = prod.oldPrice || "";
+        document.getElementById("prodIsOffer").checked = Boolean(prod.isOffer);
         document.getElementById("prodImageUrl").value = prod.imageUrl || "";
         document.getElementById("prodDescription").value = prod.description || "";
         setProductPhotoPreview(prod.imageUrl || "");
@@ -4050,6 +4065,8 @@
         document.getElementById("editProductId").value = "";
         document.getElementById("prodCategory").value = "";
         document.getElementById("prodSubCategory").value = "";
+        document.getElementById("prodOldPrice").value = "";
+        document.getElementById("prodIsOffer").checked = false;
         document.getElementById("prodImageUrl").value = "";
         document.getElementById("prodDescription").value = "";
         setProductPhotoPreview("");
@@ -4068,12 +4085,15 @@
       if (!cloudDB || !currentUser) return;
 
       const id = document.getElementById("editProductId").value;
+      const oldPriceVal = parseFloat(document.getElementById("prodOldPrice").value);
       const prod = {
         name: document.getElementById("prodName").value.trim(),
         sku: document.getElementById("prodSku").value.trim(),
         stock: parseInt(document.getElementById("prodStock").value) || 0,
         sellPrice: parseFloat(document.getElementById("prodSellPrice").value) || 0,
         costPrice: parseFloat(document.getElementById("prodCostPrice").value) || 0,
+        oldPrice: !isNaN(oldPriceVal) && oldPriceVal > 0 ? oldPriceVal : 0,
+        isOffer: Boolean(document.getElementById("prodIsOffer").checked),
         category: document.getElementById("prodCategory").value.trim(),
         subCategory: document.getElementById("prodSubCategory").value.trim(),
         imageUrl: document.getElementById("prodImageUrl").value.trim(),

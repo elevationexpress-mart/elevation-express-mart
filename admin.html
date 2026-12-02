@@ -1667,7 +1667,7 @@
           </div>
           <div class="filters-group">
             <select id="inventoryCategoryFilter" class="select-control" onchange="renderInventoryTable()">
-              <option value="all">All Categories &amp; Brands</option>
+              <option value="all">All Categories, Sub-Categories &amp; Brands</option>
             </select>
             <select id="inventoryStockFilter" class="select-control" onchange="renderInventoryTable()">
               <option value="all">All Stock Statuses</option>
@@ -1705,7 +1705,7 @@
                 <tr>
                   <th>SKU / Code</th>
                   <th>Product Name</th>
-                  <th>Category / Sub-Category</th>
+                  <th>Category / Sub-Category / Brand</th>
                   <th style="text-align:right;">Selling Price</th>
                   <th style="text-align:right;">Purchase Cost</th>
                   <th style="text-align:right;">Est. Margin</th>
@@ -2082,9 +2082,14 @@
               <datalist id="categorySuggestions"></datalist>
             </div>
             <div class="form-group">
-              <label class="form-label">Sub Category (Brand / Product)</label>
-              <input type="text" id="prodSubCategory" list="subCategorySuggestions" class="form-control" placeholder="e.g. Ramen, Noodles, Coffee, Samyang">
+              <label class="form-label">Sub Category</label>
+              <input type="text" id="prodSubCategory" list="subCategorySuggestions" class="form-control" placeholder="e.g. Ramen, Noodles, Iced Tea, Coffee">
               <datalist id="subCategorySuggestions"></datalist>
+            </div>
+            <div class="form-group col-span-2">
+              <label class="form-label">Brand Name (Under Sub Category)</label>
+              <input type="text" id="prodBrand" list="brandSuggestions" class="form-control" placeholder="e.g. Samyang, Nongshim, BOH, Nescafe, Hershey's">
+              <datalist id="brandSuggestions"></datalist>
             </div>
             <div class="form-group">
               <label class="form-label">Regular / Old Price (Optional, for Offer strike-through)</label>
@@ -2190,7 +2195,7 @@
         <div style="background:var(--gray-50); border:1px solid var(--gray-200); border-radius:10px; padding:1rem; margin-bottom:1rem;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.75rem;">
             <div style="font-size:0.84rem; color:var(--gray-700); line-height:1.45;">
-              Upload a <strong>.csv</strong> file from Excel, Google Sheets, or an exported Stock Report to bulk-add new products or update prices, stock, categories &amp; sub-categories.
+              Upload a <strong>.csv</strong> file from Excel, Google Sheets, or an exported Stock Report to bulk-add new products or update prices, stock, categories, sub-categories &amp; brands.
             </div>
             <button type="button" class="btn btn-outline btn-sm" onclick="downloadSampleProductCsv()">
               📄 Download Sample CSV
@@ -2214,7 +2219,7 @@
         <div id="csvPreviewSection" style="display:none;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
             <div id="csvImportSummaryBadge" style="font-size:0.84rem; font-weight:700; color:var(--gray-800);"></div>
-            <div style="font-size:0.75rem; color:var(--gray-500);">Supported columns: Product Name*, SKU, Category, Sub Category, Stock Quantity, Purchase Cost, Selling Price, Regular Price, Offer, Description, Image URL</div>
+            <div style="font-size:0.75rem; color:var(--gray-500);">Supported columns: Product Name*, SKU, Category, Sub Category, Brand Name, Stock Quantity, Purchase Cost, Selling Price, Regular Price, Offer, Description, Image URL</div>
           </div>
 
           <div class="table-responsive" style="max-height: 290px; border:1px solid var(--gray-200); border-radius:8px;">
@@ -2226,6 +2231,7 @@
                   <th>Product Name</th>
                   <th>Category</th>
                   <th>Sub Category</th>
+                  <th>Brand</th>
                   <th style="text-align:right;">Sell Price</th>
                   <th style="text-align:right;">Cost</th>
                   <th style="text-align:center;">Stock</th>
@@ -2792,15 +2798,22 @@
     function populateInventoryCategoryControls() {
       const catSet = new Set(["Ramen & Noodles", "Tea & Coffee", "Sauce", "Chocolates", "Korean", "Drinks", "Canned Products", "Offers"]);
       const subCatSet = new Set(["Ramen", "Noodles", "Coffee", "Tea"]);
+      const brandSet = new Set(["Samyang", "Nongshim", "BOH", "Nescafe", "Hershey's"]);
       const catSubPairs = new Set();
+      const subBrandTriples = new Set();
 
       allProducts.forEach(p => {
         const cat = (p.category || "General").trim() || "General";
         const sub = (p.subCategory || "").trim();
+        const brand = (p.brand || "").trim();
         catSet.add(cat);
         if (sub) {
           subCatSet.add(sub);
           catSubPairs.add(`${cat}|||${sub}`);
+        }
+        if (brand) {
+          brandSet.add(brand);
+          subBrandTriples.add(`${cat}|||${sub}|||${brand}`);
         }
       });
 
@@ -2812,17 +2825,33 @@
       if (subDl) {
         subDl.innerHTML = Array.from(subCatSet).sort().map(s => `<option value="${escapeHTML(s)}">`).join("");
       }
+      const brandDl = document.getElementById("brandSuggestions");
+      if (brandDl) {
+        brandDl.innerHTML = Array.from(brandSet).sort().map(b => `<option value="${escapeHTML(b)}">`).join("");
+      }
 
       const catFilterEl = document.getElementById("inventoryCategoryFilter");
       if (catFilterEl) {
         const prev = catFilterEl.value || "all";
-        let opts = `<option value="all">All Categories &amp; Brands</option><option value="offers_only">🏷️ Offers / On Sale Only</option>`;
+        let opts = `<option value="all">All Categories, Sub-Categories &amp; Brands</option><option value="offers_only">🏷️ Offers / On Sale Only</option>`;
         Array.from(catSet).sort().forEach(c => {
           opts += `<option value="cat:${escapeHTML(c)}">${escapeHTML(c)} (All)</option>`;
           Array.from(catSubPairs).sort().forEach(pair => {
             const [pc, ps] = pair.split("|||");
             if (pc === c) {
               opts += `<option value="sub:${escapeHTML(c)}|||${escapeHTML(ps)}">&nbsp;&nbsp;↳ ${escapeHTML(ps)}</option>`;
+              Array.from(subBrandTriples).sort().forEach(triple => {
+                const [tc, ts, tb] = triple.split("|||");
+                if (tc === c && ts === ps) {
+                  opts += `<option value="brand:${escapeHTML(c)}|||${escapeHTML(ps)}|||${escapeHTML(tb)}">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;• ${escapeHTML(tb)}</option>`;
+                }
+              });
+            }
+          });
+          Array.from(subBrandTriples).sort().forEach(triple => {
+            const [tc, ts, tb] = triple.split("|||");
+            if (tc === c && !ts) {
+              opts += `<option value="brand:${escapeHTML(c)}||||||${escapeHTML(tb)}">&nbsp;&nbsp;• ${escapeHTML(tb)}</option>`;
             }
           });
         });
@@ -2850,6 +2879,7 @@
 
         const pCat = (p.category || "General").trim() || "General";
         const pSub = (p.subCategory || "").trim();
+        const pBrand = (p.brand || "").trim();
         const isOfferItem = Boolean(p.isOffer) || pCat.toLowerCase() === "offers" || (parseFloat(p.oldPrice) > parseFloat(p.sellPrice));
         if (catFilter === "offers_only" && !isOfferItem) return false;
         if (catFilter.startsWith("cat:") && pCat !== catFilter.slice(4)) return false;
@@ -2857,12 +2887,17 @@
           const [fc, fs] = catFilter.slice(4).split("|||");
           if (pCat !== fc || pSub !== fs) return false;
         }
+        if (catFilter.startsWith("brand:")) {
+          const [fc, fs, fb] = catFilter.slice(6).split("|||");
+          if (pCat !== fc || pSub !== fs || pBrand !== fb) return false;
+        }
 
         if (!query) return true;
         return (p.name || "").toLowerCase().includes(query) ||
                (p.sku || "").toLowerCase().includes(query) ||
                pCat.toLowerCase().includes(query) ||
-               pSub.toLowerCase().includes(query);
+               pSub.toLowerCase().includes(query) ||
+               pBrand.toLowerCase().includes(query);
       });
 
       // Stats calculation
@@ -2951,6 +2986,7 @@
                   ${escapeHTML(p.category || "General")}
                 </span>
                 ${p.subCategory ? `<span class="badge-pill" style="background:var(--primary-light); color:var(--primary); font-size:0.7rem; font-weight:700;">↳ ${escapeHTML(p.subCategory)}</span>` : ""}
+                ${p.brand ? `<span class="badge-pill" style="background:#fef3c7; color:#92400e; font-size:0.7rem; font-weight:700;">• ${escapeHTML(p.brand)}</span>` : ""}
                 ${(p.isOffer || (p.category || "").toLowerCase() === "offers" || (parseFloat(p.oldPrice) > sell)) ? `<span class="badge-pill" style="background:#fee2e2; color:#b91c1c; font-size:0.68rem; font-weight:700;">🏷️ OFFER</span>` : ""}
               </div>
             </td>
@@ -3146,7 +3182,8 @@
         "SKU / Code",
         "Product Name",
         "Category",
-        "Sub Category (Brand / Product)",
+        "Sub Category",
+        "Brand Name",
         "Stock Quantity",
         "Unit Purchase Cost (BDT)",
         "Unit Selling Price (BDT)",
@@ -3180,6 +3217,7 @@
           `"${(p.name || '').replace(/"/g, '""')}"`,
           `"${(p.category || 'General').replace(/"/g, '""')}"`,
           `"${(p.subCategory || '').replace(/"/g, '""')}"`,
+          `"${(p.brand || '').replace(/"/g, '""')}"`,
           stock,
           cost.toFixed(2),
           sell.toFixed(2),
@@ -3230,11 +3268,11 @@
     }
 
     function downloadSampleProductCsv() {
-      const headers = ["SKU / Code", "Product Name", "Category", "Sub Category", "Stock Quantity", "Purchase Cost", "Selling Price", "Regular Price", "Offer", "Description"];
+      const headers = ["SKU / Code", "Product Name", "Category", "Sub Category", "Brand Name", "Stock Quantity", "Purchase Cost", "Selling Price", "Regular Price", "Offer", "Description"];
       const sampleRows = [
-        ['"EEM-101"', '"Samyang Buldak Carbonara 130g"', '"Ramen & Noodles"', '"Ramen"', 25, 130, 165, 190, '"Yes"', '"Authentic Korean creamy spicy carbonara ramen"'],
-        ['"EEM-102"', '"BOH Iced Tea Peach 20 Sachets"', '"Drinks"', '"BOH"', 18, 420, 520, '', '"No"', '"Refreshing Malaysian iced tea mix"'],
-        ['"EEM-103"', '"Nescafe Gold Espresso 100g"', '"Tea & Coffee"', '"Coffee"', 12, 850, 1050, '', '"No"', '"Rich Arabica instant espresso"']
+        ['"EEM-101"', '"Samyang Buldak Carbonara 130g"', '"Ramen & Noodles"', '"Ramen"', '"Samyang"', 25, 130, 165, 190, '"Yes"', '"Authentic Korean creamy spicy carbonara ramen"'],
+        ['"EEM-102"', '"BOH Iced Tea Peach 20 Sachets"', '"Drinks"', '"Iced Tea"', '"BOH"', 18, 420, 520, '', '"No"', '"Refreshing Malaysian iced tea mix"'],
+        ['"EEM-103"', '"Nescafe Gold Espresso 100g"', '"Tea & Coffee"', '"Coffee"', '"Nescafe"', 12, 850, 1050, '', '"No"', '"Rich Arabica instant espresso"']
       ];
       const csvStr = "\uFEFF" + [headers.join(","), ...sampleRows.map(r => r.join(","))].join("\n");
       const blob = new Blob([csvStr], { type: "text/csv;charset=utf-8;" });
@@ -3324,7 +3362,8 @@
 
         const idxName = findIdx(["productname", "itemname", "title", "name"]);
         const idxSku = findIdx(["skucode", "sku", "productcode", "code", "barcode"]);
-        const idxSub = findIdx(["subcategory", "brand", "subcat"]);
+        const idxSub = findIdx(["subcategory", "subcat"]);
+        const idxBrand = findIdx(["brandname", "brand", "manufacturer", "make"]);
         const idxCat = findIdx(["category", "maincategory"]);
         const idxStock = findIdx(["stockquantity", "stockqty", "stock", "quantity", "qty"]);
         const idxCost = findIdx(["unitpurchasecost", "purchasecost", "costprice", "wholesalecost", "cost"]);
@@ -3353,6 +3392,7 @@
           const sku = idxSku !== -1 ? (cols[idxSku] || "").trim() : "";
           const category = idxCat !== -1 ? (cols[idxCat] || "").trim() : "";
           const subCategory = idxSub !== -1 ? (cols[idxSub] || "").trim() : "";
+          const brand = idxBrand !== -1 ? (cols[idxBrand] || "").trim() : "";
           const stockNum = idxStock !== -1 ? parseNum(cols[idxStock]) : null;
           const costNum = idxCost !== -1 ? parseNum(cols[idxCost]) : null;
           const sellNum = idxSell !== -1 ? parseNum(cols[idxSell]) : null;
@@ -3368,6 +3408,7 @@
             sku,
             category,
             subCategory,
+            brand,
             stock: stockNum !== null ? Math.max(0, Math.round(stockNum)) : null,
             costPrice: costNum !== null ? Math.max(0, costNum) : null,
             sellPrice: sellNum !== null ? Math.max(0, sellNum) : null,
@@ -3432,6 +3473,7 @@
             <td style="font-weight:700;">${escapeHTML(item.name)}</td>
             <td style="font-size:0.78rem;">${escapeHTML(item.category || (match?.category || "General"))}</td>
             <td style="font-size:0.78rem;">${escapeHTML(item.subCategory || (match?.subCategory || "-"))}</td>
+            <td style="font-size:0.78rem;">${escapeHTML(item.brand || (match?.brand || "-"))}</td>
             <td style="text-align:right; font-weight:700;">${formatBDT(dispSell)}</td>
             <td style="text-align:right; color:var(--gray-600);">${formatBDT(dispCost)}</td>
             <td style="text-align:center; font-weight:700;">${dispStock}</td>
@@ -3450,7 +3492,7 @@
 
       document.getElementById("csvImportSummaryBadge").innerHTML =
         `Ready to import <strong>${parsedCsvImportItems.length}</strong> product(s): <span style="color:#15803d;">${newCount} New</span> &bull; <span style="color:#1d4ed8;">${updateCount} Updated</span>`;
-      tbody.innerHTML = rowsHtml + (parsedCsvImportItems.length > 60 ? `<tr><td colspan="8" style="text-align:center; font-size:0.78rem; color:var(--gray-500);">Showing first 60 rows of ${parsedCsvImportItems.length}...</td></tr>` : "");
+      tbody.innerHTML = rowsHtml + (parsedCsvImportItems.length > 60 ? `<tr><td colspan="9" style="text-align:center; font-size:0.78rem; color:var(--gray-500);">Showing first 60 rows of ${parsedCsvImportItems.length}...</td></tr>` : "");
       section.style.display = "block";
       btn.disabled = false;
       btn.style.opacity = "1";
@@ -3483,6 +3525,7 @@
           if (item.sku) payload.sku = item.sku;
           if (item.category) payload.category = item.category;
           if (item.subCategory) payload.subCategory = item.subCategory;
+          if (item.brand) payload.brand = item.brand;
           if (item.oldPrice !== null) payload.oldPrice = item.oldPrice;
           if (item.hasOfferVal) payload.isOffer = item.isOffer;
           if (item.description) payload.description = item.description;
@@ -3496,6 +3539,7 @@
             payload.sku = payload.sku || "";
             payload.category = payload.category || "General";
             payload.subCategory = payload.subCategory || "";
+            payload.brand = payload.brand || "";
             payload.stock = payload.stock !== undefined ? payload.stock : 0;
             payload.sellPrice = payload.sellPrice !== undefined ? payload.sellPrice : 0;
             payload.costPrice = payload.costPrice !== undefined ? payload.costPrice : 0;
@@ -4439,6 +4483,7 @@
         document.getElementById("prodCostPrice").value = prod.costPrice || 0;
         document.getElementById("prodCategory").value = prod.category || "";
         document.getElementById("prodSubCategory").value = prod.subCategory || "";
+        document.getElementById("prodBrand").value = prod.brand || "";
         document.getElementById("prodOldPrice").value = prod.oldPrice || "";
         document.getElementById("prodIsOffer").checked = Boolean(prod.isOffer);
         document.getElementById("prodImageUrl").value = prod.imageUrl || "";
@@ -4450,6 +4495,7 @@
         document.getElementById("editProductId").value = "";
         document.getElementById("prodCategory").value = "";
         document.getElementById("prodSubCategory").value = "";
+        document.getElementById("prodBrand").value = "";
         document.getElementById("prodOldPrice").value = "";
         document.getElementById("prodIsOffer").checked = false;
         document.getElementById("prodImageUrl").value = "";
@@ -4481,6 +4527,7 @@
         isOffer: Boolean(document.getElementById("prodIsOffer").checked),
         category: document.getElementById("prodCategory").value.trim(),
         subCategory: document.getElementById("prodSubCategory").value.trim(),
+        brand: document.getElementById("prodBrand").value.trim(),
         imageUrl: document.getElementById("prodImageUrl").value.trim(),
         description: document.getElementById("prodDescription").value.trim(),
         updatedAt: new Date().toISOString()

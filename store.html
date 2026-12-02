@@ -954,9 +954,42 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 0.75rem;
       margin-bottom: 1.25rem;
       padding-bottom: 0.75rem;
       border-bottom: 1px solid var(--gray-200);
+    }
+
+    .sort-by-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sort-by-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--gray-600);
+      white-space: nowrap;
+    }
+
+    .sort-by-select {
+      padding: 0.42rem 0.75rem;
+      border: 1px solid var(--gray-300);
+      border-radius: 8px;
+      background: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--gray-800);
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .sort-by-select:focus,
+    .sort-by-select:hover {
+      border-color: var(--primary);
     }
 
     @media (max-width: 860px) {
@@ -1900,6 +1933,17 @@
             <h2 id="activeCategoryHeading" style="font-size:1.35rem; font-weight:800; color:var(--gray-900);">All Products</h2>
             <span id="categoryProductCount" style="font-size:0.825rem; color:var(--gray-500);">Loading products...</span>
           </div>
+          <div class="sort-by-wrap">
+            <label for="shopSortSelect" class="sort-by-label">Sort by:</label>
+            <select id="shopSortSelect" class="sort-by-select" onchange="handleShopSortChange()">
+              <option value="newest">Newest Arrivals</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="name_asc">Name: A to Z</option>
+              <option value="name_desc">Name: Z to A</option>
+              <option value="in_stock">In Stock First</option>
+            </select>
+          </div>
         </div>
         <div class="subcat-chips-bar" id="subCategoryChipsBar"></div>
         <div class="subcat-chips-bar" id="brandChipsBar"></div>
@@ -2364,6 +2408,7 @@
     let selectedCategory = "All";
     let selectedSubCategory = "All";
     let selectedBrand = "All";
+    let selectedSort = "newest";
     let currentPageProductId = null;
     let currentUser = null;
     let customerProfile = null;
@@ -2872,6 +2917,12 @@
 
     let currentDetailProduct = null;
 
+    function handleShopSortChange() {
+      const sel = document.getElementById("shopSortSelect");
+      selectedSort = sel ? sel.value : "newest";
+      renderProducts();
+    }
+
     function renderProducts() {
       const grid = document.getElementById("productsGrid");
       if (!grid) return;
@@ -2897,6 +2948,28 @@
             !pSub.toLowerCase().includes(q) &&
             !pBrand.toLowerCase().includes(q)) return false;
         return true;
+      });
+
+      const sortMode = document.getElementById("shopSortSelect")?.value || selectedSort || "newest";
+      filtered.sort((a, b) => {
+        if (sortMode === "price_asc") {
+          return (parseFloat(a.sellPrice) || 0) - (parseFloat(b.sellPrice) || 0) || (a.name || "").localeCompare(b.name || "");
+        }
+        if (sortMode === "price_desc") {
+          return (parseFloat(b.sellPrice) || 0) - (parseFloat(a.sellPrice) || 0) || (a.name || "").localeCompare(b.name || "");
+        }
+        if (sortMode === "name_asc") {
+          return (a.name || "").localeCompare(b.name || "");
+        }
+        if (sortMode === "name_desc") {
+          return (b.name || "").localeCompare(a.name || "");
+        }
+        if (sortMode === "in_stock") {
+          const aIn = (parseInt(a.stock) || 0) > 0 ? 1 : 0;
+          const bIn = (parseInt(b.stock) || 0) > 0 ? 1 : 0;
+          if (bIn !== aIn) return bIn - aIn;
+        }
+        return (b.createdAt || b.updatedAt || "").localeCompare(a.createdAt || a.updatedAt || "") || (a.name || "").localeCompare(b.name || "");
       });
 
       const countEl = document.getElementById("categoryProductCount");

@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isPrimaryAdmin() {
+      return isSignedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() == "elevationexpressmart@gmail.com";
+    }
+
+    function isAdmin() {
+      return isPrimaryAdmin()
+        || (isSignedIn()
+            && exists(/databases/$(database)/documents/elevation_admins/$(request.auth.uid))
+            && get(/databases/$(database)/documents/elevation_admins/$(request.auth.uid)).data.role == "admin");
+    }
+
+    // Public storefront products
+    match /elevation_inventory/{productId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock']));
+    }
+
+    // Orders / invoices
+    match /elevation_invoices/{invoiceId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin() || isSignedIn();
+    }
+
+    // Customer profiles (lookup needed during storefront sign-in/sign-up)
+    match /elevation_customers/{customerId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || (isSignedIn() && request.auth.uid == customerId);
+      allow delete: if isAdmin();
+    }
+
+    // Authorized admins
+    match /elevation_admins/{adminId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin() || (isSignedIn() && request.auth.uid == adminId);
+    }
+
+    // Invoice counter & app settings
+    match /elevation_settings/invoice_counter {
+      allow read, write: if true;
+    }
+    match /elevation_settings/{settingId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

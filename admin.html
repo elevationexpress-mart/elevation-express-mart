@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="noindex, nofollow">
   <title>Elevation Express Mart Account Management</title>
   <link rel="icon" type="image/jpeg" href="logo.jpg">
 
@@ -6299,6 +6302,30 @@
     shopTitleEl.textContent = defaultShop;
 
     // Startup
+    // Clickjacking defense (prevents embedding Admin Portal in an iframe)
+    if (window.top !== window.self) {
+      window.top.location = window.self.location;
+    }
+
+    // Idle session auto-logout (30 minutes of inactivity)
+    (function setupIdleAutoLogout() {
+      const IDLE_LIMIT_MS = 30 * 60 * 1000;
+      let idleTimer = null;
+      const resetIdle = () => {
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(async () => {
+          if (auth && auth.currentUser) {
+            try { await auth.signOut(); } catch (e) {}
+            alert("You were signed out automatically after 30 minutes of inactivity for security.");
+          }
+        }, IDLE_LIMIT_MS);
+      };
+      ["mousemove", "mousedown", "keydown", "scroll", "touchstart"].forEach(evt => {
+        document.addEventListener(evt, resetIdle, { passive: true });
+      });
+      resetIdle();
+    })();
+
     window.addEventListener("DOMContentLoaded", () => {
       try {
         initAppSecurity();

@@ -19,38 +19,73 @@ service cloud.firestore {
     }
 
     // Public storefront products
+    // - Anyone can browse products
+    // - Only admins can create, delete, or edit prices/details
+    // - Signed-in customers placing an order may only decrement stock (never below 0)
     match /elevation_inventory/{productId} {
       allow read: if true;
       allow create, delete: if isAdmin();
       allow update: if isAdmin()
-        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock']));
+        || (isSignedIn()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock'])
+            && request.resource.data.stock is number
+            && request.resource.data.stock >= 0
+            && request.resource.data.stock <= resource.data.stock);
     }
 
     // Orders / invoices
+    // - Customers can ONLY read their own orders (prevents IDOR / data leak)
+    // - Customers can ONLY create website orders attributed to their own UID
+    // - Only admins can edit or delete invoices
     match /elevation_invoices/{invoiceId} {
-      allow create: if true;
-      allow read, update, delete: if isAdmin() || isSignedIn();
+      allow read: if isAdmin()
+        || (isSignedIn() && resource.data.customerUid == request.auth.uid);
+      allow create: if isAdmin()
+        || (isSignedIn()
+            && request.resource.data.customerUid == request.auth.uid
+            && request.resource.data.source == "website");
+      allow update, delete: if isAdmin();
     }
 
-    // Customer profiles (lookup needed during storefront sign-in/sign-up)
+    // Customer profiles
+    // - Individual get restricted to owner or admin
+    // - List queries capped at limit <= 5 to block bulk scraping during sign-in lookup
+    // - Customers cannot escalate role or edit other customers' profiles
     match /elevation_customers/{customerId} {
-      allow read: if true;
-      allow create, update: if isAdmin() || (isSignedIn() && request.auth.uid == customerId);
+      allow get: if isAdmin() || (isSignedIn() && request.auth.uid == customerId);
+      allow list: if isAdmin() || (request.query.limit <= 5);
+      allow create: if isAdmin()
+        || (isSignedIn()
+            && request.auth.uid == customerId
+            && request.resource.data.role == "customer");
+      allow update: if isAdmin()
+        || (isSignedIn()
+            && request.auth.uid == customerId
+            && request.resource.data.role == "customer");
       allow delete: if isAdmin();
     }
 
     // Authorized admins
+    // - Strictly protected against privilege escalation!
+    // - Customers can NEVER create, edit, or promote themselves to admin
     match /elevation_admins/{adminId} {
-      allow read: if isSignedIn();
-      allow create, update, delete: if isAdmin() || (isSignedIn() && request.auth.uid == adminId);
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == adminId);
+      allow create, update: if isAdmin()
+        || (isPrimaryAdmin() && request.auth.uid == adminId);
+      allow delete: if isAdmin();
     }
 
-    // Invoice counter & app settings
+    // Invoice counter & sensitive app settings (e.g., Steadfast API keys)
     match /elevation_settings/invoice_counter {
-      allow read, write: if true;
+      allow read, write: if isAdmin() || isSignedIn();
     }
     match /elevation_settings/{settingId} {
       allow read, write: if isAdmin();
+    }
+
+    // Explicit default deny for any other collection
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
